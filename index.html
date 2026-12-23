@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff5a1f" />
+  <title>Price Sentinel — Avvisi & Sconti 24/7</title>
+  <style>
+    /* =========================================================================
+       PRICE SENTINEL v3 — Stile Deal Tracker "Avviso Sconti" (Zero CDN)
+       ========================================================================= */
+    :root {
+      --bg: #f1f3f7;
+      --surface: #ffffff;
+      --surface-2: #f6f7fb;
+      --surface-3: #e8ecf3;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text: #111827;
+      --text-2: #4b5563;
+      --text-3: #6b7280;
+
+      /* Palette Avviso Sconti: Arancio/Corallo acceso + Verde Risparmio */
+      --accent: #ff5a1f;
+      --accent-2: #e03e12;
+      --accent-soft: #fff0e8;
+      --accent-text: #c2360c;
+
+      --green: #059669;
+      --green-soft: #e6f7f0;
+      --green-text: #047857;
+
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+
+      --red: #e11d48;
+      --red-soft: #ffe4ea;
+      --red-text: #be123c;
+
+      --blue: #2563eb;
+      --blue-soft: #e8f0fe;
+      --blue-text: #1d4ed8;
+
+      --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 10px 26px rgba(17, 24, 39, 0.09);
+      --shadow-lg: 0 22px 54px rgba(17, 24, 39, 0.22);
+      --r-sm: 12px;
+      --r-md: 18px;
+      --r-lg: 24px;
+      --r-pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html.dark {
+      --bg: #0c1017;
+      --surface: #151b24;
+      --surface-2: #1c2430;
+      --surface-3: #263142;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fb;
+      --text-2: #9ca3af;
+      --text-3: #6b7280;
+
+      --accent: #ff6b35;
+      --accent-2: #ff521b;
+      --accent-soft: rgba(255, 107, 53, 0.16);
+      --accent-text: #ff9d78;
+
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --green-text: #6ee7b7;
+
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-text: #fcd34d;
+
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.16);
+      --red-text: #fda4af;
+
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.16);
+      --blue-text: #93c5fd;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+
+    .ico { width: 18px; height: 18px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .ico-sm { width: 15px; height: 15px; }
+    .ico-lg { width: 28px; height: 28px; }
+
+    /* --- Login --- */
+    .login-wrap {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(560px circle at 10% 10%, var(--accent-soft), transparent 60%),
+        radial-gradient(500px circle at 90% 90%, var(--green-soft), transparent 60%),
+        var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .brand-badge {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* --- Header Avviso Sconti Style --- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px; margin: 0 auto;
+      padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-mini { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mini-ico {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      display: grid; place-items: center; color: #fff; flex-shrink: 0;
+    }
+    .brand-name { font-weight: 900; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .brand-name span { color: var(--accent); }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--r-pill);
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--surface-2); color: var(--text-2);
+    }
+    .live-pill.ok { background: var(--green-soft); color: var(--green-text); }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .desktop-nav {
+      display: none; align-items: center; gap: 4px;
+      background: var(--surface-2); padding: 4px; border-radius: var(--r-pill);
+    }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--r-pill);
+      font-size: 0.84rem; font-weight: 700; color: var(--text-2);
+    }
+    .nav-btn.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow-sm); }
+
+    .top-actions { display: flex; align-items: center; gap: 4px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: var(--r-pill);
+      display: grid; place-items: center; color: var(--text-2);
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+    .icon-btn.danger:hover { background: var(--red-soft); color: var(--red); }
+
+    /* Syncing Banner */
+    .sync-banner {
+      background: linear-gradient(90deg, var(--accent), #ff8a3d);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Mobile Bottom Bar */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bnav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.7rem; font-weight: 700; color: var(--text-2); padding: 3px 0;
+    }
+    .bnav-pill {
+      width: 50px; height: 28px; border-radius: var(--r-pill);
+      display: grid; place-items: center;
+    }
+    .bnav-item.active { color: var(--accent-text); }
+    .bnav-item.active .bnav-pill { background: var(--accent-soft); color: var(--accent); }
+
+    .fab {
+      position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 34;
+      height: 54px; padding: 0 20px; border-radius: var(--r-pill);
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      color: #fff; font-weight: 800; font-size: 0.9rem;
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 12px 26px rgba(224, 62, 18, 0.42);
+    }
+    .fab:active { transform: scale(0.96); }
+
+    .container {
+      max-width: 1220px; margin: 0 auto;
+      padding: 16px 14px calc(148px + env(safe-area-inset-bottom));
+    }
+
+    /* --- Controls --- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: var(--r-sm);
+      font-size: 0.875rem; font-weight: 750; white-space: nowrap;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-deal {
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(224, 62, 18, 0.28);
+    }
+    .btn-deal:hover { filter: brightness(1.05); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-tonal { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-tonal:hover { background: var(--surface-3); }
+    .btn-outline { border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red-text); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--text-2); }
+    .input, .select {
+      width: 100%; padding: 11px 14px; border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 13px; border-radius: var(--r-sm); background: var(--surface-2); cursor: pointer;
+    }
+    .switch-row span { font-size: 0.85rem; font-weight: 600; }
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; border-radius: var(--r-pill);
+      background: var(--border-strong); transition: 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      border-radius: 50%; background: #fff; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* --- Summary Strip --- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 13px 15px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-lbl { font-size: 0.7rem; font-weight: 750; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.35rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.red { color: var(--red); }
+
+    /* --- Toolbar & Filter Chips --- */
+    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .search-row { display: flex; gap: 8px; align-items: center; }
+    .search-box { position: relative; flex: 1; }
+    .search-box .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+    .search-box .input { padding-left: 40px; border-radius: var(--r-pill); }
+
+    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 14px; border-radius: var(--r-pill);
+      font-size: 0.8rem; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2);
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip-select {
+      padding: 6px 12px; border-radius: var(--r-pill);
+      font-size: 0.8rem; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2); outline: none;
+    }
+
+    /* =========================================================================
+       AVVISO SCONTI — DEAL CARDS CON GRANDE FOTO PRODOTTO E BADGE STORE
+       ========================================================================= */
+    .deals-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .deal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .deal-card:hover { box-shadow: var(--shadow-md); }
+    .deal-card.hit { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+    .deal-card.oos { opacity: 0.88; }
+
+    /* Vetrina Immagine Prodotto */
+    .deal-media {
+      position: relative;
+      height: 196px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .deal-media img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.25s ease;
+    }
+    .deal-card:hover .deal-media img { transform: scale(1.03); }
+    .deal-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #9ca3af;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Badge flottanti sopra l'immagine */
+    .ribbon-left {
+      position: absolute;
+      top: 11px; left: 11px;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: var(--r-pill);
+      font-size: 0.72rem; font-weight: 850; letter-spacing: 0.02em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .ribbon-left.fire { background: linear-gradient(135deg, #ff5a1f, #e11d48); color: #fff; }
+    .ribbon-left.green { background: #059669; color: #fff; }
+    .ribbon-left.amber { background: #f59e0b; color: #111827; }
+    .ribbon-left.red { background: #e11d48; color: #fff; }
+    .ribbon-left.blue { background: #1e293b; color: #fff; }
+
+    .store-pill {
+      position: absolute;
+      top: 11px; right: 11px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: var(--r-pill);
+      font-size: 0.72rem; font-weight: 800;
+      background: rgba(17, 24, 39, 0.88);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .store-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .deal-content {
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+    .deal-site-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-2);
+      font-weight: 650;
+    }
+    .deal-site-name {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: var(--text-2);
+    }
+    .deal-site-domain {
+      color: var(--text-3);
+      font-weight: 500;
+    }
+    .deal-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.6em;
+    }
+
+    /* Blocco Prezzo Stile Avviso Sconti */
+    .price-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .price-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .price-now {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .deal-card.hit .price-now { color: var(--green); }
+    .deal-card.oos .price-now { color: var(--text-3); }
+    .price-old {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-3);
+      text-decoration: line-through;
+      font-variant-numeric: tabular-nums;
+    }
+    .discount-tag {
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+    .discount-tag.good { background: var(--green-soft); color: var(--green-text); }
+
+    .meta-pills {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      font-size: 0.74rem; font-weight: 650;
+    }
+    .mpill {
+      padding: 4px 9px; border-radius: 8px;
+      background: var(--surface-2); color: var(--text-2);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mpill.target { background: var(--blue-soft); color: var(--blue-text); }
+    .mpill.free { background: var(--green-soft); color: var(--green-text); }
+
+    .deal-err {
+      padding: 8px 11px; border-radius: 10px;
+      background: var(--amber-soft); color: var(--amber-text);
+      font-size: 0.74rem; font-weight: 600;
+      display: flex; gap: 7px; align-items: flex-start;
+    }
+
+    .deal-footer {
+      padding: 11px 14px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cta-offer {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 850;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 5px 14px rgba(224, 62, 18, 0.25);
+    }
+    .deal-card.hit .cta-offer {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 5px 14px rgba(5, 150, 105, 0.28);
+    }
+    .act-btn {
+      width: 38px; height: 40px; border-radius: 11px;
+      display: grid; place-items: center;
+      color: var(--text-2); background: var(--surface-2);
+      border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .act-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .act-btn.del:hover { background: var(--red-soft); color: var(--red); }
+
+    /* --- Panels & Logs --- */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 18px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+    }
+    .panel h2, .panel h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 850; }
+    .muted { color: var(--text-2); font-size: 0.86rem; margin: 0; }
+    .empty-state {
+      background: var(--surface); border: 2px dashed var(--border-strong);
+      border-radius: var(--r-lg); padding: 48px 20px; text-align: center; color: var(--text-2);
+    }
+    .empty-state h3 { margin: 12px 0 6px; color: var(--text); }
+
+    .group-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .g-item { border: 1px solid var(--border-strong); border-radius: 14px; padding: 12px; background: var(--surface-2); }
+    .g-item.best { border-color: var(--green); background: var(--green-soft); }
+
+    .log-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .log-row {
+      padding: 11px 13px; border-radius: 12px; background: var(--surface-2);
+      display: flex; align-items: flex-start; gap: 12px; font-size: 0.8rem;
+    }
+    .log-thumb {
+      width: 46px; height: 46px; border-radius: 10px; background: #fff;
+      border: 1px solid var(--border); object-fit: contain; padding: 3px; flex-shrink: 0;
+    }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: var(--r-pill); font-size: 0.7rem; font-weight: 800;
+    }
+    .badge.green { background: var(--green-soft); color: var(--green-text); }
+    .badge.red { background: var(--red-soft); color: var(--red-text); }
+    .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
+
+    /* --- Modal Bottom Sheet / Dialog --- */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.18s ease-out;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .modal-head h2 { margin: 0; font-size: 1.12rem; font-weight: 850; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+    .switches-stack { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .url-preview-chip {
+      margin-top: 6px; padding: 7px 11px; border-radius: 10px;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-size: 0.78rem; font-weight: 700; display: none; align-items: center; gap: 6px;
+    }
+
+    /* --- Chart --- */
+    .chart-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box { background: var(--surface-2); border-radius: 12px; padding: 9px 11px; }
+    .stat-box span { display: block; font-size: 0.7rem; color: var(--text-2); }
+    .stat-box strong { font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+    .chart-wrap { background: var(--surface-2); border-radius: 16px; padding: 12px; margin-top: 10px; }
+    .chart-svg { width: 100%; height: 220px; display: block; overflow: visible; }
+
+    #ps-toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 80;
+      padding: 11px 18px; border-radius: var(--r-pill);
+      font-size: 0.84rem; font-weight: 700; box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 32px); text-align: center;
+      background: #111827; color: #fff;
+    }
+    html.dark #ps-toast { background: #f9fafb; color: #111827; }
+    #ps-toast.err { background: var(--red); color: #fff; }
+
+    .desktop-only { display: none; }
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0.7; } to { transform: none; opacity: 1; } }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .desktop-only { display: inline-flex; }
+      .bottom-nav, .fab { display: none; }
+      .container { padding: 24px 20px 52px; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .deals-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+      .chart-stats { grid-template-columns: repeat(5, 1fr); }
+      .backdrop { align-items: center; padding: 20px; }
+      .modal { border-radius: var(--r-lg); padding: 24px; }
+      #ps-toast { bottom: 24px; left: auto; right: 24px; transform: none; }
+    }
+    @media (min-width: 1080px) {
+      .deals-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const STORAGE_KEY = "ps_tiiny_gh_cfg_v1";
+    const THEME_KEY = "ps_theme";
+    const INTERVALS = [
+      { value: 30, label: "Ogni 30 minuti" },
+      { value: 60, label: "Ogni ora" },
+      { value: 180, label: "Ogni 3 ore" },
+      { value: 360, label: "Ogni 6 ore" },
+      { value: 720, label: "Ogni 12 ore" },
+      { value: 1440, label: "Ogni 24 ore" },
+    ];
+
+    const STORE_COLORS = {
+      "Amazon.it": "#ff9900",
+      "MediaWorld.it": "#df0000",
+      "Unieuro.it": "#0055a5",
+      "Euronics.it": "#0047bb",
+      "eBay.it": "#3665f3",
+      "Trony.it": "#e30613",
+      "Expert.it": "#f58220",
+      "Samsung.com": "#1428a0",
+      "Google Store": "#34a853",
+      "Apple.com": "#a3aaae",
+      "LDLC": "#0072ce",
+    };
+
+    const ICONS = {
+      bolt: `<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
+      tag: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>`,
+      layers: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+      bell: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+      activity: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+      search: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      plus: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      refresh: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+      chart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+      edit: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+      trash: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+      ext: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+      store: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+      sun: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      logout: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+      warn: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+      img: `<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
+      send: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+      close: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    };
+
+    let cfg = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    let dark = localStorage.getItem(THEME_KEY)
+      ? localStorage.getItem(THEME_KEY) === "dark"
+      : false;
+    let stateData = null;
+    let stateSha = null;
+    let currentTab = "dashboard";
+    let filters = { search: "", store: "", status: "all", maxPrice: "" };
+    let modalProduct = null;
+    let historyModal = null;
+    let pollingBanner = null;
+    let pollInterval = null;
+    let toastTimer = null;
+
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", dark);
+      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    }
+    applyTheme();
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function fmtEur(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "N/D";
+      return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(Number(v));
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "In attesa";
+      return new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
+    }
+
+    function resolveDomain(url) {
+      try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ""); }
+      catch { return ""; }
+    }
+
+    function resolveStore(url) {
+      const h = resolveDomain(url);
+      if (!h) return "Negozio Online";
+      const map = {
+        "amazon.it": "Amazon.it", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
+        "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "trony.it": "Trony.it",
+        "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
+        "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power", "eprice.it": "ePrice.it",
+      };
+      if (map[h]) return map[h];
+      for (const [k, v] of Object.entries(map)) if (h.endsWith("." + k)) return v;
+      return h.charAt(0).toUpperCase() + h.slice(1);
+    }
+
+    function storeColor(storeName) {
+      return STORE_COLORS[storeName] || "#ff5a1f";
+    }
+
+    function showToast(msg, isError = false) {
+      let el = document.getElementById("ps-toast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "ps-toast";
+        document.body.appendChild(el);
+      }
+      el.className = isError ? "err" : "";
+      el.textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.remove(), 4200);
+    }
+
+    async function ghFetch(path, init = {}) {
+      const resp = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+        ...init,
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${cfg.token}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(init.headers || {}),
+        },
+      });
+      if (resp.status === 204) return null;
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body.message || `Errore GitHub HTTP ${resp.status}`);
+      return body;
+    }
+
+    async function loadState(silent = false) {
+      const branch = cfg.branch || "main";
+      const file = await ghFetch(`/contents/data/state.json?ref=${encodeURIComponent(branch)}&_=${Date.now()}`);
+      const changed = file.sha !== stateSha;
+      stateSha = file.sha;
+      stateData = JSON.parse(base64ToUtf8(file.content));
+      stateData.products = stateData.products || [];
+      stateData.groups = stateData.groups || [];
+      stateData.alerts = stateData.alerts || [];
+      if (!silent) render();
+      return changed;
+    }
+
+    async function saveState(commitMessage) {
+      const branch = cfg.branch || "main";
+      try {
+        const res = await ghFetch("/contents/data/state.json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: commitMessage,
+            content: utf8ToBase64(JSON.stringify(stateData, null, 2) + "\n"),
+            sha: stateSha,
+            branch,
+          }),
+        });
+        stateSha = res.content.sha;
+      } catch (err) {
+        if (String(err.message).includes("409") || String(err.message).toLowerCase().includes("does not match")) {
+          showToast("Il worker ha appena salvato i prezzi: ricarico i dati, riprova.", true);
+          await loadState();
+        }
+        throw err;
+      }
+    }
+
+    async function triggerWorkflow(workflowFile, inputs = {}) {
+      const branch = cfg.branch || "main";
+      await ghFetch(`/actions/workflows/${workflowFile}/dispatches`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: branch, inputs }),
+      });
+    }
+
+    // Auto-polling per aggiornare automaticamente immagine e prezzo appena GitHub Actions finisce
+    function startAutoPoll(label) {
+      stopAutoPoll();
+      const startSha = stateSha;
+      let attempts = 0;
+      pollingBanner = label;
+      render();
+      pollInterval = setInterval(async () => {
+        attempts++;
+        try {
+          const changed = await loadState(true);
+          if (changed && stateSha !== startSha) {
+            stopAutoPoll();
+            render();
+            showToast("Immagine e prezzo aggiornati automaticamente!");
+            return;
+          }
+        } catch {}
+        if (attempts >= 8) {
+          stopAutoPoll();
+          render();
+        }
+      }, 9000);
+    }
+
+    function stopAutoPoll() {
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      pollingBanner = null;
+    }
+
+    function effectiveTarget(p) {
+      if (p.targetPrice != null) return Number(p.targetPrice);
+      const grp = (stateData?.groups || []).find((g) => g.id === p.groupId);
+      return grp?.sharedTargetPrice != null ? Number(grp.sharedTargetPrice) : null;
+    }
+
+    function dealBadge(p) {
+      const tgt = effectiveTarget(p);
+      if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
+      if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt) {
+        return { cls: "green", text: "OBIETTIVO RAGGIUNTO", isHit: true };
+      }
+      if (p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice) {
+        const pct = Math.round(((p.previousPrice - p.currentPrice) / p.previousPrice) * 100);
+        if (pct >= 5) return { cls: "fire", text: `SCONTO -${pct}%`, isHit: false };
+      }
+      if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt * 1.1) {
+        return { cls: "amber", text: "VICINO ALLA SOGLIA", isHit: false };
+      }
+      if (p.lastStatus === "pending") return { cls: "blue", text: "SCANSIONE IN CORSO", isHit: false };
+      return { cls: "blue", text: p.isActive ? "MONITORATO" : "IN PAUSA", isHit: false };
+    }
+
+    function getFilteredProducts() {
+      return (stateData?.products || []).filter((p) => {
+        if (filters.search && !`${p.name} ${p.storeName} ${p.siteDomain || ""}`.toLowerCase().includes(filters.search.toLowerCase())) return false;
+        if (filters.store && p.storeName !== filters.store) return false;
+        if (filters.maxPrice && (p.currentPrice == null || p.currentPrice > Number(filters.maxPrice))) return false;
+        if (filters.status === "deal") {
+          const tgt = effectiveTarget(p);
+          if (!(p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock")) return false;
+        } else if (filters.status === "in_stock" && p.availability !== "in_stock") return false;
+        else if (filters.status === "out_of_stock" && p.availability !== "out_of_stock") return false;
+        return true;
+      });
+    }
+
+    function renderDealsHtml() {
+      const list = getFilteredProducts();
+      if (!list.length) {
+        return `
+          <div class="empty-state">
+            ${ICONS.img}
+            <h3>${stateData.products.length ? "Nessuna offerta trovata con questi filtri" : "Nessun prodotto monitorato"}</h3>
+            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Incolla il primo link con + Aggiungi: rileveremo foto, negozio e prezzo in automatico."}</p>
+          </div>
+        `;
+      }
+
+      return `<div class="deals-grid">${list.map((p) => {
+        const rb = dealBadge(p);
+        const tgt = effectiveTarget(p);
+        const domain = p.siteDomain || resolveDomain(p.url);
+        const showOld = p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice;
+        let pctLabel = null;
+        let pctGood = false;
+        if (showOld) {
+          const pct = Math.round(((p.previousPrice - p.currentPrice) / p.previousPrice) * 100);
+          pctLabel = `-${pct}%`;
+          pctGood = true;
+        } else if (p.currentPrice != null && tgt) {
+          const diff = Math.round(((p.currentPrice - tgt) / tgt) * 100);
+          pctLabel = diff <= 0 ? `${diff}%` : `+${diff}%`;
+          pctGood = diff <= 0;
+        }
+        const cardCls = rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
+
+        return `
+          <article class="deal-card ${cardCls}">
+            <div class="deal-media">
+              <span class="ribbon-left ${rb.cls}">${rb.text}</span>
+              <span class="store-pill">
+                <span class="store-dot" style="background:${storeColor(p.storeName)};"></span>
+                ${esc(p.storeName)}
+              </span>
+              ${p.imageUrl ? `
+                <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy"
+                  onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'deal-placeholder',innerHTML:'Immagine non disponibile dal sito'}))" />
+              ` : `
+                <div class="deal-placeholder">
+                  ${ICONS.img}
+                  <span>${p.lastStatus === "pending" ? "Caricamento foto dal negozio..." : "Foto non disponibile su questo sito"}</span>
+                </div>
+              `}
+            </div>
+
+            <div class="deal-content">
+              <div class="deal-site-row">
+                <span class="deal-site-name">
+                  ${ICONS.store} <strong>${esc(p.storeName)}</strong>
+                  ${domain ? `<span class="deal-site-domain">• ${esc(domain)}</span>` : ""}
+                </span>
+                <span style="font-size:0.7rem;color:var(--text-3);">${fmtDate(p.lastCheckedAt)}</span>
+              </div>
+
+              <h3 class="deal-title">${esc(p.name)}</h3>
+
+              <div class="price-box">
+                <div class="price-main">
+                  <span class="price-now">${fmtEur(p.currentPrice)}</span>
+                  ${showOld ? `<span class="price-old">${fmtEur(p.previousPrice)}</span>` : ""}
+                </div>
+                ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
+              </div>
+
+              <div class="meta-pills">
+                <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
+                ${p.shippingCost === 0 ? `<span class="mpill free">Spedizione Gratis</span>` : p.shippingCost > 0 ? `<span class="mpill">Sped. +${fmtEur(p.shippingCost)}</span>` : ""}
+                ${p.lowestPrice != null ? `<span class="mpill">Min: ${fmtEur(p.lowestPrice)}</span>` : ""}
+              </div>
+
+              ${p.lastStatus && p.lastStatus !== "ok" && p.lastStatus !== "pending" && p.lastError ? `
+                <div class="deal-err">${ICONS.warn}<div><strong>${esc(p.lastStatus)}:</strong> ${esc(p.lastError)}</div></div>
+              ` : ""}
+            </div>
+
+            <div class="deal-footer">
+              <a class="cta-offer" href="${esc(p.url)}" target="_blank" rel="noreferrer">
+                VAI SU ${esc(p.storeName.toUpperCase())} ${ICONS.ext}
+              </a>
+              <button class="act-btn" data-action="check" data-id="${esc(p.id)}" title="Controlla ora">${ICONS.refresh}</button>
+              <button class="act-btn" data-action="history" data-id="${esc(p.id)}" title="Storico prezzi">${ICONS.chart}</button>
+              <button class="act-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
+              <button class="act-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>
+            </div>
+          </article>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function bindCardActions() {
+      document.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          const act = btn.dataset.action;
+          const prod = stateData.products.find((p) => p.id === id);
+          if (!prod) return;
+          if (act === "edit") { modalProduct = prod; renderProductModal(); }
+          else if (act === "history") { historyModal = { productId: id, period: "30d" }; renderHistoryModal(); }
+          else if (act === "check") {
+            try {
+              await triggerWorkflow("monitor.yml", { force_all: "false", product_id: id });
+              startAutoPoll(`Aggiornamento "${prod.storeName}" in corso su GitHub Actions...`);
+            } catch (e) { showToast(e.message, true); }
+          } else if (act === "delete") {
+            if (!confirm(`Eliminare "${prod.name}"?`)) return;
+            stateData.products = stateData.products.filter((p) => p.id !== id);
+            try {
+              await saveState(`chore: rimuovi prodotto ${prod.name}`);
+              render();
+              showToast("Prodotto eliminato.");
+            } catch (e) { showToast(e.message, true); }
+          }
+        });
+      });
+    }
+
+    function updateDealsOnly() {
+      const host = document.getElementById("deals-host");
+      if (!host) return;
+      host.innerHTML = renderDealsHtml();
+      bindCardActions();
+    }
+
+    function renderLogin() {
+      document.getElementById("app").innerHTML = `
+        <div class="login-wrap">
+          <form id="login-form" class="login-card">
+            <div class="brand-row">
+              <div class="brand-badge">${ICONS.bolt}</div>
+              <div>
+                <h1 style="margin:0;font-size:1.3rem;font-weight:900;">Price <span style="color:var(--accent);">Sentinel</span></h1>
+                <p class="muted" style="font-size:.8rem;">Avvisi & Sconti 24/7 • GitHub Actions</p>
+              </div>
+            </div>
+            <p class="muted" style="margin-bottom:18px;">
+              Collega il tuo repository privato GitHub. Il token resta salvato <strong>solo nel tuo browser</strong>.
+            </p>
+            <div class="field">
+              <label for="inp-repo">Repository GitHub (utente/nome-repo)</label>
+              <input id="inp-repo" class="input" required placeholder="es. NIKVIGNA89/price-sentinel-worker" />
+            </div>
+            <div class="field">
+              <label for="inp-branch">Branch</label>
+              <input id="inp-branch" class="input" value="main" required />
+            </div>
+            <div class="field">
+              <label for="inp-token">GitHub Token (Actions + Contents R/W)</label>
+              <input id="inp-token" class="input" type="password" required placeholder="github_pat_..." />
+            </div>
+            <p id="login-err" style="color:var(--red);font-size:.82rem;margin:0 0 12px;display:none;"></p>
+            <button id="login-btn" class="btn btn-deal" style="width:100%;padding:12px;">Connetti Dashboard</button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("login-err");
+        const btn = document.getElementById("login-btn");
+        errEl.style.display = "none";
+        btn.disabled = true;
+        btn.textContent = "Connessione in corso...";
+        const repo = document.getElementById("inp-repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+        const branch = document.getElementById("inp-branch").value.trim() || "main";
+        const token = document.getElementById("inp-token").value.trim();
+        cfg = { repo, branch, token };
+        try {
+          await loadState(true);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+          render();
+        } catch (err) {
+          cfg = null;
+          errEl.textContent = "Connessione fallita: " + err.message;
+          errEl.style.display = "block";
+          btn.disabled = false;
+          btn.textContent = "Connetti Dashboard";
+        }
+      });
+    }
+
+    function render() {
+      if (!cfg) return renderLogin();
+      if (!stateData) {
+        document.getElementById("app").innerHTML = `<div class="login-wrap"><div class="muted">Sincronizzazione con GitHub...</div></div>`;
+        return;
+      }
+
+      const w = stateData.worker || {};
+      const workerOnline = w.lastRunAt && (Date.now() - Date.parse(w.lastRunAt)) < 90 * 60_000;
+      const stores = [...new Set(stateData.products.map((p) => p.storeName).filter(Boolean))].sort();
+      const dealsCount = stateData.products.filter((p) => {
+        const tgt = effectiveTarget(p);
+        return p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock";
+      }).length;
+      const oosCount = stateData.products.filter((p) => p.availability === "out_of_stock").length;
+
+      let mainHtml = "";
+      if (currentTab === "dashboard") {
+        mainHtml = `
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-lbl">Monitorati</div>
+              <div class="kpi-val">${stateData.products.length}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Offerte Attive</div>
+              <div class="kpi-val green">${dealsCount}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Esauriti</div>
+              <div class="kpi-val red">${oosCount}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Ultimo Check</div>
+              <div class="kpi-val" style="font-size:0.92rem;margin-top:8px;">${fmtDate(w.lastRunAt)}</div>
+            </div>
+          </section>
+
+          <section class="toolbar">
+            <div class="search-row">
+              <div class="search-box">
+                ${ICONS.search}
+                <input id="f-search" class="input" value="${esc(filters.search)}" placeholder="Cerca prodotto, negozio o sito..." />
+              </div>
+              <button id="btn-run-all" class="btn btn-tonal desktop-only">${ICONS.refresh} Aggiorna tutti</button>
+              <button id="btn-add-desktop" class="btn btn-deal desktop-only">${ICONS.plus} Aggiungi Link</button>
+            </div>
+            <div class="chips-row">
+              ${[
+                ["all", "Tutte"],
+                ["deal", "🔥 Sotto Soglia"],
+                ["in_stock", "Disponibili"],
+                ["out_of_stock", "Esauriti"],
+              ].map(([k, lbl]) => `<button class="chip ${filters.status === k ? "active" : ""}" data-status-filter="${k}">${lbl}</button>`).join("")}
+              <select id="f-store" class="chip-select">
+                <option value="">Tutti gli store</option>
+                ${stores.map((s) => `<option value="${esc(s)}" ${filters.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+              </select>
+              <input id="f-max" type="number" class="chip-select" style="width:110px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
+            </div>
+          </section>
+
+          <section id="deals-host">${renderDealsHtml()}</section>
+        `;
+      } else if (currentTab === "groups") {
+        mainHtml = `
+          <div class="panel">
+            <h2>Confronto Multi-Negozio</h2>
+            <p class="muted" style="margin-bottom:14px;">Associa più link dello stesso identico prodotto per evidenziare subito lo store più economico (spedizione inclusa).</p>
+            <div class="form-grid-2">
+              <div class="field"><label>Nome prodotto</label><input id="g-name" class="input" placeholder='Es. LG OLED C5 55"' /></div>
+              <div class="field"><label>Soglia comune € (opzionale)</label><input id="g-target" class="input" type="number" step="0.01" placeholder="Es. 799" /></div>
+            </div>
+            <div class="chips-row" style="flex-wrap:wrap;margin-bottom:14px;">
+              ${stateData.products.map((p) => `
+                <label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" name="grp-prod" value="${esc(p.id)}" />
+                  <span>${esc(p.storeName)} • ${esc(p.name.slice(0, 28))} (${fmtEur(p.currentPrice)})</span>
+                </label>
+              `).join("") || `<span class="muted">Aggiungi prima almeno due prodotti nella scheda Offerte.</span>`}
+            </div>
+            <button id="btn-save-grp" class="btn btn-deal">${ICONS.plus} Crea Confronto</button>
+          </div>
+
+          ${!stateData.groups.length ? `
+            <div class="empty-state">${ICONS.layers}<h3>Nessun confronto creato</h3><p class="muted">Confronta Amazon, MediaWorld, Unieuro ed eBay sullo stesso articolo.</p></div>
+          ` : stateData.groups.map((g) => {
+            const prods = stateData.products.filter((p) => p.groupId === g.id);
+            const priced = prods
+              .filter((p) => p.currentPrice != null && p.availability !== "out_of_stock")
+              .map((p) => ({ ...p, total: Number(p.currentPrice) + Number(p.shippingCost || 0) }));
+            const best = priced.length ? priced.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
+            return `
+              <div class="panel">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <h3>${esc(g.name)}</h3>
+                    <p class="muted">Soglia comune: <strong>${fmtEur(g.sharedTargetPrice)}</strong> • Migliore: <strong style="color:var(--green);">${best ? `${esc(best.storeName)} (${fmtEur(best.total)})` : "N/D"}</strong></p>
+                  </div>
+                  <button data-del-group="${esc(g.id)}" class="btn btn-sm btn-danger-soft">${ICONS.trash} Elimina</button>
+                </div>
+                <div class="group-items">
+                  ${prods.map((p) => {
+                    const tot = p.currentPrice != null ? Number(p.currentPrice) + Number(p.shippingCost || 0) : null;
+                    const isBest = best && best.id === p.id;
+                    return `
+                      <div class="g-item ${isBest ? "best" : ""}">
+                        <div style="display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;">
+                          <span>${esc(p.storeName)}</span>
+                          ${isBest ? `<span style="color:var(--green-text);">MIGLIORE</span>` : ""}
+                        </div>
+                        <div style="font-size:1.25rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
+                        <div style="font-size:.74rem;color:var(--text-2);">Totale: ${fmtEur(tot)}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        `;
+      } else if (currentTab === "notifications") {
+        mainHtml = `
+          <div class="panel">
+            <h2>Notifiche Telegram con Foto Prodotto</h2>
+            <p class="muted" style="margin-bottom:14px;">
+              Gli avvisi inviati su Telegram includono automaticamente la <strong>foto del prodotto</strong>, il negozio, il prezzo barrato e il pulsante diretto all'offerta.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button id="btn-test-tg" class="btn btn-green">${ICONS.send} Invia notifica di prova</button>
+              <a class="btn btn-outline" href="https://github.com/${esc(cfg.repo)}/settings/secrets/actions" target="_blank" rel="noreferrer">GitHub Secrets ${ICONS.ext}</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Ultime Notifiche Inviate</h3>
+            ${!stateData.alerts.length ? `<p class="muted">Nessuna notifica registrata finora.</p>` : `
+              <div class="log-list">
+                ${stateData.alerts.slice(0, 25).map((a) => `
+                  <div class="log-row">
+                    ${a.imageUrl ? `<img class="log-thumb" src="${esc(a.imageUrl)}" alt="" />` : ""}
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <strong>${esc(a.productName || "Sistema")}</strong>
+                        <span class="badge ${a.success ? "green" : "red"}">${a.success ? "Inviata" : "Errore"}</span>
+                        ${a.withPhoto ? `<span class="badge accent">Con Foto</span>` : ""}
+                      </div>
+                      <div style="color:var(--text-2);margin-top:4px;white-space:pre-line;">${esc(a.message)}</div>
+                      ${a.errorMessage ? `<div style="color:var(--red);margin-top:4px;">${esc(a.errorMessage)}</div>` : ""}
+                    </div>
+                    <span style="color:var(--text-3);white-space:nowrap;font-size:.72rem;">${fmtDate(a.createdAt)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        `;
+      } else if (currentTab === "status") {
+        const activeCount = stateData.products.filter((p) => p.isActive).length;
+        const errList = stateData.products
+          .flatMap((p) => (p.recentChecks || []).filter((c) => c.status !== "ok").map((c) => ({ ...c, productName: p.name, storeName: p.storeName })))
+          .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+          .slice(0, 20);
+        const nextDates = stateData.products.filter((p) => p.isActive && p.nextCheckAt).map((p) => Date.parse(p.nextCheckAt));
+        const nextCheck = nextDates.length ? new Date(Math.min(...nextDates)).toISOString() : null;
+
+        mainHtml = `
+          <section class="kpi-grid">
+            ${[
+              ["Worker 24/7", "GitHub Actions"],
+              ["Ultimo Run", fmtDate(w.lastRunAt)],
+              ["Prossimo Check", fmtDate(nextCheck)],
+              ["Prodotti Attivi", `${activeCount} / ${stateData.products.length}`],
+              ["Esecuzioni", String(w.runsCount || 0)],
+              ["Telegram", w.telegramConfigured ? "Attivo" : "Da testare"],
+              ["Repository", cfg.repo.split("/")[1] || cfg.repo],
+              ["Database", "Git JSON"],
+            ].map(([k, v]) => `<div class="kpi-card"><div class="kpi-lbl">${k}</div><div class="kpi-val" style="font-size:.98rem;margin-top:6px;">${esc(v)}</div></div>`).join("")}
+          </section>
+
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3 style="margin:0;">Ultimi Errori di Monitoraggio</h3>
+              <div style="display:flex;gap:8px;">
+                <button id="btn-run-all-status" class="btn btn-sm btn-tonal">${ICONS.refresh} Avvia ora</button>
+                <a class="btn btn-sm btn-outline" href="https://github.com/${esc(cfg.repo)}/actions" target="_blank" rel="noreferrer">Log Actions ${ICONS.ext}</a>
+              </div>
+            </div>
+            ${!errList.length ? `<p class="muted" style="color:var(--green-text);">Nessun errore di scraping registrato.</p>` : `
+              <div class="log-list">
+                ${errList.map((e) => `
+                  <div class="log-row">
+                    <div style="flex:1;">
+                      <strong>${esc(e.storeName)}</strong> — ${esc(e.productName)}
+                      <span class="badge red" style="margin-left:6px;">${esc(e.status)}</span>
+                      <div style="color:var(--text-2);margin-top:4px;">${esc(e.errorMessage || "Controllo fallito")}</div>
+                    </div>
+                    <span style="color:var(--text-3);white-space:nowrap;font-size:.72rem;">${fmtDate(e.createdAt)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      document.getElementById("app").innerHTML = `
+        <header class="topbar">
+          <div class="topbar-inner">
+            <div class="brand-mini">
+              <div class="brand-mini-ico">${ICONS.bolt}</div>
+              <span class="brand-name">Price <span>Sentinel</span></span>
+              <span class="live-pill ${workerOnline ? "ok" : ""}"><span class="live-dot"></span>${workerOnline ? "24/7 Live" : "Pronto"}</span>
+            </div>
+
+            <nav class="desktop-nav">
+              ${[
+                ["dashboard", "Offerte", ICONS.tag],
+                ["groups", "Confronto", ICONS.layers],
+                ["notifications", "Telegram", ICONS.bell],
+                ["status", "Stato", ICONS.activity],
+              ].map(([id, lbl, ico]) => `<button class="nav-btn ${currentTab === id ? "active" : ""}" data-tab="${id}">${ico} ${lbl}</button>`).join("")}
+            </nav>
+
+            <div class="top-actions">
+              <button id="btn-sync" class="icon-btn" title="Aggiorna dati">${ICONS.refresh}</button>
+              <button id="btn-theme" class="icon-btn" title="Tema">${dark ? ICONS.sun : ICONS.moon}</button>
+              <button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>
+            </div>
+          </div>
+          ${pollingBanner ? `<div class="sync-banner"><span class="spin">${ICONS.refresh}</span> ${esc(pollingBanner)}</div>` : ""}
+        </header>
+
+        <main class="container">${mainHtml}</main>
+
+        ${currentTab === "dashboard" ? `<button id="fab-add" class="fab">${ICONS.plus} Aggiungi</button>` : ""}
+
+        <nav class="bottom-nav">
+          ${[
+            ["dashboard", "Offerte", ICONS.tag],
+            ["groups", "Confronto", ICONS.layers],
+            ["notifications", "Telegram", ICONS.bell],
+            ["status", "Stato", ICONS.activity],
+          ].map(([id, lbl, ico]) => `
+            <button class="bnav-item ${currentTab === id ? "active" : ""}" data-tab="${id}">
+              <span class="bnav-pill">${ico}</span>
+              <span>${lbl}</span>
+            </button>
+          `).join("")}
+        </nav>
+
+        <div id="modal-root"></div>
+      `;
+
+      bindEvents();
+      if (modalProduct) renderProductModal();
+      if (historyModal) renderHistoryModal();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-tab]").forEach((btn) =>
+        btn.addEventListener("click", () => { currentTab = btn.dataset.tab; render(); })
+      );
+      document.getElementById("btn-sync")?.addEventListener("click", async () => {
+        const ico = document.querySelector("#btn-sync svg");
+        ico?.classList.add("spin");
+        try { await loadState(); showToast("Dati aggiornati."); }
+        catch (e) { showToast(e.message, true); }
+        finally { ico?.classList.remove("spin"); }
+      });
+      document.getElementById("btn-theme")?.addEventListener("click", () => { dark = !dark; applyTheme(); render(); });
+      document.getElementById("btn-logout")?.addEventListener("click", () => {
+        if (!confirm("Disconnettere questo browser dal repository GitHub?")) return;
+        stopAutoPoll();
+        localStorage.removeItem(STORAGE_KEY);
+        cfg = null; stateData = null; render();
+      });
+
+      document.getElementById("f-search")?.addEventListener("input", (e) => { filters.search = e.target.value; updateDealsOnly(); });
+      document.getElementById("f-store")?.addEventListener("change", (e) => { filters.store = e.target.value; updateDealsOnly(); });
+      document.getElementById("f-max")?.addEventListener("input", (e) => { filters.maxPrice = e.target.value; updateDealsOnly(); });
+      document.querySelectorAll("[data-status-filter]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          filters.status = btn.dataset.statusFilter;
+          document.querySelectorAll("[data-status-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateDealsOnly();
+        })
+      );
+
+      const openNew = () => { modalProduct = "new"; renderProductModal(); };
+      document.getElementById("btn-add-desktop")?.addEventListener("click", openNew);
+      document.getElementById("fab-add")?.addEventListener("click", openNew);
+
+      const runAll = async () => {
+        try {
+          await triggerWorkflow("monitor.yml", { force_all: "true" });
+          startAutoPoll("Scansione di tutti i prodotti avviata su GitHub Actions...");
+        } catch (e) { showToast(e.message, true); }
+      };
+      document.getElementById("btn-run-all")?.addEventListener("click", runAll);
+      document.getElementById("btn-run-all-status")?.addEventListener("click", runAll);
+
+      bindCardActions();
+
+      document.getElementById("btn-save-grp")?.addEventListener("click", async () => {
+        const name = document.getElementById("g-name").value.trim();
+        const target = document.getElementById("g-target").value;
+        const selected = [...document.querySelectorAll('input[name="grp-prod"]:checked')].map((i) => i.value);
+        if (name.length < 2) return showToast("Inserisci un nome valido.", true);
+        const gid = "grp-" + Date.now().toString(36);
+        stateData.groups.unshift({ id: gid, name, sharedTargetPrice: target ? Number(target) : null, createdAt: new Date().toISOString() });
+        stateData.products.forEach((p) => { if (selected.includes(p.id)) p.groupId = gid; });
+        try { await saveState(`chore: crea gruppo ${name}`); render(); showToast("Confronto multi-negozio salvato."); }
+        catch (e) { showToast(e.message, true); }
+      });
+
+      document.querySelectorAll("[data-del-group]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const gid = btn.dataset.delGroup;
+          stateData.groups = stateData.groups.filter((g) => g.id !== gid);
+          stateData.products.forEach((p) => { if (p.groupId === gid) p.groupId = null; });
+          try { await saveState("chore: elimina gruppo"); render(); showToast("Gruppo eliminato."); }
+          catch (e) { showToast(e.message, true); }
+        })
+      );
+
+      document.getElementById("btn-test-tg")?.addEventListener("click", async () => {
+        try {
+          await triggerWorkflow("test-telegram.yml", {});
+          showToast("Test Telegram avviato! Controlla Telegram tra ~20 secondi.");
+        } catch (e) { showToast(e.message, true); }
+      });
+    }
+
+    function renderProductModal() {
+      const isNew = modalProduct === "new";
+      const p = isNew ? {} : modalProduct;
+      document.getElementById("modal-root").innerHTML = `
+        <div class="backdrop" id="modal-bg">
+          <form id="prod-form" class="modal">
+            <div class="modal-head">
+              <h2>${isNew ? "Monitora Nuovo Prodotto" : "Modifica Prodotto"}</h2>
+              <button type="button" id="pf-close" class="icon-btn">${ICONS.close}</button>
+            </div>
+            ${isNew ? `
+              <div class="field">
+                <label for="pf-url">Incolla il link del prodotto *</label>
+                <input id="pf-url" class="input" type="url" required placeholder="https://www.amazon.it/dp/..." />
+                <div id="url-store-chip" class="url-preview-chip"></div>
+              </div>
+            ` : ""}
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="pf-target">Prezzo obiettivo (€)</label>
+                <input id="pf-target" class="input" type="number" step="0.01" value="${p.targetPrice ?? ""}" placeholder="Es. 749" />
+              </div>
+              <div class="field">
+                <label for="pf-disc">Avviso calo minimo (%)</label>
+                <input id="pf-disc" class="input" type="number" step="1" min="1" max="95" value="${p.minDiscountPercent ?? ""}" placeholder="Es. 15" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="pf-int">Frequenza controllo</label>
+              <select id="pf-int" class="select">
+                ${INTERVALS.map((i) => `<option value="${i.value}" ${(p.checkIntervalMinutes || 60) === i.value ? "selected" : ""}>${i.label}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="pf-name">Nome (opzionale)</label>
+                <input id="pf-name" class="input" value="${esc(p.name || "")}" placeholder="Preso in automatico dal link" />
+              </div>
+              <div class="field">
+                <label for="pf-img">URL Immagine (opzionale)</label>
+                <input id="pf-img" class="input" value="${esc(p.imageUrl || "")}" placeholder="Presa in automatico dal link" />
+              </div>
+            </div>
+            <div class="switches-stack">
+              <label class="switch-row">
+                <span>Avvisami al ritorno in disponibilità</span>
+                <span class="switch"><input id="pf-stock" type="checkbox" ${isNew || p.alertOnBackInStock ? "checked" : ""} /><span class="slider"></span></span>
+              </label>
+              <label class="switch-row">
+                <span>Avvisami su nuovo minimo storico</span>
+                <span class="switch"><input id="pf-low" type="checkbox" ${isNew || p.alertOnAllTimeLow ? "checked" : ""} /><span class="slider"></span></span>
+              </label>
+              <label class="switch-row">
+                <span>Avvisami su promozioni rilevate</span>
+                <span class="switch"><input id="pf-promo" type="checkbox" ${isNew || p.alertOnPromo ? "checked" : ""} /><span class="slider"></span></span>
+              </label>
+            </div>
+            <div class="modal-foot">
+              <button type="button" id="pf-cancel" class="btn btn-tonal">Annulla</button>
+              <button id="pf-submit" class="btn btn-deal">Salva e Monitora</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const close = () => { modalProduct = null; document.getElementById("modal-root").innerHTML = ""; };
+      document.getElementById("pf-close").addEventListener("click", close);
+      document.getElementById("pf-cancel").addEventListener("click", close);
+      document.getElementById("modal-bg").addEventListener("click", (e) => { if (e.target.id === "modal-bg") close(); });
+
+      // Mostra subito negozio e dominio appena si incolla l'URL
+      document.getElementById("pf-url")?.addEventListener("input", (e) => {
+        const chip = document.getElementById("url-store-chip");
+        const val = e.target.value.trim();
+        const dom = resolveDomain(val);
+        if (dom) {
+          const st = resolveStore(val);
+          chip.innerHTML = `${ICONS.store} Negozio rilevato: <strong>${esc(st)}</strong> (${esc(dom)})`;
+          chip.style.display = "inline-flex";
+        } else {
+          chip.style.display = "none";
+        }
+      });
+
+      document.getElementById("prod-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("pf-submit");
+        btn.disabled = true;
+        btn.textContent = "Salvataggio...";
+
+        const nameVal = document.getElementById("pf-name").value.trim();
+        const imgVal = document.getElementById("pf-img").value.trim();
+        const targetVal = document.getElementById("pf-target").value;
+        const discVal = document.getElementById("pf-disc").value;
+        const intervalVal = Number(document.getElementById("pf-int").value);
+        const nowIso = new Date().toISOString();
+
+        let triggerId = null;
+        let storeLabel = "";
+        if (isNew) {
+          const urlVal = document.getElementById("pf-url").value.trim();
+          const store = resolveStore(urlVal);
+          const domain = resolveDomain(urlVal);
+          storeLabel = store;
+          triggerId = "p-" + Date.now().toString(36);
+          stateData.products.unshift({
+            id: triggerId, groupId: null, url: urlVal, storeName: store, siteDomain: domain,
+            name: nameVal || `Prodotto su ${store}`,
+            imageUrl: imgVal || null,
+            manualNameOverride: Boolean(nameVal),
+            manualImageOverride: Boolean(imgVal),
+            currentPrice: null, previousPrice: null, shippingCost: null, lowestPrice: null, highestPrice: null,
+            availability: "unknown",
+            targetPrice: targetVal ? Number(targetVal) : null,
+            minDiscountPercent: discVal ? Number(discVal) : null,
+            alertOnBackInStock: document.getElementById("pf-stock").checked,
+            alertOnAllTimeLow: document.getElementById("pf-low").checked,
+            alertOnPromo: document.getElementById("pf-promo").checked,
+            checkIntervalMinutes: intervalVal,
+            isActive: true, lastCheckedAt: null, nextCheckAt: nowIso,
+            lastStatus: "pending", lastError: null, consecutiveFailures: 0,
+            history: [], recentChecks: [], createdAt: nowIso,
+          });
+        } else {
+          if (nameVal) { p.name = nameVal; p.manualNameOverride = true; }
+          p.imageUrl = imgVal || null;
+          p.manualImageOverride = Boolean(imgVal);
+          const nextTgt = targetVal ? Number(targetVal) : null;
+          if (nextTgt !== p.targetPrice) { p.targetPrice = nextTgt; p.lastTargetAlertPrice = null; }
+          p.minDiscountPercent = discVal ? Number(discVal) : null;
+          p.checkIntervalMinutes = intervalVal;
+          p.alertOnBackInStock = document.getElementById("pf-stock").checked;
+          p.alertOnAllTimeLow = document.getElementById("pf-low").checked;
+          p.alertOnPromo = document.getElementById("pf-promo").checked;
+        }
+
+        try {
+          await saveState(isNew ? "chore: aggiungi prodotto" : `chore: modifica prodotto ${p.name}`);
+          modalProduct = null;
+          if (triggerId) {
+            await triggerWorkflow("monitor.yml", { force_all: "false", product_id: triggerId }).catch(() => {});
+            startAutoPoll(`Rilevamento foto e prezzo su ${storeLabel} in corso...`);
+          } else {
+            render();
+            showToast("Prodotto aggiornato.");
+          }
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Salva e Monitora";
+          showToast(err.message, true);
+        }
+      });
+    }
+
+    function buildSvgChart(pts, targetPrice) {
+      const W = 520, H = 200, padL = 48, padR = 14, padT = 16, padB = 28;
+      const values = pts.map((pt) => Number(pt.price));
+      if (targetPrice != null) values.push(Number(targetPrice));
+      let minV = Math.min(...values);
+      let maxV = Math.max(...values);
+      if (minV === maxV) { minV = Math.max(0, minV - 10); maxV += 10; }
+      const range = maxV - minV;
+      minV = Math.max(0, minV - range * 0.12);
+      maxV = maxV + range * 0.12;
+
+      const xFor = (i) => pts.length === 1 ? (padL + W - padR) / 2 : padL + (i / (pts.length - 1)) * (W - padL - padR);
+      const yFor = (v) => padT + (1 - (v - minV) / (maxV - minV)) * (H - padT - padB);
+
+      const coords = pts.map((pt, i) => ({ x: xFor(i), y: yFor(Number(pt.price)), pt }));
+      const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)},${(H - padB).toFixed(1)} L${coords[0].x.toFixed(1)},${(H - padB).toFixed(1)} Z`;
+
+      const ticks = [minV, (minV + maxV) / 2, maxV];
+      const gridLines = ticks.map((t) => {
+        const y = yFor(t).toFixed(1);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>
+          <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${Math.round(t)}€</text>
+        `;
+      }).join("");
+
+      const targetLine = targetPrice != null ? (() => {
+        const ty = yFor(Number(targetPrice)).toFixed(1);
+        return `
+          <line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="${W - padR}" y="${Number(ty) - 5}" text-anchor="end" font-size="10" font-weight="700" fill="#059669">Obiettivo ${fmtEur(targetPrice)}</text>
+        `;
+      })() : "";
+
+      const firstLbl = new Date(pts[0].recordedAt).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+      const lastLbl = new Date(pts[pts.length - 1].recordedAt).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+
+      return `
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="psGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#ff5a1f" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          ${targetLine}
+          ${pts.length > 1 ? `<path d="${areaD}" fill="url(#psGrad)"/>` : ""}
+          ${pts.length > 1 ? `<path d="${lineD}" fill="none" stroke="#ff5a1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+          ${coords.map((c) => `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#ff5a1f" stroke="#ffffff" stroke-width="1.5">
+              <title>${fmtDate(c.pt.recordedAt)} — ${fmtEur(c.pt.price)}</title>
+            </circle>
+          `).join("")}
+          <text x="${padL}" y="${H - 6}" font-size="10" fill="currentColor" opacity="0.65">${firstLbl}</text>
+          <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${lastLbl}</text>
+        </svg>
+      `;
+    }
+
+    function renderHistoryModal() {
+      const p = stateData.products.find((x) => x.id === historyModal.productId);
+      if (!p) return;
+      const msMap = { "24h": 864e5, "7d": 7 * 864e5, "30d": 30 * 864e5, "90d": 90 * 864e5 };
+      const cutoff = msMap[historyModal.period] ? Date.now() - msMap[historyModal.period] : 0;
+      const pts = (p.history || []).filter((pt) => Date.parse(pt.recordedAt) >= cutoff);
+      const prices = pts.map((pt) => Number(pt.price));
+      const minP = prices.length ? Math.min(...prices) : null;
+      const maxP = prices.length ? Math.max(...prices) : null;
+      const avgP = prices.length ? Math.round((prices.reduce((a, b) => a + b, 0) / prices.length) * 100) / 100 : null;
+      const tgt = effectiveTarget(p);
+
+      document.getElementById("modal-root").innerHTML = `
+        <div class="backdrop" id="hm-bg">
+          <div class="modal" style="max-width:640px;">
+            <div class="modal-head">
+              <div style="min-width:0;">
+                <h2 style="font-size:1rem;">${esc(p.name)}</h2>
+                <p class="muted" style="font-size:.78rem;">${esc(p.storeName)}${p.siteDomain ? ` • ${esc(p.siteDomain)}` : ""}</p>
+              </div>
+              <button id="hm-close" class="icon-btn">${ICONS.close}</button>
+            </div>
+            <div class="chips-row">
+              ${["24h", "7d", "30d", "90d", "all"].map((per) => `
+                <button class="chip ${historyModal.period === per ? "active" : ""}" data-period="${per}">${per === "all" ? "Tutto" : per}</button>
+              `).join("")}
+            </div>
+            <div class="chart-stats">
+              ${[
+                ["Attuale", fmtEur(p.currentPrice)],
+                ["Minimo", fmtEur(minP)],
+                ["Massimo", fmtEur(maxP)],
+                ["Medio", fmtEur(avgP)],
+                ["Obiettivo", fmtEur(tgt)],
+              ].map(([k, v]) => `<div class="stat-box"><span>${k}</span><strong>${v}</strong></div>`).join("")}
+            </div>
+            <div class="chart-wrap">
+              ${!pts.length
+                ? `<div style="height:180px;display:grid;place-items:center;" class="muted">Nessun rilevamento reale in questo periodo.</div>`
+                : buildSvgChart(pts, tgt)}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const close = () => { historyModal = null; document.getElementById("modal-root").innerHTML = ""; };
+      document.getElementById("hm-close").addEventListener("click", close);
+      document.getElementById("hm-bg").addEventListener("click", (e) => { if (e.target.id === "hm-bg") close(); });
+      document.querySelectorAll("[data-period]").forEach((b) =>
+        b.addEventListener("click", () => { historyModal.period = b.dataset.period; renderHistoryModal(); })
+      );
+    }
+
+    if (cfg) {
+      render();
+      loadState().catch((err) => {
+        showToast("Impossibile caricare state.json da GitHub: " + err.message, true);
+        cfg = null;
+        render();
+      });
+    } else {
+      renderLogin();
+    }
+  </script>
+</body>
+</html>
