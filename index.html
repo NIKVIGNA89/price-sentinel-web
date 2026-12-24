@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ff5a1f" />
+  <meta id="meta-theme-color" name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Price Sentinel" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -13,8 +13,20 @@
   <link rel="alternate icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'30'%20fill%3D'%23ff5a1f'%2F%3E%3Cpath%20d%3D'M70%2020L31%2072H63L56%20108L97%2056H65Z'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'99'%20cy%3D'29'%20r%3D'11'%20fill%3D'%2310b981'%2F%3E%3C%2Fsvg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <title>Price Sentinel — Offerte & Carrello 24/7</title>
+  <script>
+    // Applica subito il tema di sistema prima del primo paint (zero flash bianco/nero)
+    (function () {
+      var m = localStorage.getItem("ps_theme_mode_v2") || "system";
+      var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var isDark = m === "dark" || (m === "system" && sysDark);
+      if (isDark) document.documentElement.classList.add("dark");
+      var meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", isDark ? "#151b24" : "#ffffff");
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f1f3f7;
       --surface: #ffffff;
       --surface-glass: rgba(255, 255, 255, 0.94);
@@ -61,6 +73,7 @@
     }
 
     html.dark {
+      color-scheme: dark;
       --bg: #0c1017;
       --surface: #151b24;
       --surface-glass: rgba(21, 27, 36, 0.94);
@@ -104,6 +117,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
+      width: 100%; max-width: 100vw;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font);
@@ -140,7 +154,7 @@
       box-shadow: 0 8px 20px rgba(255, 90, 31, 0.35); flex-shrink: 0;
     }
 
-    /* --- Topbar pulita e mai sovrapposta --- */
+    /* --- Topbar Mobile-First: Zero overflow su schermi da 320px in su --- */
     .topbar {
       position: sticky; top: 0; z-index: 30;
       background: var(--surface-glass);
@@ -149,22 +163,25 @@
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1220px; margin: 0 auto; padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      max-width: 1220px; margin: 0 auto; padding: 9px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .brand-mini { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-mini { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .brand-mini-ico {
       width: 32px; height: 32px; border-radius: 10px;
       background: linear-gradient(135deg, #ff7a18, #e03e12);
       display: grid; place-items: center; color: #fff; flex-shrink: 0;
     }
-    .brand-name { font-weight: 900; font-size: 1rem; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-name {
+      font-weight: 900; font-size: 1rem; letter-spacing: -0.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .brand-name span { color: var(--accent); }
     .live-pill {
       display: none; align-items: center; gap: 5px;
       padding: 3px 9px; border-radius: var(--r-pill);
       font-size: 0.7rem; font-weight: 750;
-      background: var(--surface-2); color: var(--text-2); white-space: nowrap;
+      background: var(--surface-2); color: var(--text-2); white-space: nowrap; flex-shrink: 0;
     }
     .live-pill.ok { background: var(--green-soft); color: var(--green-text); }
     .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -180,21 +197,25 @@
     }
     .nav-btn.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow-sm); }
 
-    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .add-top-btn {
-      height: 36px; padding: 0 12px; border-radius: var(--r-pill);
+    .top-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .add-desktop-btn {
+      display: none;
+      height: 36px; padding: 0 14px; border-radius: var(--r-pill);
       background: linear-gradient(135deg, #ff7a18, #e03e12);
-      color: #fff; font-size: 0.8rem; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 5px;
+      color: #fff; font-size: 0.82rem; font-weight: 800;
+      align-items: center; gap: 5px;
       box-shadow: 0 4px 12px rgba(224, 62, 18, 0.28);
+      margin-right: 4px;
     }
     .icon-btn {
       position: relative;
       width: 36px; height: 36px; border-radius: var(--r-pill);
       display: grid; place-items: center; color: var(--text-2);
       transition: background 0.15s, color 0.15s;
+      flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+    .icon-btn.sync-active { background: var(--accent-soft); color: var(--accent); }
     .icon-btn.danger:hover { background: var(--red-soft); color: var(--red); }
     .cart-count {
       position: absolute; top: 1px; right: 1px;
@@ -208,36 +229,49 @@
     .sync-banner {
       background: linear-gradient(90deg, var(--accent), #ff8a3d);
       color: #fff; font-size: 0.78rem; font-weight: 700;
-      padding: 7px 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 7px 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      text-align: center;
     }
 
-    /* Bottom Navigation mobile — nessun FAB che copre le card! */
+    /* Bottom Navigation mobile a 5 slot con tasto centrale "+ Aggiungi" dedicato */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
       background: var(--surface-glass);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 5px 4px calc(7px + env(safe-area-inset-bottom));
     }
     .bnav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.7rem; font-weight: 700; color: var(--text-2); padding: 3px 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 0.66rem; font-weight: 700; color: var(--text-2); padding: 2px 0;
+      min-width: 0;
     }
-    .bnav-pill { width: 48px; height: 28px; border-radius: var(--r-pill); display: grid; place-items: center; }
+    .bnav-pill { width: 42px; height: 26px; border-radius: var(--r-pill); display: grid; place-items: center; }
     .bnav-item.active { color: var(--accent-text); }
     .bnav-item.active .bnav-pill { background: var(--accent-soft); color: var(--accent); }
+    .bnav-add {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 0.66rem; font-weight: 800; color: var(--accent-text); padding: 0;
+    }
+    .bnav-add-circle {
+      width: 46px; height: 34px; border-radius: var(--r-pill);
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      color: #fff; display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(224, 62, 18, 0.35);
+    }
+    .bnav-add:active .bnav-add-circle { transform: scale(0.94); }
 
     .container {
       max-width: 1220px; margin: 0 auto;
-      padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+      padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
     }
 
     /* --- Controls --- */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 15px; border-radius: var(--r-sm);
-      font-size: 0.86rem; font-weight: 750; white-space: nowrap;
+      font-size: 0.85rem; font-weight: 750; white-space: nowrap;
       transition: transform 0.1s, opacity 0.15s;
     }
     .btn:active { transform: scale(0.98); }
@@ -274,27 +308,28 @@
     .switch input:checked + .slider::before { transform: translateX(20px); }
 
     /* --- Summary Strip --- */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 12px 14px; box-shadow: var(--shadow-sm);
+      border-radius: var(--r-md); padding: 11px 13px; box-shadow: var(--shadow-sm);
+      min-width: 0;
     }
-    .kpi-lbl { font-size: 0.68rem; font-weight: 750; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 1.3rem; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 0.67rem; font-weight: 750; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.28rem; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .kpi-val.green { color: var(--green); }
     .kpi-val.red { color: var(--red); }
 
     /* --- Toolbar & Filters --- */
-    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
     .search-row { display: flex; gap: 8px; align-items: center; }
-    .search-box { position: relative; flex: 1; }
+    .search-box { position: relative; flex: 1; min-width: 0; }
     .search-box .ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
     .search-box .input { padding-left: 38px; border-radius: var(--r-pill); }
 
-    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .chips-row::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 7px 13px; border-radius: var(--r-pill);
+      padding: 7px 12px; border-radius: var(--r-pill);
       font-size: 0.78rem; font-weight: 700;
       background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2);
       white-space: nowrap; flex-shrink: 0;
@@ -307,18 +342,19 @@
       flex-shrink: 0;
     }
 
-    /* --- Deal Cards (Avviso Sconti style, fix mobile spacing) --- */
-    .deals-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    /* --- Deal Cards --- */
+    .deals-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
     .deal-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-md); box-shadow: var(--shadow-sm);
       overflow: hidden; display: flex; flex-direction: column;
+      min-width: 0;
     }
     .deal-card.hit { border: 2px solid var(--green); }
     .deal-card.oos { opacity: 0.9; }
 
     .deal-media {
-      position: relative; height: 190px; background: #ffffff;
+      position: relative; height: 186px; background: #ffffff;
       border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
       padding: 16px; overflow: hidden;
@@ -326,13 +362,13 @@
     .deal-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .deal-placeholder {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
-      color: #9ca3af; font-size: 0.76rem; font-weight: 600; text-align: center;
+      color: #9ca3af; font-size: 0.75rem; font-weight: 600; text-align: center;
     }
 
     .ribbon-left {
       position: absolute; top: 10px; left: 10px;
       padding: 5px 10px; border-radius: var(--r-pill);
-      font-size: 0.7rem; font-weight: 850; letter-spacing: 0.02em;
+      font-size: 0.69rem; font-weight: 850; letter-spacing: 0.02em;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     }
     .ribbon-left.fire { background: linear-gradient(135deg, #ff5a1f, #e11d48); color: #fff; }
@@ -345,94 +381,93 @@
       position: absolute; top: 10px; right: 10px;
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 10px; border-radius: var(--r-pill);
-      font-size: 0.72rem; font-weight: 800;
+      font-size: 0.71rem; font-weight: 800;
       background: rgba(17, 24, 39, 0.9); color: #ffffff;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .store-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     .deal-content {
-      padding: 14px 15px 10px; display: flex; flex-direction: column; flex: 1; gap: 8px;
+      padding: 13px 14px 10px; display: flex; flex-direction: column; flex: 1; gap: 8px; min-width: 0;
     }
     .deal-site-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 0.74rem; color: var(--text-2); font-weight: 650;
+      font-size: 0.73rem; color: var(--text-2); font-weight: 650; min-width: 0;
     }
     .deal-site-name { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .deal-title {
-      margin: 0; font-size: 0.96rem; font-weight: 800; line-height: 1.32; color: var(--text);
+      margin: 0; font-size: 0.95rem; font-weight: 800; line-height: 1.32; color: var(--text);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
 
     .price-box {
-      background: var(--surface-2); border-radius: 14px; padding: 10px 13px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2); border-radius: 13px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .price-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .price-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; min-width: 0; }
     .price-now {
-      font-size: 1.6rem; font-weight: 900; letter-spacing: -0.03em;
+      font-size: 1.55rem; font-weight: 900; letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums; color: var(--accent);
     }
     .deal-card.hit .price-now { color: var(--green); }
     .deal-card.oos .price-now { color: var(--text-3); }
-    .price-old { font-size: 0.86rem; font-weight: 600; color: var(--text-3); text-decoration: line-through; }
+    .price-old { font-size: 0.85rem; font-weight: 600; color: var(--text-3); text-decoration: line-through; }
     .discount-tag {
-      padding: 4px 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 900;
-      background: var(--accent-soft); color: var(--accent-text); white-space: nowrap;
+      padding: 4px 8px; border-radius: 8px; font-size: 0.76rem; font-weight: 900;
+      background: var(--accent-soft); color: var(--accent-text); white-space: nowrap; flex-shrink: 0;
     }
     .discount-tag.good { background: var(--green-soft); color: var(--green-text); }
 
     .promo-strip {
-      padding: 8px 11px; border-radius: 10px;
+      padding: 8px 10px; border-radius: 10px;
       background: var(--purple-soft); color: var(--purple-text);
-      font-size: 0.74rem; font-weight: 650; line-height: 1.35;
+      font-size: 0.73rem; font-weight: 650; line-height: 1.35;
       display: flex; gap: 7px; align-items: flex-start;
     }
 
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.73rem; font-weight: 650; }
-    .mpill { padding: 4px 9px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; font-weight: 650; }
+    .mpill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
     .mpill.target { background: var(--blue-soft); color: var(--blue-text); }
     .mpill.free { background: var(--green-soft); color: var(--green-text); }
 
     .deal-err {
       padding: 8px 10px; border-radius: 10px;
       background: var(--amber-soft); color: var(--amber-text);
-      font-size: 0.73rem; font-weight: 600; display: flex; gap: 7px; align-items: flex-start;
+      font-size: 0.72rem; font-weight: 600; display: flex; gap: 7px; align-items: flex-start;
+      word-break: break-word;
     }
 
-    /* Footer su 2 righe pulite: riga 1 = Carrello & Paga; riga 2 = Azioni gestione */
     .deal-footer {
-      padding: 10px 14px 14px;
+      padding: 10px 13px 13px;
       border-top: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .buy-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
+    .buy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .cta-cart {
-      height: 40px; border-radius: 11px; padding: 0 10px;
+      height: 39px; border-radius: 11px; padding: 0 8px;
       background: linear-gradient(135deg, #ff7a18, #e03e12); color: #fff;
-      font-size: 0.78rem; font-weight: 850;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 0.75rem; font-weight: 850;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       box-shadow: 0 4px 12px rgba(224, 62, 18, 0.22);
+      min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .deal-card.hit .cta-cart {
       background: linear-gradient(135deg, #10b981, #059669);
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
     }
     .cta-pay {
-      height: 40px; border-radius: 11px; padding: 0 10px;
+      height: 39px; border-radius: 11px; padding: 0 8px;
       background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
-      font-size: 0.78rem; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 0.75rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .cta-pay:hover { background: var(--surface-3); }
-    .tools-row {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-    }
+    .tools-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .tool-btn {
       height: 34px; border-radius: 9px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
       color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border);
       font-size: 0.72rem; font-weight: 700;
     }
@@ -443,17 +478,17 @@
     /* --- Panels & Logs --- */
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+      border-radius: var(--r-md); padding: 15px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
     }
-    .panel h2, .panel h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 850; }
+    .panel h2, .panel h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 850; }
     .muted { color: var(--text-2); font-size: 0.84rem; margin: 0; }
     .empty-state {
       background: var(--surface); border: 2px dashed var(--border-strong);
-      border-radius: var(--r-lg); padding: 44px 20px; text-align: center; color: var(--text-2);
+      border-radius: var(--r-lg); padding: 40px 18px; text-align: center; color: var(--text-2);
     }
     .empty-state h3 { margin: 12px 0 6px; color: var(--text); }
 
-    .group-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
+    .group-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; margin-top: 12px; }
     .g-item { border: 1px solid var(--border-strong); border-radius: 14px; padding: 12px; background: var(--surface-2); }
     .g-item.best { border-color: var(--green); background: var(--green-soft); }
 
@@ -474,7 +509,7 @@
     .badge.red { background: var(--red-soft); color: var(--red-text); }
     .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
 
-    /* --- Modal / Drawer --- */
+    /* --- Modals --- */
     .backdrop {
       position: fixed; inset: 0; z-index: 60;
       background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
@@ -488,7 +523,7 @@
       animation: slideUp 0.18s ease-out;
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .modal-head h2 { margin: 0; font-size: 1.08rem; font-weight: 850; }
+    .modal-head h2 { margin: 0; font-size: 1.06rem; font-weight: 850; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
     .switches-stack { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
@@ -498,7 +533,6 @@
       font-size: 0.78rem; font-weight: 700; display: none; align-items: center; gap: 6px;
     }
 
-    /* --- Cart Modal --- */
     .cart-item {
       display: flex; gap: 10px; align-items: center;
       padding: 10px; border-radius: 14px; background: var(--surface-2); margin-bottom: 8px;
@@ -509,7 +543,6 @@
       color: var(--accent-text); margin: 12px 0;
     }
 
-    /* --- Chart --- */
     .chart-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
     .stat-box { background: var(--surface-2); border-radius: 12px; padding: 9px 11px; }
     .stat-box span { display: block; font-size: 0.7rem; color: var(--text-2); }
@@ -520,9 +553,9 @@
     #ps-toast {
       position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 80;
-      padding: 10px 18px; border-radius: var(--r-pill);
-      font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-md);
-      max-width: calc(100vw - 28px); text-align: center;
+      padding: 10px 16px; border-radius: var(--r-pill);
+      font-size: 0.81rem; font-weight: 700; box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 24px); text-align: center;
       background: #111827; color: #fff;
     }
     html.dark #ps-toast { background: #f9fafb; color: #111827; }
@@ -533,12 +566,13 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes slideUp { from { transform: translateY(20px); opacity: 0.7; } to { transform: none; opacity: 1; } }
 
-    @media (min-width: 440px) {
+    @media (min-width: 480px) {
       .live-pill { display: inline-flex; }
     }
     @media (min-width: 768px) {
       .desktop-nav { display: flex; }
       .desktop-only { display: inline-flex; }
+      .add-desktop-btn { display: inline-flex; }
       .bottom-nav { display: none; }
       .container { padding: 22px 20px 48px; }
       .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -560,7 +594,7 @@
   <script>
     const STORAGE_KEY = "ps_tiiny_gh_cfg_v1";
     const CART_KEY = "ps_local_cart_v1";
-    const THEME_KEY = "ps_theme";
+    const THEME_KEY = "ps_theme_mode_v2"; // "system" | "dark" | "light"
 
     const INTERVALS = [
       { value: 30, label: "Ogni 30 minuti" },
@@ -592,7 +626,8 @@
       bell: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
       activity: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
       search: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-      plus: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      plus: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      plusSm: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
       cart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
       card: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
       gift: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
@@ -604,6 +639,7 @@
       store: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
       sun: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
       moon: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      themeAuto: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>`,
       logout: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
       warn: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
       img: `<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
@@ -613,7 +649,10 @@
 
     let cfg = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     let cartIds = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-    let dark = localStorage.getItem(THEME_KEY) === "dark";
+    let themeMode = localStorage.getItem(THEME_KEY) || "system";
+    if (!["system", "dark", "light"].includes(themeMode)) themeMode = "system";
+
+    const colorSchemeQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     let stateData = null;
     let stateSha = null;
     let currentTab = "dashboard";
@@ -625,15 +664,40 @@
     let pollInterval = null;
     let toastTimer = null;
 
+    function isDarkEffective() {
+      if (themeMode === "dark") return true;
+      if (themeMode === "light") return false;
+      return Boolean(colorSchemeQuery && colorSchemeQuery.matches);
+    }
+
     function applyTheme() {
-      document.documentElement.classList.toggle("dark", dark);
-      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+      const darkNow = isDarkEffective();
+      document.documentElement.classList.toggle("dark", darkNow);
+      localStorage.setItem(THEME_KEY, themeMode);
+      const meta = document.getElementById("meta-theme-color");
+      if (meta) meta.setAttribute("content", darkNow ? "#151b24" : "#ffffff");
     }
     applyTheme();
 
-    function saveCart() {
-      localStorage.setItem(CART_KEY, JSON.stringify(cartIds));
+    // Aggiorna in tempo reale quando cambia il tema di sistema del telefono/PC
+    if (colorSchemeQuery) {
+      const onSystemThemeChange = () => {
+        if (themeMode === "system") {
+          applyTheme();
+          render();
+        }
+      };
+      if (colorSchemeQuery.addEventListener) colorSchemeQuery.addEventListener("change", onSystemThemeChange);
+      else if (colorSchemeQuery.addListener) colorSchemeQuery.addListener(onSystemThemeChange);
     }
+
+    function themeIconAndTitle() {
+      if (themeMode === "system") return { icon: ICONS.themeAuto, title: "Tema: Automatico (Sistema)" };
+      if (themeMode === "dark") return { icon: ICONS.moon, title: "Tema: Scuro" };
+      return { icon: ICONS.sun, title: "Tema: Chiaro" };
+    }
+
+    function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cartIds)); }
 
     function toggleInCart(productId) {
       if (cartIds.includes(productId)) {
@@ -641,71 +705,47 @@
         showToast("Rimosso dal carrello rapido.");
       } else {
         cartIds.push(productId);
-        showToast("Aggiunto al carrello rapido Price Sentinel!");
+        showToast("Aggiunto al carrello rapido!");
       }
       saveCart();
       render();
     }
 
-    // Costruisce i link ufficiali "Aggiungi al carrello" e "Vai al carrello / Paga" per ciascuno store
+    function withAutoAddHash(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        u.hash = "ps_autoadd=1";
+        return u.toString();
+      } catch {
+        return rawUrl.split("#")[0] + "#ps_autoadd=1";
+      }
+    }
+
     function getStoreCheckoutLinks(url, storeName) {
       const domain = resolveDomain(url);
-      let directAddUrl = url;
-      let directAddLabel = "Aggiungi su Store";
+      const directAddUrl = withAutoAddHash(url);
+      const directAddLabel = "Carrello Store";
       let payCartUrl = url;
-      let payCartLabel = "Paga su Store";
+      const payCartLabel = "Paga / Checkout";
 
       if (domain.endsWith("amazon.it") || domain.endsWith("amazon.de") || domain.endsWith("amazon.fr") || domain.endsWith("amazon.es") || domain.endsWith("amazon.com")) {
-        const origin = "https://www." + domain;
-        const asinMatch = url.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
-        if (asinMatch) {
-          directAddUrl = `${origin}/gp/aws/cart/add.html?ASIN.1=${asinMatch[1].toUpperCase()}&Quantity.1=1`;
-          directAddLabel = "Aggiungi al carrello";
-        } else {
-          directAddLabel = "Apri su Amazon";
-        }
-        payCartUrl = `${origin}/gp/cart/view.html`;
-        payCartLabel = "Carrello / Paga";
+        payCartUrl = `https://www.${domain}/gp/cart/view.html`;
       } else if (domain === "store.google.com") {
-        directAddUrl = url;
-        directAddLabel = "Configura & Aggiungi";
         payCartUrl = "https://store.google.com/it/cart";
-        payCartLabel = "Carrello / Paga";
       } else if (domain.endsWith("ebay.it")) {
-        directAddUrl = url;
-        directAddLabel = "Aggiungi / Acquista";
         payCartUrl = "https://cart.payments.ebay.it/";
-        payCartLabel = "Carrello / Paga";
       } else if (domain.endsWith("mediaworld.it")) {
-        directAddUrl = url;
-        directAddLabel = "Apri & Aggiungi";
         payCartUrl = "https://www.mediaworld.it/it/checkout";
-        payCartLabel = "Carrello / Paga";
       } else if (domain.endsWith("unieuro.it")) {
-        directAddUrl = url;
-        directAddLabel = "Apri & Aggiungi";
         payCartUrl = "https://www.unieuro.it/online/cart";
-        payCartLabel = "Carrello / Paga";
       } else if (domain.endsWith("euronics.it")) {
-        directAddUrl = url;
-        directAddLabel = "Apri & Aggiungi";
         payCartUrl = "https://www.euronics.it/cart";
-        payCartLabel = "Carrello / Paga";
       } else if (domain.endsWith("samsung.com")) {
-        directAddUrl = url;
-        directAddLabel = "Configura & Aggiungi";
         payCartUrl = "https://www.samsung.com/it/web/cart/";
-        payCartLabel = "Carrello / Paga";
       } else if (domain.endsWith("apple.com")) {
-        directAddUrl = url;
-        directAddLabel = "Configura & Aggiungi";
         payCartUrl = "https://www.apple.com/it/shop/bag";
-        payCartLabel = "Carrello / Paga";
       } else if (domain) {
-        directAddUrl = url;
-        directAddLabel = "Apri & Aggiungi";
         payCartUrl = `https://${domain}/cart`;
-        payCartLabel = "Carrello / Paga";
       }
 
       return { directAddUrl, directAddLabel, payCartUrl, payCartLabel };
@@ -796,7 +836,6 @@
       stateData.products = stateData.products || [];
       stateData.groups = stateData.groups || [];
       stateData.alerts = stateData.alerts || [];
-      // Pulisce dal carrello locale eventuali prodotti eliminati
       const validIds = new Set(stateData.products.map((p) => p.id));
       cartIds = cartIds.filter((id) => validIds.has(id));
       saveCart();
@@ -820,7 +859,7 @@
         stateSha = res.content.sha;
       } catch (err) {
         if (String(err.message).includes("409") || String(err.message).toLowerCase().includes("does not match")) {
-          showToast("Il worker stava aggiornando i prezzi: ricarico i dati, riprova.", true);
+          showToast("Il worker ha appena salvato i prezzi: ricarico i dati, riprova.", true);
           await loadState();
         }
         throw err;
@@ -836,30 +875,93 @@
       });
     }
 
-    function startAutoPoll(label) {
+    async function fetchLatestMonitorRun() {
+      try {
+        const data = await ghFetch(`/actions/workflows/monitor.yml/runs?per_page=1&_=${Date.now()}`);
+        return data?.workflow_runs?.[0] || null;
+      } catch {
+        return null;
+      }
+    }
+
+    // Polling intelligente: segue lo stato reale su GitHub Actions + state.json
+    function startAutoPoll(initialLabel) {
       stopAutoPoll();
       const startSha = stateSha;
-      let attempts = 0;
-      pollingBanner = label;
+      const triggeredAt = Date.now() - 3000;
+      let elapsedSec = 0;
+      pollingBanner = initialLabel;
       render();
+
       pollInterval = setInterval(async () => {
-        attempts++;
+        elapsedSec += 5;
         try {
           const changed = await loadState(true);
           if (changed && stateSha !== startSha) {
             stopAutoPoll();
             render();
-            showToast("Immagine e prezzo aggiornati automaticamente!");
+            showToast("Tutti i dati sono stati aggiornati!");
             return;
           }
+
+          const run = await fetchLatestMonitorRun();
+          if (run && Date.parse(run.created_at) >= triggeredAt) {
+            if (run.status === "queued" || run.status === "waiting") {
+              pollingBanner = `In coda su GitHub Actions (${elapsedSec}s)...`;
+              updateBannerTextOnly();
+            } else if (run.status === "in_progress") {
+              pollingBanner = `Scansione prezzi in corso (${elapsedSec}s)...`;
+              updateBannerTextOnly();
+            } else if (run.status === "completed") {
+              await loadState(true).catch(() => {});
+              stopAutoPoll();
+              render();
+              if (run.conclusion === "success") {
+                showToast("Controllo completato!");
+              } else {
+                showToast(`Workflow terminato con errore (${run.conclusion}). Apri Stato → Log Actions.`, true);
+              }
+              return;
+            }
+          }
         } catch {}
-        if (attempts >= 12) { stopAutoPoll(); render(); }
-      }, 9000);
+
+        if (elapsedSec >= 150) {
+          stopAutoPoll();
+          await loadState(true).catch(() => {});
+          render();
+          showToast("Scansione lunga su GitHub: controlla Stato → Log Actions.", true);
+        }
+      }, 5000);
+    }
+
+    function updateBannerTextOnly() {
+      const el = document.getElementById("sync-banner-text");
+      if (el && pollingBanner) el.textContent = pollingBanner;
     }
 
     function stopAutoPoll() {
       if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
       pollingBanner = null;
+    }
+
+    async function refreshAllMonitoredProducts() {
+      if (pollingBanner) {
+        await loadState().catch(() => {});
+        showToast("Scansione globale già in corso: stato sincronizzato.");
+        return;
+      }
+      if (!stateData?.products?.length) {
+        await loadState().catch(() => {});
+        showToast("Nessun prodotto da aggiornare.");
+        return;
+      }
+      try {
+        await triggerWorkflow("monitor.yml", { force_all: "true" });
+        startAutoPoll(`Aggiornamento di tutti i ${stateData.products.length} prodotti avviato...`);
+      } catch (e) {
+        showToast("Errore avvio aggiornamento: " + e.message, true);
+      }
     }
 
     function effectiveTarget(p) {
@@ -877,7 +979,9 @@
         if (pct >= 5) return { cls: "fire", text: `SCONTO -${pct}%`, isHit: false };
       }
       if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt * 1.1) return { cls: "amber", text: "VICINO ALLA SOGLIA", isHit: false };
-      if (p.lastStatus === "pending") return { cls: "blue", text: "SCANSIONE...", isHit: false };
+      if (p.lastStatus === "pending") {
+        return pollingBanner ? { cls: "blue", text: "SCANSIONE...", isHit: false } : { cls: "amber", text: "IN ATTESA", isHit: false };
+      }
       return { cls: "blue", text: p.isActive ? "MONITORATO" : "IN PAUSA", isHit: false };
     }
 
@@ -902,7 +1006,7 @@
           <div class="empty-state">
             ${ICONS.img}
             <h3>${stateData.products.length ? "Nessun prodotto corrisponde ai filtri" : "Nessun prodotto monitorato"}</h3>
-            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Tocca + Aggiungi in alto a destra per iniziare."}</p>
+            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Tocca il tasto + in basso al centro per aggiungere il primo link."}</p>
           </div>
         `;
       }
@@ -941,7 +1045,7 @@
               ` : `
                 <div class="deal-placeholder">
                   ${ICONS.img}
-                  <span>${p.lastStatus === "pending" ? "Caricamento foto..." : "Foto non rilevata"}</span>
+                  <span>${p.lastStatus === "pending" && pollingBanner ? "Caricamento foto..." : "Foto non ancora rilevata"}</span>
                 </div>
               `}
             </div>
@@ -993,7 +1097,7 @@
                 <button class="tool-btn ${inCart ? "active" : ""}" data-action="cart" data-id="${esc(p.id)}" title="Salva nel carrello Price Sentinel">
                   ${ICONS.cart} ${inCart ? "✓" : "+"}
                 </button>
-                <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna prezzo ora">${ICONS.refresh}</button>
+                <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna questo prodotto">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
                 <button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
                 <button class="tool-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>
@@ -1017,7 +1121,7 @@
           else if (act === "check") {
             try {
               await triggerWorkflow("monitor.yml", { force_all: "false", product_id: id });
-              startAutoPoll(`Scansione "${prod.storeName}" in corso su GitHub Actions...`);
+              startAutoPoll(`Scansione "${prod.storeName}" avviata...`);
             } catch (e) { showToast(e.message, true); }
           } else if (act === "delete") {
             if (!confirm(`Eliminare "${prod.name}"?`)) return;
@@ -1113,6 +1217,7 @@
         return p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock";
       }).length;
       const oosCount = stateData.products.filter((p) => p.availability === "out_of_stock").length;
+      const thInfo = themeIconAndTitle();
 
       let mainHtml = "";
       if (currentTab === "dashboard") {
@@ -1121,7 +1226,7 @@
             <div class="kpi-card"><div class="kpi-lbl">Monitorati</div><div class="kpi-val">${stateData.products.length}</div></div>
             <div class="kpi-card"><div class="kpi-lbl">Sotto Soglia</div><div class="kpi-val green">${dealsCount}</div></div>
             <div class="kpi-card"><div class="kpi-lbl">Esauriti</div><div class="kpi-val red">${oosCount}</div></div>
-            <div class="kpi-card"><div class="kpi-lbl">Ultimo Check</div><div class="kpi-val" style="font-size:0.88rem;margin-top:7px;">${fmtDate(w.lastRunAt)}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Ultimo Check</div><div class="kpi-val" style="font-size:0.86rem;margin-top:6px;">${fmtDate(w.lastRunAt)}</div></div>
           </section>
 
           <section class="toolbar">
@@ -1143,7 +1248,7 @@
                 <option value="">Tutti gli store</option>
                 ${stores.map((s) => `<option value="${esc(s)}" ${filters.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
               </select>
-              <input id="f-max" type="number" class="chip-select" style="width:96px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
+              <input id="f-max" type="number" class="chip-select" style="width:94px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
             </div>
           </section>
 
@@ -1153,7 +1258,7 @@
         mainHtml = `
           <div class="panel">
             <h2>Confronto Multi-Negozio</h2>
-            <p class="muted" style="margin-bottom:14px;">Associa più link dello stesso identico prodotto per evidenziare lo store più economico (spedizione inclusa).</p>
+            <p class="muted" style="margin-bottom:14px;">Associa più link dello stesso prodotto per evidenziare lo store più economico (spedizione inclusa).</p>
             <div class="form-grid-2">
               <div class="field"><label>Nome prodotto</label><input id="g-name" class="input" placeholder='Es. Google Pixel 11 256GB' /></div>
               <div class="field"><label>Soglia comune € (opzionale)</label><input id="g-target" class="input" type="number" step="0.01" placeholder="Es. 649" /></div>
@@ -1166,7 +1271,7 @@
                 </label>
               `).join("") || `<span class="muted">Aggiungi prima almeno due prodotti nella scheda Offerte.</span>`}
             </div>
-            <button id="btn-save-grp" class="btn btn-deal">${ICONS.plus} Crea Confronto</button>
+            <button id="btn-save-grp" class="btn btn-deal">${ICONS.plusSm} Crea Confronto</button>
           </div>
 
           ${!stateData.groups.length ? `
@@ -1197,7 +1302,7 @@
                           <span>${esc(p.storeName)}</span>
                           ${isBest ? `<span style="color:var(--green-text);">MIGLIORE</span>` : ""}
                         </div>
-                        <div style="font-size:1.22rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
+                        <div style="font-size:1.2rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
                         <div style="font-size:.73rem;color:var(--text-2);margin-bottom:8px;">Totale: ${fmtEur(tot)}</div>
                         <a class="btn btn-sm btn-deal" style="width:100%;" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">${ICONS.cart} Acquista</a>
                       </div>
@@ -1263,15 +1368,15 @@
               ["Esecuzioni", String(w.runsCount || 0)],
               ["Telegram", w.telegramConfigured ? "Attivo" : "Da testare"],
               ["Repository", cfg.repo.split("/")[1] || cfg.repo],
-              ["Database", "Git JSON"],
-            ].map(([k, v]) => `<div class="kpi-card"><div class="kpi-lbl">${k}</div><div class="kpi-val" style="font-size:.94rem;margin-top:6px;">${esc(v)}</div></div>`).join("")}
+              ["Tema", themeMode === "system" ? "Sistema" : themeMode === "dark" ? "Scuro" : "Chiaro"],
+            ].map(([k, v]) => `<div class="kpi-card"><div class="kpi-lbl">${k}</div><div class="kpi-val" style="font-size:.92rem;margin-top:6px;">${esc(v)}</div></div>`).join("")}
           </section>
 
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <h3 style="margin:0;">Ultimi Errori di Monitoraggio</h3>
               <div style="display:flex;gap:8px;">
-                <button id="btn-run-all-status" class="btn btn-sm btn-tonal">${ICONS.refresh} Avvia ora</button>
+                <button id="btn-run-all-status" class="btn btn-sm btn-tonal">${ICONS.refresh} Aggiorna tutti</button>
                 <a class="btn btn-sm btn-outline" href="https://github.com/${esc(cfg.repo)}/actions" target="_blank" rel="noreferrer">Log Actions ${ICONS.ext}</a>
               </div>
             </div>
@@ -1312,33 +1417,40 @@
             </nav>
 
             <div class="top-actions">
-              <button id="btn-add-top" class="add-top-btn" title="Aggiungi prodotto">${ICONS.plus} Aggiungi</button>
+              <button id="btn-add-desktop" class="add-desktop-btn" title="Aggiungi prodotto">${ICONS.plusSm} Aggiungi</button>
+              <button id="btn-sync" class="icon-btn ${pollingBanner ? "sync-active" : ""}" title="Riaggiorna tutti i prodotti monitorati">
+                <span class="${pollingBanner ? "spin" : ""}">${ICONS.refresh}</span>
+              </button>
               <button id="btn-cart-open" class="icon-btn" title="Carrello rapido">
                 ${ICONS.cart}
                 ${cartIds.length ? `<span class="cart-count">${cartIds.length}</span>` : ""}
               </button>
-              <button id="btn-sync" class="icon-btn" title="Aggiorna dati">${ICONS.refresh}</button>
-              <button id="btn-theme" class="icon-btn" title="Tema">${dark ? ICONS.sun : ICONS.moon}</button>
+              <button id="btn-theme" class="icon-btn" title="${esc(thInfo.title)}">${thInfo.icon}</button>
               <button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>
             </div>
           </div>
-          ${pollingBanner ? `<div class="sync-banner"><span class="spin">${ICONS.refresh}</span> ${esc(pollingBanner)}</div>` : ""}
+          ${pollingBanner ? `<div class="sync-banner"><span class="spin">${ICONS.refresh}</span> <span id="sync-banner-text">${esc(pollingBanner)}</span></div>` : ""}
         </header>
 
         <main class="container">${mainHtml}</main>
 
         <nav class="bottom-nav">
-          ${[
-            ["dashboard", "Offerte", ICONS.tag],
-            ["groups", "Confronto", ICONS.layers],
-            ["notifications", "Telegram", ICONS.bell],
-            ["status", "Stato", ICONS.activity],
-          ].map(([id, lbl, ico]) => `
-            <button class="bnav-item ${currentTab === id ? "active" : ""}" data-tab="${id}">
-              <span class="bnav-pill">${ico}</span>
-              <span>${lbl}</span>
-            </button>
-          `).join("")}
+          <button class="bnav-item ${currentTab === "dashboard" ? "active" : ""}" data-tab="dashboard">
+            <span class="bnav-pill">${ICONS.tag}</span><span>Offerte</span>
+          </button>
+          <button class="bnav-item ${currentTab === "groups" ? "active" : ""}" data-tab="groups">
+            <span class="bnav-pill">${ICONS.layers}</span><span>Confronto</span>
+          </button>
+          <button id="btn-add-mobile" class="bnav-add" aria-label="Aggiungi prodotto">
+            <span class="bnav-add-circle">${ICONS.plus}</span>
+            <span>Aggiungi</span>
+          </button>
+          <button class="bnav-item ${currentTab === "notifications" ? "active" : ""}" data-tab="notifications">
+            <span class="bnav-pill">${ICONS.bell}</span><span>Telegram</span>
+          </button>
+          <button class="bnav-item ${currentTab === "status" ? "active" : ""}" data-tab="status">
+            <span class="bnav-pill">${ICONS.activity}</span><span>Stato</span>
+          </button>
         </nav>
 
         <div id="modal-root"></div>
@@ -1354,16 +1466,27 @@
       document.querySelectorAll("[data-tab]").forEach((btn) =>
         btn.addEventListener("click", () => { currentTab = btn.dataset.tab; render(); })
       );
-      document.getElementById("btn-add-top")?.addEventListener("click", () => { modalProduct = "new"; renderProductModal(); });
+
+      const openAdd = () => { modalProduct = "new"; renderProductModal(); };
+      document.getElementById("btn-add-desktop")?.addEventListener("click", openAdd);
+      document.getElementById("btn-add-mobile")?.addEventListener("click", openAdd);
       document.getElementById("btn-cart-open")?.addEventListener("click", () => { cartModalOpen = true; renderCartModal(); });
-      document.getElementById("btn-sync")?.addEventListener("click", async () => {
-        const ico = document.querySelector("#btn-sync svg");
-        ico?.classList.add("spin");
-        try { await loadState(); showToast("Dati aggiornati."); }
-        catch (e) { showToast(e.message, true); }
-        finally { ico?.classList.remove("spin"); }
+
+      // Il tasto aggiorna in alto rilancia il controllo reale su TUTTI i prodotti monitorati
+      document.getElementById("btn-sync")?.addEventListener("click", refreshAllMonitoredProducts);
+      document.getElementById("btn-run-all")?.addEventListener("click", refreshAllMonitoredProducts);
+      document.getElementById("btn-run-all-status")?.addEventListener("click", refreshAllMonitoredProducts);
+
+      // Ciclo tema: Sistema (Auto) -> Scuro -> Chiaro -> Sistema
+      document.getElementById("btn-theme")?.addEventListener("click", () => {
+        const order = ["system", "dark", "light"];
+        themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
+        applyTheme();
+        render();
+        const labels = { system: "Tema: Automatico (Sistema)", dark: "Tema: Scuro", light: "Tema: Chiaro" };
+        showToast(labels[themeMode]);
       });
-      document.getElementById("btn-theme")?.addEventListener("click", () => { dark = !dark; applyTheme(); render(); });
+
       document.getElementById("btn-logout")?.addEventListener("click", () => {
         if (!confirm("Disconnettere questo browser dal repository GitHub?")) return;
         stopAutoPoll();
@@ -1381,15 +1504,6 @@
           updateDealsOnly();
         })
       );
-
-      const runAll = async () => {
-        try {
-          await triggerWorkflow("monitor.yml", { force_all: "true" });
-          startAutoPoll("Scansione globale avviata su GitHub Actions...");
-        } catch (e) { showToast(e.message, true); }
-      };
-      document.getElementById("btn-run-all")?.addEventListener("click", runAll);
-      document.getElementById("btn-run-all-status")?.addEventListener("click", runAll);
 
       bindCardActions();
 
@@ -1464,7 +1578,7 @@
                 <strong style="font-size:1.25rem;">${fmtEur(total)}</strong>
               </div>
               <p class="muted" style="font-size:.74rem;">
-                Per sicurezza il pagamento avviene sempre sui siti ufficiali degli store tramite il tuo account e 3D Secure. Su Amazon il tasto aggiunge direttamente l'articolo al carrello.
+                Con lo script Tampermonkey/Violentmonkey attivo, il tasto intercetta e clicca automaticamente 'Aggiungi al carrello' sullo store aperto.
               </p>
             `}
           </div>
