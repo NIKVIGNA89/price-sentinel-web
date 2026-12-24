@@ -1,0 +1,28 @@
+{
+  "name": "Price Sentinel",
+  "short_name": "Price Sentinel",
+  "description": "Monitoraggio prezzi 24/7, offerte e carrello rapido per ogni store",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1017",
+  "theme_color": "#ff5a1f",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

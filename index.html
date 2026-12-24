@@ -4,23 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ff5a1f" />
-  <title>Price Sentinel — Avvisi & Sconti 24/7</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Price Sentinel" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="shortcut icon" href="./favicon.ico" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="alternate icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'30'%20fill%3D'%23ff5a1f'%2F%3E%3Cpath%20d%3D'M70%2020L31%2072H63L56%20108L97%2056H65Z'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'99'%20cy%3D'29'%20r%3D'11'%20fill%3D'%2310b981'%2F%3E%3C%2Fsvg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Price Sentinel — Offerte & Carrello 24/7</title>
   <style>
-    /* =========================================================================
-       PRICE SENTINEL v3 — Stile Deal Tracker "Avviso Sconti" (Zero CDN)
-       ========================================================================= */
     :root {
       --bg: #f1f3f7;
       --surface: #ffffff;
-      --surface-2: #f6f7fb;
-      --surface-3: #e8ecf3;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.15);
+      --surface-glass: rgba(255, 255, 255, 0.94);
+      --surface-2: #f4f6fa;
+      --surface-3: #e7ebf3;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
       --text: #111827;
       --text-2: #4b5563;
       --text-3: #6b7280;
 
-      /* Palette Avviso Sconti: Arancio/Corallo acceso + Verde Risparmio */
       --accent: #ff5a1f;
       --accent-2: #e03e12;
       --accent-soft: #fff0e8;
@@ -42,6 +47,9 @@
       --blue-soft: #e8f0fe;
       --blue-text: #1d4ed8;
 
+      --purple-soft: #f3e8ff;
+      --purple-text: #6b21a8;
+
       --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.05);
       --shadow-md: 0 10px 26px rgba(17, 24, 39, 0.09);
       --shadow-lg: 0 22px 54px rgba(17, 24, 39, 0.22);
@@ -55,6 +63,7 @@
     html.dark {
       --bg: #0c1017;
       --surface: #151b24;
+      --surface-glass: rgba(21, 27, 36, 0.94);
       --surface-2: #1c2430;
       --surface-3: #263142;
       --border: rgba(255, 255, 255, 0.08);
@@ -84,6 +93,9 @@
       --blue-soft: rgba(96, 165, 250, 0.16);
       --blue-text: #93c5fd;
 
+      --purple-soft: rgba(168, 85, 247, 0.18);
+      --purple-text: #d8b4fe;
+
       --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
       --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
@@ -97,6 +109,7 @@
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
       line-height: 1.45;
+      overflow-x: hidden;
     }
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; -webkit-tap-highlight-color: transparent; }
@@ -104,65 +117,57 @@
 
     .ico { width: 18px; height: 18px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .ico-sm { width: 15px; height: 15px; }
-    .ico-lg { width: 28px; height: 28px; }
+    .ico-lg { width: 26px; height: 26px; }
 
     /* --- Login --- */
     .login-wrap {
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      min-height: 100dvh; display: grid; place-items: center; padding: 20px;
       background:
         radial-gradient(560px circle at 10% 10%, var(--accent-soft), transparent 60%),
         radial-gradient(500px circle at 90% 90%, var(--green-soft), transparent 60%),
         var(--bg);
     }
     .login-card {
-      width: 100%; max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      padding: 28px;
-      box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 420px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 26px; box-shadow: var(--shadow-lg);
     }
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .brand-badge {
       width: 44px; height: 44px; border-radius: 14px;
       background: linear-gradient(135deg, #ff7a18, #e03e12);
       display: grid; place-items: center; color: #fff;
-      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.35);
-      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.35); flex-shrink: 0;
     }
 
-    /* --- Header Avviso Sconti Style --- */
+    /* --- Topbar pulita e mai sovrapposta --- */
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      background: var(--surface-glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1220px; margin: 0 auto;
-      padding: 11px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      max-width: 1220px; margin: 0 auto; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand-mini { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mini { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-mini-ico {
-      width: 34px; height: 34px; border-radius: 11px;
+      width: 32px; height: 32px; border-radius: 10px;
       background: linear-gradient(135deg, #ff7a18, #e03e12);
       display: grid; place-items: center; color: #fff; flex-shrink: 0;
     }
-    .brand-name { font-weight: 900; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .brand-name { font-weight: 900; font-size: 1rem; letter-spacing: -0.02em; white-space: nowrap; }
     .brand-name span { color: var(--accent); }
     .live-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: var(--r-pill);
-      font-size: 0.72rem; font-weight: 700;
-      background: var(--surface-2); color: var(--text-2);
+      display: none; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: var(--r-pill);
+      font-size: 0.7rem; font-weight: 750;
+      background: var(--surface-2); color: var(--text-2); white-space: nowrap;
     }
     .live-pill.ok { background: var(--green-soft); color: var(--green-text); }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
     .desktop-nav {
       display: none; align-items: center; gap: 4px;
@@ -175,34 +180,42 @@
     }
     .nav-btn.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow-sm); }
 
-    .top-actions { display: flex; align-items: center; gap: 4px; }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .add-top-btn {
+      height: 36px; padding: 0 12px; border-radius: var(--r-pill);
+      background: linear-gradient(135deg, #ff7a18, #e03e12);
+      color: #fff; font-size: 0.8rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 12px rgba(224, 62, 18, 0.28);
+    }
     .icon-btn {
-      width: 38px; height: 38px; border-radius: var(--r-pill);
+      position: relative;
+      width: 36px; height: 36px; border-radius: var(--r-pill);
       display: grid; place-items: center; color: var(--text-2);
       transition: background 0.15s, color 0.15s;
     }
     .icon-btn:hover { background: var(--surface-2); color: var(--text); }
     .icon-btn.danger:hover { background: var(--red-soft); color: var(--red); }
-
-    /* Syncing Banner */
-    .sync-banner {
-      background: linear-gradient(90deg, var(--accent), #ff8a3d);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+    .cart-count {
+      position: absolute; top: 1px; right: 1px;
+      min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: var(--r-pill);
+      background: var(--accent); color: #fff;
+      font-size: 0.65rem; font-weight: 900;
+      display: grid; place-items: center;
     }
 
-    /* Mobile Bottom Bar */
+    .sync-banner {
+      background: linear-gradient(90deg, var(--accent), #ff8a3d);
+      color: #fff; font-size: 0.78rem; font-weight: 700;
+      padding: 7px 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    /* Bottom Navigation mobile — nessun FAB che copre le card! */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
-      background: color-mix(in srgb, var(--surface) 95%, transparent);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(4, 1fr);
       padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
@@ -211,46 +224,27 @@
       display: flex; flex-direction: column; align-items: center; gap: 3px;
       font-size: 0.7rem; font-weight: 700; color: var(--text-2); padding: 3px 0;
     }
-    .bnav-pill {
-      width: 50px; height: 28px; border-radius: var(--r-pill);
-      display: grid; place-items: center;
-    }
+    .bnav-pill { width: 48px; height: 28px; border-radius: var(--r-pill); display: grid; place-items: center; }
     .bnav-item.active { color: var(--accent-text); }
     .bnav-item.active .bnav-pill { background: var(--accent-soft); color: var(--accent); }
 
-    .fab {
-      position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 34;
-      height: 54px; padding: 0 20px; border-radius: var(--r-pill);
-      background: linear-gradient(135deg, #ff7a18, #e03e12);
-      color: #fff; font-weight: 800; font-size: 0.9rem;
-      display: inline-flex; align-items: center; gap: 8px;
-      box-shadow: 0 12px 26px rgba(224, 62, 18, 0.42);
-    }
-    .fab:active { transform: scale(0.96); }
-
     .container {
       max-width: 1220px; margin: 0 auto;
-      padding: 16px 14px calc(148px + env(safe-area-inset-bottom));
+      padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
     }
 
     /* --- Controls --- */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 10px 16px; border-radius: var(--r-sm);
-      font-size: 0.875rem; font-weight: 750; white-space: nowrap;
-      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: var(--r-sm);
+      font-size: 0.86rem; font-weight: 750; white-space: nowrap;
+      transition: transform 0.1s, opacity 0.15s;
     }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-deal {
-      background: linear-gradient(135deg, #ff7a18, #e03e12);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(224, 62, 18, 0.28);
-    }
-    .btn-deal:hover { filter: brightness(1.05); }
+    .btn-deal { background: linear-gradient(135deg, #ff7a18, #e03e12); color: #fff; box-shadow: 0 5px 14px rgba(224, 62, 18, 0.25); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-tonal { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-tonal:hover { background: var(--surface-3); }
     .btn-outline { border: 1px solid var(--border-strong); color: var(--text); }
     .btn-danger-soft { background: var(--red-soft); color: var(--red-text); }
     .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
@@ -271,10 +265,7 @@
     .switch-row span { font-size: 0.85rem; font-weight: 600; }
     .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; border-radius: var(--r-pill);
-      background: var(--border-strong); transition: 0.2s;
-    }
+    .slider { position: absolute; inset: 0; border-radius: var(--r-pill); background: var(--border-strong); transition: 0.2s; }
     .slider::before {
       content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
       border-radius: 50%; background: #fff; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
@@ -283,96 +274,66 @@
     .switch input:checked + .slider::before { transform: translateX(20px); }
 
     /* --- Summary Strip --- */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .kpi-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 13px 15px; box-shadow: var(--shadow-sm);
+      border-radius: var(--r-md); padding: 12px 14px; box-shadow: var(--shadow-sm);
     }
-    .kpi-lbl { font-size: 0.7rem; font-weight: 750; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 1.35rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .kpi-val.accent { color: var(--accent); }
+    .kpi-lbl { font-size: 0.68rem; font-weight: 750; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.3rem; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
     .kpi-val.green { color: var(--green); }
     .kpi-val.red { color: var(--red); }
 
-    /* --- Toolbar & Filter Chips --- */
-    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    /* --- Toolbar & Filters --- */
+    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .search-row { display: flex; gap: 8px; align-items: center; }
     .search-box { position: relative; flex: 1; }
-    .search-box .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
-    .search-box .input { padding-left: 40px; border-radius: var(--r-pill); }
+    .search-box .ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+    .search-box .input { padding-left: 38px; border-radius: var(--r-pill); }
 
-    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
     .chips-row::-webkit-scrollbar { display: none; }
     .chip {
-      padding: 7px 14px; border-radius: var(--r-pill);
-      font-size: 0.8rem; font-weight: 700;
+      padding: 7px 13px; border-radius: var(--r-pill);
+      font-size: 0.78rem; font-weight: 700;
       background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2);
-      white-space: nowrap;
+      white-space: nowrap; flex-shrink: 0;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
     .chip-select {
-      padding: 6px 12px; border-radius: var(--r-pill);
-      font-size: 0.8rem; font-weight: 700;
+      padding: 6px 11px; border-radius: var(--r-pill);
+      font-size: 0.78rem; font-weight: 700;
       background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-2); outline: none;
+      flex-shrink: 0;
     }
 
-    /* =========================================================================
-       AVVISO SCONTI — DEAL CARDS CON GRANDE FOTO PRODOTTO E BADGE STORE
-       ========================================================================= */
+    /* --- Deal Cards (Avviso Sconti style, fix mobile spacing) --- */
     .deals-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     .deal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.16s, box-shadow 0.16s;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); box-shadow: var(--shadow-sm);
+      overflow: hidden; display: flex; flex-direction: column;
     }
-    .deal-card:hover { box-shadow: var(--shadow-md); }
-    .deal-card.hit { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
-    .deal-card.oos { opacity: 0.88; }
+    .deal-card.hit { border: 2px solid var(--green); }
+    .deal-card.oos { opacity: 0.9; }
 
-    /* Vetrina Immagine Prodotto */
     .deal-media {
-      position: relative;
-      height: 196px;
-      background: #ffffff;
+      position: relative; height: 190px; background: #ffffff;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow: hidden;
     }
-    .deal-media img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      transition: transform 0.25s ease;
-    }
-    .deal-card:hover .deal-media img { transform: scale(1.03); }
+    .deal-media img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .deal-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: #9ca3af;
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: #9ca3af; font-size: 0.76rem; font-weight: 600; text-align: center;
     }
 
-    /* Badge flottanti sopra l'immagine */
     .ribbon-left {
-      position: absolute;
-      top: 11px; left: 11px;
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 11px; border-radius: var(--r-pill);
-      font-size: 0.72rem; font-weight: 850; letter-spacing: 0.02em;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      position: absolute; top: 10px; left: 10px;
+      padding: 5px 10px; border-radius: var(--r-pill);
+      font-size: 0.7rem; font-weight: 850; letter-spacing: 0.02em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     }
     .ribbon-left.fire { background: linear-gradient(135deg, #ff5a1f, #e11d48); color: #fff; }
     .ribbon-left.green { background: #059669; color: #fff; }
@@ -381,202 +342,171 @@
     .ribbon-left.blue { background: #1e293b; color: #fff; }
 
     .store-pill {
-      position: absolute;
-      top: 11px; right: 11px;
+      position: absolute; top: 10px; right: 10px;
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 10px; border-radius: var(--r-pill);
       font-size: 0.72rem; font-weight: 800;
-      background: rgba(17, 24, 39, 0.88);
-      color: #ffffff;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      background: rgba(17, 24, 39, 0.9); color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     }
     .store-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     .deal-content {
-      padding: 14px 16px 12px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 8px;
+      padding: 14px 15px 10px; display: flex; flex-direction: column; flex: 1; gap: 8px;
     }
     .deal-site-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--text-2);
-      font-weight: 650;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.74rem; color: var(--text-2); font-weight: 650;
     }
-    .deal-site-name {
-      display: inline-flex; align-items: center; gap: 5px;
-      color: var(--text-2);
-    }
-    .deal-site-domain {
-      color: var(--text-3);
-      font-weight: 500;
-    }
+    .deal-site-name { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .deal-title {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 800;
-      line-height: 1.32;
-      color: var(--text);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      min-height: 2.6em;
+      margin: 0; font-size: 0.96rem; font-weight: 800; line-height: 1.32; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
 
-    /* Blocco Prezzo Stile Avviso Sconti */
     .price-box {
-      background: var(--surface-2);
-      border-radius: 14px;
-      padding: 11px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--surface-2); border-radius: 14px; padding: 10px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .price-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
     .price-now {
-      font-size: 1.65rem;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
+      font-size: 1.6rem; font-weight: 900; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums; color: var(--accent);
     }
     .deal-card.hit .price-now { color: var(--green); }
     .deal-card.oos .price-now { color: var(--text-3); }
-    .price-old {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-3);
-      text-decoration: line-through;
-      font-variant-numeric: tabular-nums;
-    }
+    .price-old { font-size: 0.86rem; font-weight: 600; color: var(--text-3); text-decoration: line-through; }
     .discount-tag {
-      padding: 4px 9px;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      font-weight: 900;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      white-space: nowrap;
+      padding: 4px 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 900;
+      background: var(--accent-soft); color: var(--accent-text); white-space: nowrap;
     }
     .discount-tag.good { background: var(--green-soft); color: var(--green-text); }
 
-    .meta-pills {
-      display: flex; flex-wrap: wrap; gap: 6px;
-      font-size: 0.74rem; font-weight: 650;
+    .promo-strip {
+      padding: 8px 11px; border-radius: 10px;
+      background: var(--purple-soft); color: var(--purple-text);
+      font-size: 0.74rem; font-weight: 650; line-height: 1.35;
+      display: flex; gap: 7px; align-items: flex-start;
     }
-    .mpill {
-      padding: 4px 9px; border-radius: 8px;
-      background: var(--surface-2); color: var(--text-2);
-      display: inline-flex; align-items: center; gap: 4px;
-    }
+
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.73rem; font-weight: 650; }
+    .mpill { padding: 4px 9px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
     .mpill.target { background: var(--blue-soft); color: var(--blue-text); }
     .mpill.free { background: var(--green-soft); color: var(--green-text); }
 
     .deal-err {
-      padding: 8px 11px; border-radius: 10px;
+      padding: 8px 10px; border-radius: 10px;
       background: var(--amber-soft); color: var(--amber-text);
-      font-size: 0.74rem; font-weight: 600;
-      display: flex; gap: 7px; align-items: flex-start;
+      font-size: 0.73rem; font-weight: 600; display: flex; gap: 7px; align-items: flex-start;
     }
 
+    /* Footer su 2 righe pulite: riga 1 = Carrello & Paga; riga 2 = Azioni gestione */
     .deal-footer {
-      padding: 11px 14px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .cta-offer {
-      flex: 1;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #ff7a18, #e03e12);
-      color: #fff;
-      font-size: 0.82rem;
-      font-weight: 850;
-      letter-spacing: 0.02em;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 5px 14px rgba(224, 62, 18, 0.25);
+    .buy-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     }
-    .deal-card.hit .cta-offer {
+    .cta-cart {
+      height: 40px; border-radius: 11px; padding: 0 10px;
+      background: linear-gradient(135deg, #ff7a18, #e03e12); color: #fff;
+      font-size: 0.78rem; font-weight: 850;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(224, 62, 18, 0.22);
+    }
+    .deal-card.hit .cta-cart {
       background: linear-gradient(135deg, #10b981, #059669);
-      box-shadow: 0 5px 14px rgba(5, 150, 105, 0.28);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
     }
-    .act-btn {
-      width: 38px; height: 40px; border-radius: 11px;
-      display: grid; place-items: center;
-      color: var(--text-2); background: var(--surface-2);
-      border: 1px solid var(--border); flex-shrink: 0;
+    .cta-pay {
+      height: 40px; border-radius: 11px; padding: 0 10px;
+      background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+      font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .act-btn:hover { background: var(--accent-soft); color: var(--accent); }
-    .act-btn.del:hover { background: var(--red-soft); color: var(--red); }
+    .cta-pay:hover { background: var(--surface-3); }
+    .tools-row {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    }
+    .tool-btn {
+      height: 34px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .tool-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .tool-btn.active { background: var(--green-soft); color: var(--green-text); border-color: var(--green); }
+    .tool-btn.del:hover { background: var(--red-soft); color: var(--red); }
 
     /* --- Panels & Logs --- */
     .panel {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 18px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+      border-radius: var(--r-md); padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
     }
-    .panel h2, .panel h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 850; }
-    .muted { color: var(--text-2); font-size: 0.86rem; margin: 0; }
+    .panel h2, .panel h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 850; }
+    .muted { color: var(--text-2); font-size: 0.84rem; margin: 0; }
     .empty-state {
       background: var(--surface); border: 2px dashed var(--border-strong);
-      border-radius: var(--r-lg); padding: 48px 20px; text-align: center; color: var(--text-2);
+      border-radius: var(--r-lg); padding: 44px 20px; text-align: center; color: var(--text-2);
     }
     .empty-state h3 { margin: 12px 0 6px; color: var(--text); }
 
-    .group-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .group-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
     .g-item { border: 1px solid var(--border-strong); border-radius: 14px; padding: 12px; background: var(--surface-2); }
     .g-item.best { border-color: var(--green); background: var(--green-soft); }
 
     .log-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .log-row {
-      padding: 11px 13px; border-radius: 12px; background: var(--surface-2);
-      display: flex; align-items: flex-start; gap: 12px; font-size: 0.8rem;
+      padding: 11px 12px; border-radius: 12px; background: var(--surface-2);
+      display: flex; align-items: flex-start; gap: 10px; font-size: 0.78rem;
     }
     .log-thumb {
-      width: 46px; height: 46px; border-radius: 10px; background: #fff;
+      width: 44px; height: 44px; border-radius: 9px; background: #fff;
       border: 1px solid var(--border); object-fit: contain; padding: 3px; flex-shrink: 0;
     }
     .badge {
       display: inline-flex; align-items: center; padding: 2px 8px;
-      border-radius: var(--r-pill); font-size: 0.7rem; font-weight: 800;
+      border-radius: var(--r-pill); font-size: 0.68rem; font-weight: 800;
     }
     .badge.green { background: var(--green-soft); color: var(--green-text); }
     .badge.red { background: var(--red-soft); color: var(--red-text); }
     .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
 
-    /* --- Modal Bottom Sheet / Dialog --- */
+    /* --- Modal / Drawer --- */
     .backdrop {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
       display: flex; align-items: flex-end; justify-content: center;
     }
     .modal {
       width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
       background: var(--surface); border-radius: 24px 24px 0 0;
-      padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+      padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
       box-shadow: var(--shadow-lg);
       animation: slideUp 0.18s ease-out;
     }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-    .modal-head h2 { margin: 0; font-size: 1.12rem; font-weight: 850; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 1.08rem; font-weight: 850; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
     .switches-stack { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
-    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
     .url-preview-chip {
       margin-top: 6px; padding: 7px 11px; border-radius: 10px;
       background: var(--accent-soft); color: var(--accent-text);
       font-size: 0.78rem; font-weight: 700; display: none; align-items: center; gap: 6px;
+    }
+
+    /* --- Cart Modal --- */
+    .cart-item {
+      display: flex; gap: 10px; align-items: center;
+      padding: 10px; border-radius: 14px; background: var(--surface-2); margin-bottom: 8px;
+    }
+    .cart-total-box {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 14px; border-radius: 14px; background: var(--accent-soft);
+      color: var(--accent-text); margin: 12px 0;
     }
 
     /* --- Chart --- */
@@ -585,14 +515,14 @@
     .stat-box span { display: block; font-size: 0.7rem; color: var(--text-2); }
     .stat-box strong { font-size: 0.94rem; font-variant-numeric: tabular-nums; }
     .chart-wrap { background: var(--surface-2); border-radius: 16px; padding: 12px; margin-top: 10px; }
-    .chart-svg { width: 100%; height: 220px; display: block; overflow: visible; }
+    .chart-svg { width: 100%; height: 210px; display: block; overflow: visible; }
 
     #ps-toast {
       position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 80;
-      padding: 11px 18px; border-radius: var(--r-pill);
-      font-size: 0.84rem; font-weight: 700; box-shadow: var(--shadow-md);
-      max-width: calc(100vw - 32px); text-align: center;
+      bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 80;
+      padding: 10px 18px; border-radius: var(--r-pill);
+      font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 28px); text-align: center;
       background: #111827; color: #fff;
     }
     html.dark #ps-toast { background: #f9fafb; color: #111827; }
@@ -603,11 +533,14 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes slideUp { from { transform: translateY(20px); opacity: 0.7; } to { transform: none; opacity: 1; } }
 
+    @media (min-width: 440px) {
+      .live-pill { display: inline-flex; }
+    }
     @media (min-width: 768px) {
       .desktop-nav { display: flex; }
       .desktop-only { display: inline-flex; }
-      .bottom-nav, .fab { display: none; }
-      .container { padding: 24px 20px 52px; }
+      .bottom-nav { display: none; }
+      .container { padding: 22px 20px 48px; }
       .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .deals-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
       .form-grid-2 { grid-template-columns: 1fr 1fr; }
@@ -626,7 +559,9 @@
 
   <script>
     const STORAGE_KEY = "ps_tiiny_gh_cfg_v1";
+    const CART_KEY = "ps_local_cart_v1";
     const THEME_KEY = "ps_theme";
+
     const INTERVALS = [
       { value: 30, label: "Ogni 30 minuti" },
       { value: 60, label: "Ogni ora" },
@@ -657,7 +592,10 @@
       bell: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
       activity: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
       search: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-      plus: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      plus: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      cart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+      card: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+      gift: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
       refresh: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
       chart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
       edit: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
@@ -674,15 +612,15 @@
     };
 
     let cfg = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    let dark = localStorage.getItem(THEME_KEY)
-      ? localStorage.getItem(THEME_KEY) === "dark"
-      : false;
+    let cartIds = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    let dark = localStorage.getItem(THEME_KEY) === "dark";
     let stateData = null;
     let stateSha = null;
     let currentTab = "dashboard";
     let filters = { search: "", store: "", status: "all", maxPrice: "" };
     let modalProduct = null;
     let historyModal = null;
+    let cartModalOpen = false;
     let pollingBanner = null;
     let pollInterval = null;
     let toastTimer = null;
@@ -692,6 +630,86 @@
       localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
     }
     applyTheme();
+
+    function saveCart() {
+      localStorage.setItem(CART_KEY, JSON.stringify(cartIds));
+    }
+
+    function toggleInCart(productId) {
+      if (cartIds.includes(productId)) {
+        cartIds = cartIds.filter((x) => x !== productId);
+        showToast("Rimosso dal carrello rapido.");
+      } else {
+        cartIds.push(productId);
+        showToast("Aggiunto al carrello rapido Price Sentinel!");
+      }
+      saveCart();
+      render();
+    }
+
+    // Costruisce i link ufficiali "Aggiungi al carrello" e "Vai al carrello / Paga" per ciascuno store
+    function getStoreCheckoutLinks(url, storeName) {
+      const domain = resolveDomain(url);
+      let directAddUrl = url;
+      let directAddLabel = "Aggiungi su Store";
+      let payCartUrl = url;
+      let payCartLabel = "Paga su Store";
+
+      if (domain.endsWith("amazon.it") || domain.endsWith("amazon.de") || domain.endsWith("amazon.fr") || domain.endsWith("amazon.es") || domain.endsWith("amazon.com")) {
+        const origin = "https://www." + domain;
+        const asinMatch = url.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
+        if (asinMatch) {
+          directAddUrl = `${origin}/gp/aws/cart/add.html?ASIN.1=${asinMatch[1].toUpperCase()}&Quantity.1=1`;
+          directAddLabel = "Aggiungi al carrello";
+        } else {
+          directAddLabel = "Apri su Amazon";
+        }
+        payCartUrl = `${origin}/gp/cart/view.html`;
+        payCartLabel = "Carrello / Paga";
+      } else if (domain === "store.google.com") {
+        directAddUrl = url;
+        directAddLabel = "Configura & Aggiungi";
+        payCartUrl = "https://store.google.com/it/cart";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain.endsWith("ebay.it")) {
+        directAddUrl = url;
+        directAddLabel = "Aggiungi / Acquista";
+        payCartUrl = "https://cart.payments.ebay.it/";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain.endsWith("mediaworld.it")) {
+        directAddUrl = url;
+        directAddLabel = "Apri & Aggiungi";
+        payCartUrl = "https://www.mediaworld.it/it/checkout";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain.endsWith("unieuro.it")) {
+        directAddUrl = url;
+        directAddLabel = "Apri & Aggiungi";
+        payCartUrl = "https://www.unieuro.it/online/cart";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain.endsWith("euronics.it")) {
+        directAddUrl = url;
+        directAddLabel = "Apri & Aggiungi";
+        payCartUrl = "https://www.euronics.it/cart";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain.endsWith("samsung.com")) {
+        directAddUrl = url;
+        directAddLabel = "Configura & Aggiungi";
+        payCartUrl = "https://www.samsung.com/it/web/cart/";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain.endsWith("apple.com")) {
+        directAddUrl = url;
+        directAddLabel = "Configura & Aggiungi";
+        payCartUrl = "https://www.apple.com/it/shop/bag";
+        payCartLabel = "Carrello / Paga";
+      } else if (domain) {
+        directAddUrl = url;
+        directAddLabel = "Apri & Aggiungi";
+        payCartUrl = `https://${domain}/cart`;
+        payCartLabel = "Carrello / Paga";
+      }
+
+      return { directAddUrl, directAddLabel, payCartUrl, payCartLabel };
+    }
 
     function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
@@ -742,17 +760,11 @@
       return h.charAt(0).toUpperCase() + h.slice(1);
     }
 
-    function storeColor(storeName) {
-      return STORE_COLORS[storeName] || "#ff5a1f";
-    }
+    function storeColor(storeName) { return STORE_COLORS[storeName] || "#ff5a1f"; }
 
     function showToast(msg, isError = false) {
       let el = document.getElementById("ps-toast");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "ps-toast";
-        document.body.appendChild(el);
-      }
+      if (!el) { el = document.createElement("div"); el.id = "ps-toast"; document.body.appendChild(el); }
       el.className = isError ? "err" : "";
       el.textContent = msg;
       clearTimeout(toastTimer);
@@ -784,6 +796,10 @@
       stateData.products = stateData.products || [];
       stateData.groups = stateData.groups || [];
       stateData.alerts = stateData.alerts || [];
+      // Pulisce dal carrello locale eventuali prodotti eliminati
+      const validIds = new Set(stateData.products.map((p) => p.id));
+      cartIds = cartIds.filter((id) => validIds.has(id));
+      saveCart();
       if (!silent) render();
       return changed;
     }
@@ -804,7 +820,7 @@
         stateSha = res.content.sha;
       } catch (err) {
         if (String(err.message).includes("409") || String(err.message).toLowerCase().includes("does not match")) {
-          showToast("Il worker ha appena salvato i prezzi: ricarico i dati, riprova.", true);
+          showToast("Il worker stava aggiornando i prezzi: ricarico i dati, riprova.", true);
           await loadState();
         }
         throw err;
@@ -820,7 +836,6 @@
       });
     }
 
-    // Auto-polling per aggiornare automaticamente immagine e prezzo appena GitHub Actions finisce
     function startAutoPoll(label) {
       stopAutoPoll();
       const startSha = stateSha;
@@ -838,10 +853,7 @@
             return;
           }
         } catch {}
-        if (attempts >= 8) {
-          stopAutoPoll();
-          render();
-        }
+        if (attempts >= 12) { stopAutoPoll(); render(); }
       }, 9000);
     }
 
@@ -859,17 +871,13 @@
     function dealBadge(p) {
       const tgt = effectiveTarget(p);
       if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
-      if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt) {
-        return { cls: "green", text: "OBIETTIVO RAGGIUNTO", isHit: true };
-      }
+      if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt) return { cls: "green", text: "OBIETTIVO RAGGIUNTO", isHit: true };
       if (p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice) {
         const pct = Math.round(((p.previousPrice - p.currentPrice) / p.previousPrice) * 100);
         if (pct >= 5) return { cls: "fire", text: `SCONTO -${pct}%`, isHit: false };
       }
-      if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt * 1.1) {
-        return { cls: "amber", text: "VICINO ALLA SOGLIA", isHit: false };
-      }
-      if (p.lastStatus === "pending") return { cls: "blue", text: "SCANSIONE IN CORSO", isHit: false };
+      if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt * 1.1) return { cls: "amber", text: "VICINO ALLA SOGLIA", isHit: false };
+      if (p.lastStatus === "pending") return { cls: "blue", text: "SCANSIONE...", isHit: false };
       return { cls: "blue", text: p.isActive ? "MONITORATO" : "IN PAUSA", isHit: false };
     }
 
@@ -893,8 +901,8 @@
         return `
           <div class="empty-state">
             ${ICONS.img}
-            <h3>${stateData.products.length ? "Nessuna offerta trovata con questi filtri" : "Nessun prodotto monitorato"}</h3>
-            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Incolla il primo link con + Aggiungi: rileveremo foto, negozio e prezzo in automatico."}</p>
+            <h3>${stateData.products.length ? "Nessun prodotto corrisponde ai filtri" : "Nessun prodotto monitorato"}</h3>
+            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Tocca + Aggiungi in alto a destra per iniziare."}</p>
           </div>
         `;
       }
@@ -903,6 +911,8 @@
         const rb = dealBadge(p);
         const tgt = effectiveTarget(p);
         const domain = p.siteDomain || resolveDomain(p.url);
+        const links = getStoreCheckoutLinks(p.url, p.storeName);
+        const inCart = cartIds.includes(p.id);
         const showOld = p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice;
         let pctLabel = null;
         let pctGood = false;
@@ -927,11 +937,11 @@
               </span>
               ${p.imageUrl ? `
                 <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy"
-                  onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'deal-placeholder',innerHTML:'Immagine non disponibile dal sito'}))" />
+                  onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'deal-placeholder',innerHTML:'Immagine non disponibile'}))" />
               ` : `
                 <div class="deal-placeholder">
                   ${ICONS.img}
-                  <span>${p.lastStatus === "pending" ? "Caricamento foto dal negozio..." : "Foto non disponibile su questo sito"}</span>
+                  <span>${p.lastStatus === "pending" ? "Caricamento foto..." : "Foto non rilevata"}</span>
                 </div>
               `}
             </div>
@@ -940,9 +950,9 @@
               <div class="deal-site-row">
                 <span class="deal-site-name">
                   ${ICONS.store} <strong>${esc(p.storeName)}</strong>
-                  ${domain ? `<span class="deal-site-domain">• ${esc(domain)}</span>` : ""}
+                  ${domain ? `<span style="color:var(--text-3);font-weight:500;">• ${esc(domain)}</span>` : ""}
                 </span>
-                <span style="font-size:0.7rem;color:var(--text-3);">${fmtDate(p.lastCheckedAt)}</span>
+                <span style="font-size:0.7rem;color:var(--text-3);white-space:nowrap;">${fmtDate(p.lastCheckedAt)}</span>
               </div>
 
               <h3 class="deal-title">${esc(p.name)}</h3>
@@ -954,6 +964,10 @@
                 </div>
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
               </div>
+
+              ${p.promoText ? `
+                <div class="promo-strip">${ICONS.gift}<div><strong>Promo negozio:</strong> ${esc(p.promoText)}</div></div>
+              ` : ""}
 
               <div class="meta-pills">
                 <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
@@ -967,13 +981,23 @@
             </div>
 
             <div class="deal-footer">
-              <a class="cta-offer" href="${esc(p.url)}" target="_blank" rel="noreferrer">
-                VAI SU ${esc(p.storeName.toUpperCase())} ${ICONS.ext}
-              </a>
-              <button class="act-btn" data-action="check" data-id="${esc(p.id)}" title="Controlla ora">${ICONS.refresh}</button>
-              <button class="act-btn" data-action="history" data-id="${esc(p.id)}" title="Storico prezzi">${ICONS.chart}</button>
-              <button class="act-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
-              <button class="act-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>
+              <div class="buy-row">
+                <a class="cta-cart" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">
+                  ${ICONS.cart} ${esc(links.directAddLabel)}
+                </a>
+                <a class="cta-pay" href="${esc(links.payCartUrl)}" target="_blank" rel="noreferrer">
+                  ${ICONS.card} ${esc(links.payCartLabel)}
+                </a>
+              </div>
+              <div class="tools-row">
+                <button class="tool-btn ${inCart ? "active" : ""}" data-action="cart" data-id="${esc(p.id)}" title="Salva nel carrello Price Sentinel">
+                  ${ICONS.cart} ${inCart ? "✓" : "+"}
+                </button>
+                <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna prezzo ora">${ICONS.refresh}</button>
+                <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
+                <button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
+                <button class="tool-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>
+              </div>
             </div>
           </article>
         `;
@@ -987,16 +1011,19 @@
           const act = btn.dataset.action;
           const prod = stateData.products.find((p) => p.id === id);
           if (!prod) return;
-          if (act === "edit") { modalProduct = prod; renderProductModal(); }
+          if (act === "cart") toggleInCart(id);
+          else if (act === "edit") { modalProduct = prod; renderProductModal(); }
           else if (act === "history") { historyModal = { productId: id, period: "30d" }; renderHistoryModal(); }
           else if (act === "check") {
             try {
               await triggerWorkflow("monitor.yml", { force_all: "false", product_id: id });
-              startAutoPoll(`Aggiornamento "${prod.storeName}" in corso su GitHub Actions...`);
+              startAutoPoll(`Scansione "${prod.storeName}" in corso su GitHub Actions...`);
             } catch (e) { showToast(e.message, true); }
           } else if (act === "delete") {
             if (!confirm(`Eliminare "${prod.name}"?`)) return;
             stateData.products = stateData.products.filter((p) => p.id !== id);
+            cartIds = cartIds.filter((x) => x !== id);
+            saveCart();
             try {
               await saveState(`chore: rimuovi prodotto ${prod.name}`);
               render();
@@ -1021,11 +1048,11 @@
             <div class="brand-row">
               <div class="brand-badge">${ICONS.bolt}</div>
               <div>
-                <h1 style="margin:0;font-size:1.3rem;font-weight:900;">Price <span style="color:var(--accent);">Sentinel</span></h1>
-                <p class="muted" style="font-size:.8rem;">Avvisi & Sconti 24/7 • GitHub Actions</p>
+                <h1 style="margin:0;font-size:1.28rem;font-weight:900;">Price <span style="color:var(--accent);">Sentinel</span></h1>
+                <p class="muted" style="font-size:.8rem;">Offerte, Carrello & Avvisi 24/7</p>
               </div>
             </div>
-            <p class="muted" style="margin-bottom:18px;">
+            <p class="muted" style="margin-bottom:16px;">
               Collega il tuo repository privato GitHub. Il token resta salvato <strong>solo nel tuo browser</strong>.
             </p>
             <div class="field">
@@ -1091,22 +1118,10 @@
       if (currentTab === "dashboard") {
         mainHtml = `
           <section class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-lbl">Monitorati</div>
-              <div class="kpi-val">${stateData.products.length}</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-lbl">Offerte Attive</div>
-              <div class="kpi-val green">${dealsCount}</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-lbl">Esauriti</div>
-              <div class="kpi-val red">${oosCount}</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-lbl">Ultimo Check</div>
-              <div class="kpi-val" style="font-size:0.92rem;margin-top:8px;">${fmtDate(w.lastRunAt)}</div>
-            </div>
+            <div class="kpi-card"><div class="kpi-lbl">Monitorati</div><div class="kpi-val">${stateData.products.length}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Sotto Soglia</div><div class="kpi-val green">${dealsCount}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Esauriti</div><div class="kpi-val red">${oosCount}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Ultimo Check</div><div class="kpi-val" style="font-size:0.88rem;margin-top:7px;">${fmtDate(w.lastRunAt)}</div></div>
           </section>
 
           <section class="toolbar">
@@ -1116,12 +1131,11 @@
                 <input id="f-search" class="input" value="${esc(filters.search)}" placeholder="Cerca prodotto, negozio o sito..." />
               </div>
               <button id="btn-run-all" class="btn btn-tonal desktop-only">${ICONS.refresh} Aggiorna tutti</button>
-              <button id="btn-add-desktop" class="btn btn-deal desktop-only">${ICONS.plus} Aggiungi Link</button>
             </div>
             <div class="chips-row">
               ${[
                 ["all", "Tutte"],
-                ["deal", "🔥 Sotto Soglia"],
+                ["deal", "Sotto Soglia"],
                 ["in_stock", "Disponibili"],
                 ["out_of_stock", "Esauriti"],
               ].map(([k, lbl]) => `<button class="chip ${filters.status === k ? "active" : ""}" data-status-filter="${k}">${lbl}</button>`).join("")}
@@ -1129,7 +1143,7 @@
                 <option value="">Tutti gli store</option>
                 ${stores.map((s) => `<option value="${esc(s)}" ${filters.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
               </select>
-              <input id="f-max" type="number" class="chip-select" style="width:110px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
+              <input id="f-max" type="number" class="chip-select" style="width:96px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
             </div>
           </section>
 
@@ -1139,16 +1153,16 @@
         mainHtml = `
           <div class="panel">
             <h2>Confronto Multi-Negozio</h2>
-            <p class="muted" style="margin-bottom:14px;">Associa più link dello stesso identico prodotto per evidenziare subito lo store più economico (spedizione inclusa).</p>
+            <p class="muted" style="margin-bottom:14px;">Associa più link dello stesso identico prodotto per evidenziare lo store più economico (spedizione inclusa).</p>
             <div class="form-grid-2">
-              <div class="field"><label>Nome prodotto</label><input id="g-name" class="input" placeholder='Es. LG OLED C5 55"' /></div>
-              <div class="field"><label>Soglia comune € (opzionale)</label><input id="g-target" class="input" type="number" step="0.01" placeholder="Es. 799" /></div>
+              <div class="field"><label>Nome prodotto</label><input id="g-name" class="input" placeholder='Es. Google Pixel 11 256GB' /></div>
+              <div class="field"><label>Soglia comune € (opzionale)</label><input id="g-target" class="input" type="number" step="0.01" placeholder="Es. 649" /></div>
             </div>
             <div class="chips-row" style="flex-wrap:wrap;margin-bottom:14px;">
               ${stateData.products.map((p) => `
                 <label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
                   <input type="checkbox" name="grp-prod" value="${esc(p.id)}" />
-                  <span>${esc(p.storeName)} • ${esc(p.name.slice(0, 28))} (${fmtEur(p.currentPrice)})</span>
+                  <span>${esc(p.storeName)} • ${esc(p.name.slice(0, 26))} (${fmtEur(p.currentPrice)})</span>
                 </label>
               `).join("") || `<span class="muted">Aggiungi prima almeno due prodotti nella scheda Offerte.</span>`}
             </div>
@@ -1156,7 +1170,7 @@
           </div>
 
           ${!stateData.groups.length ? `
-            <div class="empty-state">${ICONS.layers}<h3>Nessun confronto creato</h3><p class="muted">Confronta Amazon, MediaWorld, Unieuro ed eBay sullo stesso articolo.</p></div>
+            <div class="empty-state">${ICONS.layers}<h3>Nessun confronto creato</h3><p class="muted">Confronta più negozi sullo stesso articolo.</p></div>
           ` : stateData.groups.map((g) => {
             const prods = stateData.products.filter((p) => p.groupId === g.id);
             const priced = prods
@@ -1176,14 +1190,16 @@
                   ${prods.map((p) => {
                     const tot = p.currentPrice != null ? Number(p.currentPrice) + Number(p.shippingCost || 0) : null;
                     const isBest = best && best.id === p.id;
+                    const links = getStoreCheckoutLinks(p.url, p.storeName);
                     return `
                       <div class="g-item ${isBest ? "best" : ""}">
-                        <div style="display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;">
+                        <div style="display:flex;justify-content:space-between;font-size:.74rem;font-weight:800;">
                           <span>${esc(p.storeName)}</span>
                           ${isBest ? `<span style="color:var(--green-text);">MIGLIORE</span>` : ""}
                         </div>
-                        <div style="font-size:1.25rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
-                        <div style="font-size:.74rem;color:var(--text-2);">Totale: ${fmtEur(tot)}</div>
+                        <div style="font-size:1.22rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
+                        <div style="font-size:.73rem;color:var(--text-2);margin-bottom:8px;">Totale: ${fmtEur(tot)}</div>
+                        <a class="btn btn-sm btn-deal" style="width:100%;" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">${ICONS.cart} Acquista</a>
                       </div>
                     `;
                   }).join("")}
@@ -1195,9 +1211,9 @@
       } else if (currentTab === "notifications") {
         mainHtml = `
           <div class="panel">
-            <h2>Notifiche Telegram con Foto Prodotto</h2>
+            <h2>Notifiche Telegram con Foto</h2>
             <p class="muted" style="margin-bottom:14px;">
-              Gli avvisi inviati su Telegram includono automaticamente la <strong>foto del prodotto</strong>, il negozio, il prezzo barrato e il pulsante diretto all'offerta.
+              Gli avvisi su Telegram includono foto del prodotto, negozio, prezzo barrato e pulsante diretto all'offerta.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
               <button id="btn-test-tg" class="btn btn-green">${ICONS.send} Invia notifica di prova</button>
@@ -1248,7 +1264,7 @@
               ["Telegram", w.telegramConfigured ? "Attivo" : "Da testare"],
               ["Repository", cfg.repo.split("/")[1] || cfg.repo],
               ["Database", "Git JSON"],
-            ].map(([k, v]) => `<div class="kpi-card"><div class="kpi-lbl">${k}</div><div class="kpi-val" style="font-size:.98rem;margin-top:6px;">${esc(v)}</div></div>`).join("")}
+            ].map(([k, v]) => `<div class="kpi-card"><div class="kpi-lbl">${k}</div><div class="kpi-val" style="font-size:.94rem;margin-top:6px;">${esc(v)}</div></div>`).join("")}
           </section>
 
           <div class="panel">
@@ -1259,16 +1275,16 @@
                 <a class="btn btn-sm btn-outline" href="https://github.com/${esc(cfg.repo)}/actions" target="_blank" rel="noreferrer">Log Actions ${ICONS.ext}</a>
               </div>
             </div>
-            ${!errList.length ? `<p class="muted" style="color:var(--green-text);">Nessun errore di scraping registrato.</p>` : `
+            ${!errList.length ? `<p class="muted" style="color:var(--green-text);">Nessun errore recente.</p>` : `
               <div class="log-list">
                 ${errList.map((e) => `
                   <div class="log-row">
-                    <div style="flex:1;">
+                    <div style="flex:1;min-width:0;">
                       <strong>${esc(e.storeName)}</strong> — ${esc(e.productName)}
-                      <span class="badge red" style="margin-left:6px;">${esc(e.status)}</span>
-                      <div style="color:var(--text-2);margin-top:4px;">${esc(e.errorMessage || "Controllo fallito")}</div>
+                      <span class="badge red" style="margin-left:5px;">${esc(e.status)}</span>
+                      <div style="color:var(--text-2);margin-top:4px;word-break:break-word;">${esc(e.errorMessage || "Controllo fallito")}</div>
                     </div>
-                    <span style="color:var(--text-3);white-space:nowrap;font-size:.72rem;">${fmtDate(e.createdAt)}</span>
+                    <span style="color:var(--text-3);white-space:nowrap;font-size:.7rem;">${fmtDate(e.createdAt)}</span>
                   </div>
                 `).join("")}
               </div>
@@ -1296,6 +1312,11 @@
             </nav>
 
             <div class="top-actions">
+              <button id="btn-add-top" class="add-top-btn" title="Aggiungi prodotto">${ICONS.plus} Aggiungi</button>
+              <button id="btn-cart-open" class="icon-btn" title="Carrello rapido">
+                ${ICONS.cart}
+                ${cartIds.length ? `<span class="cart-count">${cartIds.length}</span>` : ""}
+              </button>
               <button id="btn-sync" class="icon-btn" title="Aggiorna dati">${ICONS.refresh}</button>
               <button id="btn-theme" class="icon-btn" title="Tema">${dark ? ICONS.sun : ICONS.moon}</button>
               <button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>
@@ -1305,8 +1326,6 @@
         </header>
 
         <main class="container">${mainHtml}</main>
-
-        ${currentTab === "dashboard" ? `<button id="fab-add" class="fab">${ICONS.plus} Aggiungi</button>` : ""}
 
         <nav class="bottom-nav">
           ${[
@@ -1327,13 +1346,16 @@
 
       bindEvents();
       if (modalProduct) renderProductModal();
-      if (historyModal) renderHistoryModal();
+      else if (historyModal) renderHistoryModal();
+      else if (cartModalOpen) renderCartModal();
     }
 
     function bindEvents() {
       document.querySelectorAll("[data-tab]").forEach((btn) =>
         btn.addEventListener("click", () => { currentTab = btn.dataset.tab; render(); })
       );
+      document.getElementById("btn-add-top")?.addEventListener("click", () => { modalProduct = "new"; renderProductModal(); });
+      document.getElementById("btn-cart-open")?.addEventListener("click", () => { cartModalOpen = true; renderCartModal(); });
       document.getElementById("btn-sync")?.addEventListener("click", async () => {
         const ico = document.querySelector("#btn-sync svg");
         ico?.classList.add("spin");
@@ -1360,14 +1382,10 @@
         })
       );
 
-      const openNew = () => { modalProduct = "new"; renderProductModal(); };
-      document.getElementById("btn-add-desktop")?.addEventListener("click", openNew);
-      document.getElementById("fab-add")?.addEventListener("click", openNew);
-
       const runAll = async () => {
         try {
           await triggerWorkflow("monitor.yml", { force_all: "true" });
-          startAutoPoll("Scansione di tutti i prodotti avviata su GitHub Actions...");
+          startAutoPoll("Scansione globale avviata su GitHub Actions...");
         } catch (e) { showToast(e.message, true); }
       };
       document.getElementById("btn-run-all")?.addEventListener("click", runAll);
@@ -1405,6 +1423,66 @@
       });
     }
 
+    function renderCartModal() {
+      const items = stateData.products.filter((p) => cartIds.includes(p.id));
+      const total = items.reduce((sum, p) => sum + (p.currentPrice != null ? Number(p.currentPrice) + Number(p.shippingCost || 0) : 0), 0);
+
+      document.getElementById("modal-root").innerHTML = `
+        <div class="backdrop" id="cart-bg">
+          <div class="modal">
+            <div class="modal-head">
+              <h2>Carrello Rapido & Checkout</h2>
+              <button id="cart-close" class="icon-btn">${ICONS.close}</button>
+            </div>
+            ${!items.length ? `
+              <p class="muted" style="padding:18px 0;text-align:center;">
+                Il carrello rapido è vuoto. Premi l'icona <strong>🛒+</strong> su qualsiasi prodotto per preparare il tuo ordine multi-store.
+              </p>
+            ` : `
+              <div>
+                ${items.map((p) => {
+                  const links = getStoreCheckoutLinks(p.url, p.storeName);
+                  return `
+                    <div class="cart-item">
+                      ${p.imageUrl ? `<img class="log-thumb" src="${esc(p.imageUrl)}" alt="" />` : ""}
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:.72rem;font-weight:800;color:var(--accent-text);">${esc(p.storeName)}</div>
+                        <div style="font-size:.84rem;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
+                        <div style="font-size:.86rem;font-weight:900;margin-top:2px;">${fmtEur(p.currentPrice)}</div>
+                        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                          <a class="btn btn-sm btn-deal" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">${ICONS.cart} ${esc(links.directAddLabel)}</a>
+                          <a class="btn btn-sm btn-outline" href="${esc(links.payCartUrl)}" target="_blank" rel="noreferrer">${ICONS.card} Paga</a>
+                        </div>
+                      </div>
+                      <button class="icon-btn danger" data-remove-cart="${esc(p.id)}" title="Rimuovi">${ICONS.trash}</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+              <div class="cart-total-box">
+                <span style="font-weight:750;font-size:.88rem;">Totale stimato (${items.length} articoli)</span>
+                <strong style="font-size:1.25rem;">${fmtEur(total)}</strong>
+              </div>
+              <p class="muted" style="font-size:.74rem;">
+                Per sicurezza il pagamento avviene sempre sui siti ufficiali degli store tramite il tuo account e 3D Secure. Su Amazon il tasto aggiunge direttamente l'articolo al carrello.
+              </p>
+            `}
+          </div>
+        </div>
+      `;
+
+      const close = () => { cartModalOpen = false; document.getElementById("modal-root").innerHTML = ""; };
+      document.getElementById("cart-close").addEventListener("click", close);
+      document.getElementById("cart-bg").addEventListener("click", (e) => { if (e.target.id === "cart-bg") close(); });
+      document.querySelectorAll("[data-remove-cart]").forEach((b) =>
+        b.addEventListener("click", () => {
+          cartIds = cartIds.filter((x) => x !== b.dataset.removeCart);
+          saveCart();
+          render();
+        })
+      );
+    }
+
     function renderProductModal() {
       const isNew = modalProduct === "new";
       const p = isNew ? {} : modalProduct;
@@ -1425,7 +1503,7 @@
             <div class="form-grid-2">
               <div class="field">
                 <label for="pf-target">Prezzo obiettivo (€)</label>
-                <input id="pf-target" class="input" type="number" step="0.01" value="${p.targetPrice ?? ""}" placeholder="Es. 749" />
+                <input id="pf-target" class="input" type="number" step="0.01" value="${p.targetPrice ?? ""}" placeholder="Es. 649" />
               </div>
               <div class="field">
                 <label for="pf-disc">Avviso calo minimo (%)</label>
@@ -1475,14 +1553,12 @@
       document.getElementById("pf-cancel").addEventListener("click", close);
       document.getElementById("modal-bg").addEventListener("click", (e) => { if (e.target.id === "modal-bg") close(); });
 
-      // Mostra subito negozio e dominio appena si incolla l'URL
       document.getElementById("pf-url")?.addEventListener("input", (e) => {
         const chip = document.getElementById("url-store-chip");
         const val = e.target.value.trim();
         const dom = resolveDomain(val);
         if (dom) {
-          const st = resolveStore(val);
-          chip.innerHTML = `${ICONS.store} Negozio rilevato: <strong>${esc(st)}</strong> (${esc(dom)})`;
+          chip.innerHTML = `${ICONS.store} Negozio: <strong>${esc(resolveStore(val))}</strong> (${esc(dom)})`;
           chip.style.display = "inline-flex";
         } else {
           chip.style.display = "none";
@@ -1513,7 +1589,7 @@
           stateData.products.unshift({
             id: triggerId, groupId: null, url: urlVal, storeName: store, siteDomain: domain,
             name: nameVal || `Prodotto su ${store}`,
-            imageUrl: imgVal || null,
+            imageUrl: imgVal || null, promoText: null,
             manualNameOverride: Boolean(nameVal),
             manualImageOverride: Boolean(imgVal),
             currentPrice: null, previousPrice: null, shippingCost: null, lowestPrice: null, highestPrice: null,
@@ -1546,7 +1622,7 @@
           modalProduct = null;
           if (triggerId) {
             await triggerWorkflow("monitor.yml", { force_all: "false", product_id: triggerId }).catch(() => {});
-            startAutoPoll(`Rilevamento foto e prezzo su ${storeLabel} in corso...`);
+            startAutoPoll(`Rilevamento foto e prezzo su ${storeLabel}...`);
           } else {
             render();
             showToast("Prodotto aggiornato.");
@@ -1580,18 +1656,12 @@
       const ticks = [minV, (minV + maxV) / 2, maxV];
       const gridLines = ticks.map((t) => {
         const y = yFor(t).toFixed(1);
-        return `
-          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/>
-          <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${Math.round(t)}€</text>
-        `;
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"/><text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${Math.round(t)}€</text>`;
       }).join("");
 
       const targetLine = targetPrice != null ? (() => {
         const ty = yFor(Number(targetPrice)).toFixed(1);
-        return `
-          <line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/>
-          <text x="${W - padR}" y="${Number(ty) - 5}" text-anchor="end" font-size="10" font-weight="700" fill="#059669">Obiettivo ${fmtEur(targetPrice)}</text>
-        `;
+        return `<line x1="${padL}" y1="${ty}" x2="${W - padR}" y2="${ty}" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${W - padR}" y="${Number(ty) - 5}" text-anchor="end" font-size="10" font-weight="700" fill="#059669">Obiettivo ${fmtEur(targetPrice)}</text>`;
       })() : "";
 
       const firstLbl = new Date(pts[0].recordedAt).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
@@ -1609,11 +1679,7 @@
           ${targetLine}
           ${pts.length > 1 ? `<path d="${areaD}" fill="url(#psGrad)"/>` : ""}
           ${pts.length > 1 ? `<path d="${lineD}" fill="none" stroke="#ff5a1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
-          ${coords.map((c) => `
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#ff5a1f" stroke="#ffffff" stroke-width="1.5">
-              <title>${fmtDate(c.pt.recordedAt)} — ${fmtEur(c.pt.price)}</title>
-            </circle>
-          `).join("")}
+          ${coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#ff5a1f" stroke="#ffffff" stroke-width="1.5"><title>${fmtDate(c.pt.recordedAt)} — ${fmtEur(c.pt.price)}</title></circle>`).join("")}
           <text x="${padL}" y="${H - 6}" font-size="10" fill="currentColor" opacity="0.65">${firstLbl}</text>
           <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="currentColor" opacity="0.65">${lastLbl}</text>
         </svg>
@@ -1658,7 +1724,7 @@
             </div>
             <div class="chart-wrap">
               ${!pts.length
-                ? `<div style="height:180px;display:grid;place-items:center;" class="muted">Nessun rilevamento reale in questo periodo.</div>`
+                ? `<div style="height:170px;display:grid;place-items:center;" class="muted">Nessun rilevamento reale in questo periodo.</div>`
                 : buildSvgChart(pts, tgt)}
             </div>
           </div>
