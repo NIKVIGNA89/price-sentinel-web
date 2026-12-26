@@ -58,6 +58,7 @@
       --blue-soft: #e8f0fe;
       --blue-text: #1d4ed8;
 
+      --purple: #7c3aed;
       --purple-soft: #f3e8ff;
       --purple-text: #6b21a8;
 
@@ -105,6 +106,7 @@
       --blue-soft: rgba(96, 165, 250, 0.16);
       --blue-text: #93c5fd;
 
+      --purple: #a78bfa;
       --purple-soft: rgba(168, 85, 247, 0.18);
       --purple-text: #d8b4fe;
 
@@ -122,7 +124,7 @@
       font-family: var(--font);
       -webkit-font-smoothing: antialiased;
       line-height: 1.45;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; -webkit-tap-highlight-color: transparent; }
@@ -217,11 +219,39 @@
     .icon-btn.sync-active { background: var(--accent-soft); color: var(--accent); }
     .icon-btn.danger:hover { background: var(--red-soft); color: var(--red); }
 
-    .sync-banner {
-      background: linear-gradient(90deg, var(--accent), #ff8a3d);
-      color: #fff; font-size: 0.78rem; font-weight: 700;
-      padding: 7px 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
-      text-align: center;
+    /* Barra di avanzamento FISSA sempre visibile su mobile e desktop, anche durante lo scroll */
+    .sync-floating {
+      position: fixed;
+      left: 12px; right: 12px;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      z-index: 55;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; gap: 7px;
+      animation: slideUp 0.18s ease-out;
+    }
+    .sync-floating-row {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 0.8rem; font-weight: 750; color: var(--text);
+    }
+    .sync-floating-row .sync-ico { color: var(--accent); display: inline-flex; flex-shrink: 0; }
+    .sync-floating-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sync-progress-track {
+      width: 100%; height: 4px; border-radius: 999px;
+      background: var(--accent-soft); overflow: hidden; position: relative;
+    }
+    .sync-progress-bar {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 42%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7a18, #e03e12);
+      animation: psIndeterminate 1.25s ease-in-out infinite;
+    }
+    @keyframes psIndeterminate {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
     }
 
     /* Bottom Navigation mobile */
@@ -417,6 +447,11 @@
     }
     .deal-card.hit .price-now { color: var(--green); }
     .deal-card.oos .price-now { color: var(--text-3); }
+    .deal-card.third-party { border-color: rgba(124, 58, 237, 0.35); }
+    .deal-card.third-party .price-now { color: var(--purple); }
+    .price-from-prefix { font-size: 0.85rem; font-weight: 800; color: var(--purple-text); margin-right: 3px; }
+    .ribbon-left.purple { background: #7c3aed; color: #fff; }
+    .mpill.third-party { background: var(--purple-soft); color: var(--purple-text); }
     .price-old { font-size: 0.85rem; font-weight: 600; color: var(--text-3); text-decoration: line-through; }
     .discount-tag {
       padding: 4px 8px; border-radius: 8px; font-size: 0.76rem; font-weight: 900;
@@ -599,6 +634,7 @@
       .backdrop { align-items: center; padding: 20px; }
       .modal { border-radius: var(--r-lg); padding: 24px; }
       #ps-toast { bottom: 24px; left: auto; right: 24px; transform: none; }
+      .sync-floating { left: auto; right: 24px; bottom: 24px; width: 360px; }
     }
     @media (min-width: 1080px) {
       .deals-grid { grid-template-columns: repeat(3, 1fr); }
@@ -767,6 +803,7 @@
         case "amazon_us_geo_hidden": return { label: "Geo-IP USA", badge: "amber", rowCls: "warn" };
         case "http_error": return { label: "Errore HTTP", badge: "red", rowCls: "err" };
         case "buying_options_only": return { label: "Solo opzioni terze", badge: "amber", rowCls: "warn" };
+        case "budget_limited": return { label: "Budget crediti", badge: "amber", rowCls: "warn" };
         case "login_required": return { label: "Login richiesto", badge: "amber", rowCls: "warn" };
         default: return { label: st || "Errore", badge: "red", rowCls: "err" };
       }
@@ -944,10 +981,14 @@
         showToast("Nessun prodotto da aggiornare.");
         return;
       }
+      pollingBanner = `Avvio aggiornamento di ${stateData.products.length} prodotti...`;
+      render();
       try {
         await triggerWorkflow("monitor.yml", { force_all: "true" });
         startAutoPoll(`Aggiornamento di tutti i ${stateData.products.length} prodotti avviato...`);
       } catch (e) {
+        stopAutoPoll();
+        render();
         showToast("Errore avvio aggiornamento: " + e.message, true);
       }
     }
@@ -960,8 +1001,16 @@
 
     function dealBadge(p) {
       const tgt = effectiveTarget(p);
-      if (p.lastStatus === "buying_options_only") return { cls: "amber", text: "SOLO OPZIONI TERZE", isHit: false };
+      if (p.lastStatus === "buying_options_only" && p.currentPrice == null) return { cls: "purple", text: "SOLO OPZIONI TERZE", isHit: false };
       if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
+      if (p.isThirdPartyOnly && p.currentPrice != null) {
+        const hit3p = tgt != null && p.currentPrice <= tgt;
+        return {
+          cls: hit3p ? "green" : "purple",
+          text: hit3p ? "TARGET (OPZIONI TERZE)" : (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI TERZE` : "OPZIONI TERZE"),
+          isHit: hit3p,
+        };
+      }
       if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt) return { cls: "green", text: "OBIETTIVO RAGGIUNTO", isHit: true };
       if (p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice) {
         const pct = Math.round(((p.previousPrice - p.currentPrice) / p.previousPrice) * 100);
@@ -1016,7 +1065,7 @@
           pctLabel = diff <= 0 ? `${diff}%` : `+${diff}%`;
           pctGood = diff <= 0;
         }
-        const cardCls = rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
+        const cardCls = p.isThirdPartyOnly ? (rb.isHit ? "hit third-party" : "third-party") : rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
 
         return `
           <article class="deal-card ${cardCls}">
@@ -1052,7 +1101,7 @@
 
               <div class="price-box">
                 <div class="price-main">
-                  <span class="price-now">${fmtEur(p.currentPrice)}</span>
+                  <span class="price-now">${p.isThirdPartyOnly && p.currentPrice != null ? `<span class="price-from-prefix">da</span>` : ""}${fmtEur(p.currentPrice)}</span>
                   ${showOld ? `<span class="price-old">${fmtEur(p.previousPrice)}</span>` : ""}
                 </div>
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
@@ -1064,6 +1113,7 @@
 
               <div class="meta-pills">
                 <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
+                ${p.isThirdPartyOnly ? `<span class="mpill third-party">${p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Solo opzioni terze"}</span>` : ""}
                 ${p.shippingCost === 0 ? `<span class="mpill free">Spedizione Gratis</span>` : p.shippingCost > 0 ? `<span class="mpill">Sped. +${fmtEur(p.shippingCost)}</span>` : ""}
                 ${p.lowestPrice != null ? `<span class="mpill">Min: ${fmtEur(p.lowestPrice)}</span>` : ""}
               </div>
@@ -1099,10 +1149,16 @@
           if (act === "edit") { modalProduct = prod; renderProductModal(); }
           else if (act === "history") { historyModal = { productId: id, period: "30d" }; renderHistoryModal(); }
           else if (act === "check") {
+            pollingBanner = `Avvio scansione "${prod.storeName}"...`;
+            render();
             try {
               await triggerWorkflow("monitor.yml", { force_all: "false", product_id: id });
-              startAutoPoll(`Scansione "${prod.storeName}" avviata...`);
-            } catch (e) { showToast(e.message, true); }
+              startAutoPoll(`Scansione "${prod.storeName}" in corso...`);
+            } catch (e) {
+              stopAutoPoll();
+              render();
+              showToast(e.message, true);
+            }
           } else if (act === "delete") {
             if (!confirm(`Eliminare "${prod.name}"?`)) return;
             stateData.products = stateData.products.filter((p) => p.id !== id);
@@ -1336,7 +1392,7 @@
               <span class="badge ${w.telegramConfigured ? "green" : "amber"}">${w.telegramConfigured ? "Bot Attivo" : "Da verificare"}</span>
             </div>
             <p class="muted" style="margin-bottom:14px;">
-              Ricevi avvisi con foto, prezzo precedente e link diretto quando un prodotto scende sotto la soglia, tocca un nuovo minimo storico o torna disponibile.
+              Avviso sempre attivo al ritorno in stock. Se imposti un prezzo obiettivo, ricevi notifiche di prezzo solo quando scende sotto la soglia (anche in caso di forti sconti); senza obiettivo valgono calo %, minimo storico e promo.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
               <button id="btn-test-tg" class="btn btn-green">${ICONS.send} Invia notifica di prova</button>
@@ -1477,6 +1533,7 @@
                         ${e.priceFound != null ? `<span style="color:var(--green-text);">Prezzo: ${fmtEur(e.priceFound)}</span>` : ""}
                         ${e.extractionMethod ? `<span>Metodo: ${esc(e.extractionMethod)}</span>` : ""}
                         ${e.httpStatus ? `<span>HTTP ${esc(e.httpStatus)}</span>` : ""}
+                        ${e.creditsUsed > 0 ? `<span style="color:var(--accent-text);">${e.creditsUsed} cr</span>` : `<span>0 cr</span>`}
                         ${dur ? `<span>${dur}</span>` : ""}
                       </div>
                       ${e.errorMessage ? `
@@ -1521,7 +1578,7 @@
               <button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>
             </div>
           </div>
-          ${pollingBanner ? `<div class="sync-banner"><span class="spin">${ICONS.refresh}</span> <span id="sync-banner-text">${esc(pollingBanner)}</span></div>` : ""}
+          
         </header>
 
         <main class="container">${mainHtml}</main>
@@ -1545,6 +1602,15 @@
           </button>
         </nav>
 
+        ${pollingBanner ? `
+          <div id="sync-floating-bar" class="sync-floating" role="status" aria-live="polite">
+            <div class="sync-floating-row">
+              <span class="sync-ico spin">${ICONS.refresh}</span>
+              <span id="sync-banner-text" class="sync-floating-text">${esc(pollingBanner)}</span>
+            </div>
+            <div class="sync-progress-track"><div class="sync-progress-bar"></div></div>
+          </div>
+        ` : ""}
         <div id="modal-root"></div>
       `;
 
@@ -1726,6 +1792,8 @@
         p.lowestPrice = null;
         p.highestPrice = null;
         p.availability = "unknown";
+        p.isThirdPartyOnly = false;
+        p.thirdPartyOptionsCount = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
