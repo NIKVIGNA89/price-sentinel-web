@@ -1,7 +1,7 @@
 {
   "name": "Price Sentinel",
   "short_name": "Price Sentinel",
-  "description": "Monitoraggio prezzi 24/7, offerte e carrello rapido per ogni store",
+  "description": "Monitoraggio prezzi 24/7, confronto store e avvisi Telegram",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0c1017",

@@ -10,11 +10,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="shortcut icon" href="./favicon.ico" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="alternate icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'30'%20fill%3D'%23ff5a1f'%2F%3E%3Cpath%20d%3D'M70%2020L31%2072H63L56%20108L97%2056H65Z'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'99'%20cy%3D'29'%20r%3D'11'%20fill%3D'%2310b981'%2F%3E%3C%2Fsvg%3E" />
+  <link rel="alternate icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23ff7a18'%2F%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23e03e12'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'30'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M70%2020L31%2072H63L56%20108L97%2056H65Z'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'99'%20cy%3D'29'%20r%3D'11'%20fill%3D'%2310b981'%2F%3E%3C%2Fsvg%3E" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Price Sentinel — Offerte & Carrello 24/7</title>
+  <title>Price Sentinel — Monitor Prezzi 24/7</title>
   <script>
-    // Applica subito il tema di sistema prima del primo paint (zero flash bianco/nero)
     (function () {
       var m = localStorage.getItem("ps_theme_mode_v2") || "system";
       var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -133,6 +132,17 @@
     .ico-sm { width: 15px; height: 15px; }
     .ico-lg { width: 26px; height: 26px; }
 
+    /* --- Brand Logo (identico a favicon.svg / icon-192.png) --- */
+    .brand-logo-svg { display: block; width: 100%; height: 100%; }
+    .brand-badge {
+      width: 46px; height: 46px; border-radius: 13px; overflow: hidden;
+      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.32); flex-shrink: 0;
+    }
+    .brand-mini-ico {
+      width: 34px; height: 34px; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 3px 10px rgba(255, 90, 31, 0.25); flex-shrink: 0;
+    }
+
     /* --- Login --- */
     .login-wrap {
       min-height: 100dvh; display: grid; place-items: center; padding: 20px;
@@ -147,14 +157,8 @@
       padding: 26px; box-shadow: var(--shadow-lg);
     }
     .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .brand-badge {
-      width: 44px; height: 44px; border-radius: 14px;
-      background: linear-gradient(135deg, #ff7a18, #e03e12);
-      display: grid; place-items: center; color: #fff;
-      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.35); flex-shrink: 0;
-    }
 
-    /* --- Topbar Mobile-First: Zero overflow su schermi da 320px in su --- */
+    /* --- Topbar --- */
     .topbar {
       position: sticky; top: 0; z-index: 30;
       background: var(--surface-glass);
@@ -164,16 +168,11 @@
     }
     .topbar-inner {
       max-width: 1220px; margin: 0 auto; padding: 9px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand-mini { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-    .brand-mini-ico {
-      width: 32px; height: 32px; border-radius: 10px;
-      background: linear-gradient(135deg, #ff7a18, #e03e12);
-      display: grid; place-items: center; color: #fff; flex-shrink: 0;
-    }
+    .brand-mini { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .brand-name {
-      font-weight: 900; font-size: 1rem; letter-spacing: -0.02em;
+      font-weight: 900; font-size: 1.02rem; letter-spacing: -0.02em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .brand-name span { color: var(--accent); }
@@ -197,7 +196,7 @@
     }
     .nav-btn.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow-sm); }
 
-    .top-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .add-desktop-btn {
       display: none;
       height: 36px; padding: 0 14px; border-radius: var(--r-pill);
@@ -217,14 +216,6 @@
     .icon-btn:hover { background: var(--surface-2); color: var(--text); }
     .icon-btn.sync-active { background: var(--accent-soft); color: var(--accent); }
     .icon-btn.danger:hover { background: var(--red-soft); color: var(--red); }
-    .cart-count {
-      position: absolute; top: 1px; right: 1px;
-      min-width: 17px; height: 17px; padding: 0 4px;
-      border-radius: var(--r-pill);
-      background: var(--accent); color: #fff;
-      font-size: 0.65rem; font-weight: 900;
-      display: grid; place-items: center;
-    }
 
     .sync-banner {
       background: linear-gradient(90deg, var(--accent), #ff8a3d);
@@ -233,7 +224,7 @@
       text-align: center;
     }
 
-    /* Bottom Navigation mobile a 5 slot con tasto centrale "+ Aggiungi" dedicato */
+    /* Bottom Navigation mobile */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
       background: var(--surface-glass);
@@ -281,7 +272,7 @@
     .btn-tonal { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-outline { border: 1px solid var(--border-strong); color: var(--text); }
     .btn-danger-soft { background: var(--red-soft); color: var(--red-text); }
-    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-sm { padding: 7px 11px; font-size: 0.77rem; border-radius: 10px; }
 
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .field label { font-size: 0.78rem; font-weight: 700; color: var(--text-2); }
@@ -315,7 +306,7 @@
       min-width: 0;
     }
     .kpi-lbl { font-size: 0.67rem; font-weight: 750; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 1.28rem; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kpi-val { font-size: 1.24rem; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .kpi-val.green { color: var(--green); }
     .kpi-val.red { color: var(--red); }
 
@@ -438,49 +429,44 @@
       word-break: break-word;
     }
 
+    /* Footer card pulito: 1 CTA principale + 4 icone gestione ordinate */
     .deal-footer {
       padding: 10px 13px 13px;
       border-top: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .buy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .cta-cart {
-      height: 39px; border-radius: 11px; padding: 0 8px;
+    .cta-open {
+      width: 100%; height: 40px; border-radius: 11px; padding: 0 12px;
       background: linear-gradient(135deg, #ff7a18, #e03e12); color: #fff;
-      font-size: 0.75rem; font-weight: 850;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 0.8rem; font-weight: 850; letter-spacing: 0.01em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       box-shadow: 0 4px 12px rgba(224, 62, 18, 0.22);
-      min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .deal-card.hit .cta-cart {
+    .deal-card.hit .cta-open {
       background: linear-gradient(135deg, #10b981, #059669);
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
     }
-    .cta-pay {
-      height: 39px; border-radius: 11px; padding: 0 8px;
-      background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
-      font-size: 0.75rem; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .cta-pay:hover { background: var(--surface-3); }
-    .tools-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .tools-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tool-btn {
-      height: 34px; border-radius: 9px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      height: 35px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border);
       font-size: 0.72rem; font-weight: 700;
     }
     .tool-btn:hover { background: var(--accent-soft); color: var(--accent); }
-    .tool-btn.active { background: var(--green-soft); color: var(--green-text); border-color: var(--green); }
     .tool-btn.del:hover { background: var(--red-soft); color: var(--red); }
 
-    /* --- Panels & Logs --- */
+    /* --- Panels, Rules & Logs --- */
     .panel {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-md); padding: 15px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
     }
     .panel h2, .panel h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 850; }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .panel-head h2, .panel-head h3 { margin: 0; }
     .muted { color: var(--text-2); font-size: 0.84rem; margin: 0; }
     .empty-state {
       background: var(--surface); border: 2px dashed var(--border-strong);
@@ -492,21 +478,48 @@
     .g-item { border: 1px solid var(--border-strong); border-radius: 14px; padding: 12px; background: var(--surface-2); }
     .g-item.best { border-color: var(--green); background: var(--green-soft); }
 
-    .log-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .rule-list, .log-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .rule-row {
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
     .log-row {
       padding: 11px 12px; border-radius: 12px; background: var(--surface-2);
-      display: flex; align-items: flex-start; gap: 10px; font-size: 0.78rem;
+      border-left: 3px solid var(--border-strong);
+      display: flex; flex-direction: column; gap: 6px; font-size: 0.79rem;
     }
-    .log-thumb {
-      width: 44px; height: 44px; border-radius: 9px; background: #fff;
-      border: 1px solid var(--border); object-fit: contain; padding: 3px; flex-shrink: 0;
+    .log-row.ok { border-left-color: var(--green); }
+    .log-row.warn { border-left-color: var(--amber); }
+    .log-row.err { border-left-color: var(--red); }
+    .log-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .log-title-wrap {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0;
+    }
+    .log-meta {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.72rem; color: var(--text-3); font-weight: 600;
+    }
+    .log-detail {
+      font-size: 0.74rem; color: var(--text-2);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 9px; word-break: break-word;
+    }
+    .log-detail summary {
+      cursor: pointer; font-weight: 700; color: var(--text-2); list-style: none;
+    }
+    .log-detail summary::-webkit-details-marker { display: none; }
+    .log-detail p { margin: 6px 0 0; line-height: 1.4; }
+
     .badge {
       display: inline-flex; align-items: center; padding: 2px 8px;
-      border-radius: var(--r-pill); font-size: 0.68rem; font-weight: 800;
+      border-radius: var(--r-pill); font-size: 0.67rem; font-weight: 800; white-space: nowrap;
     }
     .badge.green { background: var(--green-soft); color: var(--green-text); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber-text); }
     .badge.red { background: var(--red-soft); color: var(--red-text); }
+    .badge.blue { background: var(--blue-soft); color: var(--blue-text); }
     .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
 
     /* --- Modals --- */
@@ -531,16 +544,6 @@
       margin-top: 6px; padding: 7px 11px; border-radius: 10px;
       background: var(--accent-soft); color: var(--accent-text);
       font-size: 0.78rem; font-weight: 700; display: none; align-items: center; gap: 6px;
-    }
-
-    .cart-item {
-      display: flex; gap: 10px; align-items: center;
-      padding: 10px; border-radius: 14px; background: var(--surface-2); margin-bottom: 8px;
-    }
-    .cart-total-box {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 13px 14px; border-radius: 14px; background: var(--accent-soft);
-      color: var(--accent-text); margin: 12px 0;
     }
 
     .chart-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
@@ -593,7 +596,6 @@
 
   <script>
     const STORAGE_KEY = "ps_tiiny_gh_cfg_v1";
-    const CART_KEY = "ps_local_cart_v1";
     const THEME_KEY = "ps_theme_mode_v2"; // "system" | "dark" | "light"
 
     const INTERVALS = [
@@ -617,10 +619,24 @@
       "Google Store": "#34a853",
       "Apple.com": "#a3aaae",
       "LDLC": "#0072ce",
+      "AliExpress": "#e43225",
     };
 
+    function brandLogoSvg(gradId) {
+      return `<svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff7a18"/>
+            <stop offset="100%" stop-color="#e03e12"/>
+          </linearGradient>
+        </defs>
+        <rect width="128" height="128" rx="30" fill="url(#${gradId})"/>
+        <path d="M70 20 L31 72 H63 L56 108 L97 56 H65 Z" fill="#ffffff"/>
+        <circle cx="99" cy="29" r="11" fill="#10b981"/>
+      </svg>`;
+    }
+
     const ICONS = {
-      bolt: `<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
       tag: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>`,
       layers: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
       bell: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
@@ -628,8 +644,6 @@
       search: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
       plus: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
       plusSm: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-      cart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
-      card: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
       gift: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
       refresh: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
       chart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
@@ -648,7 +662,6 @@
     };
 
     let cfg = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    let cartIds = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
     let themeMode = localStorage.getItem(THEME_KEY) || "system";
     if (!["system", "dark", "light"].includes(themeMode)) themeMode = "system";
 
@@ -657,9 +670,10 @@
     let stateSha = null;
     let currentTab = "dashboard";
     let filters = { search: "", store: "", status: "all", maxPrice: "" };
+    let logFilter = "errors"; // "errors" | "all" | "ok"
+    let logStoreFilter = "";
     let modalProduct = null;
     let historyModal = null;
-    let cartModalOpen = false;
     let pollingBanner = null;
     let pollInterval = null;
     let toastTimer = null;
@@ -679,13 +693,9 @@
     }
     applyTheme();
 
-    // Aggiorna in tempo reale quando cambia il tema di sistema del telefono/PC
     if (colorSchemeQuery) {
       const onSystemThemeChange = () => {
-        if (themeMode === "system") {
-          applyTheme();
-          render();
-        }
+        if (themeMode === "system") { applyTheme(); render(); }
       };
       if (colorSchemeQuery.addEventListener) colorSchemeQuery.addEventListener("change", onSystemThemeChange);
       else if (colorSchemeQuery.addListener) colorSchemeQuery.addListener(onSystemThemeChange);
@@ -695,60 +705,6 @@
       if (themeMode === "system") return { icon: ICONS.themeAuto, title: "Tema: Automatico (Sistema)" };
       if (themeMode === "dark") return { icon: ICONS.moon, title: "Tema: Scuro" };
       return { icon: ICONS.sun, title: "Tema: Chiaro" };
-    }
-
-    function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cartIds)); }
-
-    function toggleInCart(productId) {
-      if (cartIds.includes(productId)) {
-        cartIds = cartIds.filter((x) => x !== productId);
-        showToast("Rimosso dal carrello rapido.");
-      } else {
-        cartIds.push(productId);
-        showToast("Aggiunto al carrello rapido!");
-      }
-      saveCart();
-      render();
-    }
-
-    function withAutoAddHash(rawUrl) {
-      try {
-        const u = new URL(rawUrl);
-        u.hash = "ps_autoadd=1";
-        return u.toString();
-      } catch {
-        return rawUrl.split("#")[0] + "#ps_autoadd=1";
-      }
-    }
-
-    function getStoreCheckoutLinks(url, storeName) {
-      const domain = resolveDomain(url);
-      const directAddUrl = withAutoAddHash(url);
-      const directAddLabel = "Carrello Store";
-      let payCartUrl = url;
-      const payCartLabel = "Paga / Checkout";
-
-      if (domain.endsWith("amazon.it") || domain.endsWith("amazon.de") || domain.endsWith("amazon.fr") || domain.endsWith("amazon.es") || domain.endsWith("amazon.com")) {
-        payCartUrl = `https://www.${domain}/gp/cart/view.html`;
-      } else if (domain === "store.google.com") {
-        payCartUrl = "https://store.google.com/it/cart";
-      } else if (domain.endsWith("ebay.it")) {
-        payCartUrl = "https://cart.payments.ebay.it/";
-      } else if (domain.endsWith("mediaworld.it")) {
-        payCartUrl = "https://www.mediaworld.it/it/checkout";
-      } else if (domain.endsWith("unieuro.it")) {
-        payCartUrl = "https://www.unieuro.it/online/cart";
-      } else if (domain.endsWith("euronics.it")) {
-        payCartUrl = "https://www.euronics.it/cart";
-      } else if (domain.endsWith("samsung.com")) {
-        payCartUrl = "https://www.samsung.com/it/web/cart/";
-      } else if (domain.endsWith("apple.com")) {
-        payCartUrl = "https://www.apple.com/it/shop/bag";
-      } else if (domain) {
-        payCartUrl = `https://${domain}/cart`;
-      }
-
-      return { directAddUrl, directAddLabel, payCartUrl, payCartLabel };
     }
 
     function utf8ToBase64(str) {
@@ -781,6 +737,26 @@
       return new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
     }
 
+    function fmtDuration(ms) {
+      if (ms == null || Number.isNaN(Number(ms))) return "";
+      const n = Number(ms);
+      return n >= 1000 ? `${(n / 1000).toFixed(1)}s` : `${Math.round(n)}ms`;
+    }
+
+    function statusMeta(st) {
+      switch (st) {
+        case "ok": return { label: "OK", badge: "green", rowCls: "ok" };
+        case "blocked_antibot": return { label: "Anti-bot / CAPTCHA", badge: "red", rowCls: "err" };
+        case "parse_failed": return { label: "Prezzo non letto", badge: "amber", rowCls: "warn" };
+        case "timeout": return { label: "Timeout", badge: "amber", rowCls: "warn" };
+        case "vat_excluded_us_ip":
+        case "amazon_us_geo_hidden": return { label: "Geo-IP USA", badge: "amber", rowCls: "warn" };
+        case "http_error": return { label: "Errore HTTP", badge: "red", rowCls: "err" };
+        case "login_required": return { label: "Login richiesto", badge: "amber", rowCls: "warn" };
+        default: return { label: st || "Errore", badge: "red", rowCls: "err" };
+      }
+    }
+
     function resolveDomain(url) {
       try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ""); }
       catch { return ""; }
@@ -793,7 +769,8 @@
         "amazon.it": "Amazon.it", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
         "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "trony.it": "Trony.it",
         "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
-        "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power", "eprice.it": "ePrice.it",
+        "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power",
+        "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress",
       };
       if (map[h]) return map[h];
       for (const [k, v] of Object.entries(map)) if (h.endsWith("." + k)) return v;
@@ -836,9 +813,6 @@
       stateData.products = stateData.products || [];
       stateData.groups = stateData.groups || [];
       stateData.alerts = stateData.alerts || [];
-      const validIds = new Set(stateData.products.map((p) => p.id));
-      cartIds = cartIds.filter((id) => validIds.has(id));
-      saveCart();
       if (!silent) render();
       return changed;
     }
@@ -884,7 +858,6 @@
       }
     }
 
-    // Polling intelligente: segue lo stato reale su GitHub Actions + state.json
     function startAutoPoll(initialLabel) {
       stopAutoPoll();
       const startSha = stateSha;
@@ -1006,7 +979,7 @@
           <div class="empty-state">
             ${ICONS.img}
             <h3>${stateData.products.length ? "Nessun prodotto corrisponde ai filtri" : "Nessun prodotto monitorato"}</h3>
-            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Tocca il tasto + in basso al centro per aggiungere il primo link."}</p>
+            <p class="muted">${stateData.products.length ? "Prova a cambiare ricerca o azzera i filtri." : "Tocca il tasto + per aggiungere il primo link."}</p>
           </div>
         `;
       }
@@ -1015,8 +988,6 @@
         const rb = dealBadge(p);
         const tgt = effectiveTarget(p);
         const domain = p.siteDomain || resolveDomain(p.url);
-        const links = getStoreCheckoutLinks(p.url, p.storeName);
-        const inCart = cartIds.includes(p.id);
         const showOld = p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice;
         let pctLabel = null;
         let pctGood = false;
@@ -1040,8 +1011,10 @@
                 ${esc(p.storeName)}
               </span>
               ${p.imageUrl ? `
-                <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy"
-                  onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'deal-placeholder',innerHTML:'Immagine non disponibile'}))" />
+                <a href="${esc(p.url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
+                  <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy"
+                    onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'deal-placeholder',innerHTML:'Immagine non disponibile'}))" />
+                </a>
               ` : `
                 <div class="deal-placeholder">
                   ${ICONS.img}
@@ -1059,7 +1032,7 @@
                 <span style="font-size:0.7rem;color:var(--text-3);white-space:nowrap;">${fmtDate(p.lastCheckedAt)}</span>
               </div>
 
-              <h3 class="deal-title">${esc(p.name)}</h3>
+              <h3 class="deal-title"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3>
 
               <div class="price-box">
                 <div class="price-main">
@@ -1080,23 +1053,15 @@
               </div>
 
               ${p.lastStatus && p.lastStatus !== "ok" && p.lastStatus !== "pending" && p.lastError ? `
-                <div class="deal-err">${ICONS.warn}<div><strong>${esc(p.lastStatus)}:</strong> ${esc(p.lastError)}</div></div>
+                <div class="deal-err">${ICONS.warn}<div><strong>${esc(statusMeta(p.lastStatus).label)}:</strong> ${esc(p.lastError)}</div></div>
               ` : ""}
             </div>
 
             <div class="deal-footer">
-              <div class="buy-row">
-                <a class="cta-cart" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">
-                  ${ICONS.cart} ${esc(links.directAddLabel)}
-                </a>
-                <a class="cta-pay" href="${esc(links.payCartUrl)}" target="_blank" rel="noreferrer">
-                  ${ICONS.card} ${esc(links.payCartLabel)}
-                </a>
-              </div>
+              <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
+                VAI SU ${esc((p.storeName || "STORE").toUpperCase())} ${ICONS.ext}
+              </a>
               <div class="tools-row">
-                <button class="tool-btn ${inCart ? "active" : ""}" data-action="cart" data-id="${esc(p.id)}" title="Salva nel carrello Price Sentinel">
-                  ${ICONS.cart} ${inCart ? "✓" : "+"}
-                </button>
                 <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna questo prodotto">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
                 <button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
@@ -1115,8 +1080,7 @@
           const act = btn.dataset.action;
           const prod = stateData.products.find((p) => p.id === id);
           if (!prod) return;
-          if (act === "cart") toggleInCart(id);
-          else if (act === "edit") { modalProduct = prod; renderProductModal(); }
+          if (act === "edit") { modalProduct = prod; renderProductModal(); }
           else if (act === "history") { historyModal = { productId: id, period: "30d" }; renderHistoryModal(); }
           else if (act === "check") {
             try {
@@ -1126,8 +1090,6 @@
           } else if (act === "delete") {
             if (!confirm(`Eliminare "${prod.name}"?`)) return;
             stateData.products = stateData.products.filter((p) => p.id !== id);
-            cartIds = cartIds.filter((x) => x !== id);
-            saveCart();
             try {
               await saveState(`chore: rimuovi prodotto ${prod.name}`);
               render();
@@ -1145,15 +1107,53 @@
       bindCardActions();
     }
 
+    function buildCheckLogs() {
+      const raw = stateData.products.flatMap((p) =>
+        (p.recentChecks || []).map((c) => ({
+          ...c,
+          productId: p.id,
+          productName: p.name,
+          storeName: p.storeName,
+        }))
+      );
+
+      let filtered = raw.filter((c) => {
+        if (logFilter === "errors" && c.status === "ok") return false;
+        if (logFilter === "ok" && c.status !== "ok") return false;
+        if (logStoreFilter && c.storeName !== logStoreFilter) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+
+      // Compatta errori identici consecutivi dello stesso prodotto per evitare muri ripetitivi
+      const grouped = [];
+      for (const item of filtered) {
+        const prev = grouped[grouped.length - 1];
+        if (
+          prev &&
+          prev.productId === item.productId &&
+          prev.status === item.status &&
+          item.status !== "ok" &&
+          (prev.errorMessage || "") === (item.errorMessage || "")
+        ) {
+          prev.repeatCount = (prev.repeatCount || 1) + 1;
+        } else {
+          grouped.push({ ...item, repeatCount: 1 });
+        }
+      }
+      return grouped.slice(0, 30);
+    }
+
     function renderLogin() {
       document.getElementById("app").innerHTML = `
         <div class="login-wrap">
           <form id="login-form" class="login-card">
             <div class="brand-row">
-              <div class="brand-badge">${ICONS.bolt}</div>
+              <div class="brand-badge">${brandLogoSvg("psLogoLogin")}</div>
               <div>
                 <h1 style="margin:0;font-size:1.28rem;font-weight:900;">Price <span style="color:var(--accent);">Sentinel</span></h1>
-                <p class="muted" style="font-size:.8rem;">Offerte, Carrello & Avvisi 24/7</p>
+                <p class="muted" style="font-size:.8rem;">Monitoraggio Prezzi & Offerte 24/7</p>
               </div>
             </div>
             <p class="muted" style="margin-bottom:16px;">
@@ -1295,7 +1295,6 @@
                   ${prods.map((p) => {
                     const tot = p.currentPrice != null ? Number(p.currentPrice) + Number(p.shippingCost || 0) : null;
                     const isBest = best && best.id === p.id;
-                    const links = getStoreCheckoutLinks(p.url, p.storeName);
                     return `
                       <div class="g-item ${isBest ? "best" : ""}">
                         <div style="display:flex;justify-content:space-between;font-size:.74rem;font-weight:800;">
@@ -1304,7 +1303,7 @@
                         </div>
                         <div style="font-size:1.2rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
                         <div style="font-size:.73rem;color:var(--text-2);margin-bottom:8px;">Totale: ${fmtEur(tot)}</div>
-                        <a class="btn btn-sm btn-deal" style="width:100%;" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">${ICONS.cart} Acquista</a>
+                        <a class="btn btn-sm btn-deal" style="width:100%;" href="${esc(p.url)}" target="_blank" rel="noopener">Apri offerta ${ICONS.ext}</a>
                       </div>
                     `;
                   }).join("")}
@@ -1316,82 +1315,142 @@
       } else if (currentTab === "notifications") {
         mainHtml = `
           <div class="panel">
-            <h2>Notifiche Telegram con Foto</h2>
+            <div class="panel-head">
+              <h2>Notifiche Telegram</h2>
+              <span class="badge ${w.telegramConfigured ? "green" : "amber"}">${w.telegramConfigured ? "Bot Attivo" : "Da verificare"}</span>
+            </div>
             <p class="muted" style="margin-bottom:14px;">
-              Gli avvisi su Telegram includono foto del prodotto, negozio, prezzo barrato e pulsante diretto all'offerta.
+              Ricevi avvisi con foto, prezzo precedente e link diretto quando un prodotto scende sotto la soglia, tocca un nuovo minimo storico o torna disponibile.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
               <button id="btn-test-tg" class="btn btn-green">${ICONS.send} Invia notifica di prova</button>
-              <a class="btn btn-outline" href="https://github.com/${esc(cfg.repo)}/settings/secrets/actions" target="_blank" rel="noreferrer">GitHub Secrets ${ICONS.ext}</a>
+              <a class="btn btn-outline" href="https://github.com/${esc(cfg.repo)}/settings/secrets/actions" target="_blank" rel="noopener">GitHub Secrets ${ICONS.ext}</a>
             </div>
           </div>
 
           <div class="panel">
-            <h3>Ultime Notifiche Inviate</h3>
-            ${!stateData.alerts.length ? `<p class="muted">Nessuna notifica registrata finora.</p>` : `
-              <div class="log-list">
-                ${stateData.alerts.slice(0, 25).map((a) => `
-                  <div class="log-row">
-                    ${a.imageUrl ? `<img class="log-thumb" src="${esc(a.imageUrl)}" alt="" />` : ""}
-                    <div style="flex:1;min-width:0;">
-                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <strong>${esc(a.productName || "Sistema")}</strong>
-                        <span class="badge ${a.success ? "green" : "red"}">${a.success ? "Inviata" : "Errore"}</span>
-                        ${a.withPhoto ? `<span class="badge accent">Con Foto</span>` : ""}
+            <h3>Soglie & Regole Avvisi</h3>
+            ${!stateData.products.length ? `<p class="muted">Nessun prodotto monitorato.</p>` : `
+              <div class="rule-list">
+                ${stateData.products.map((p) => {
+                  const tgt = effectiveTarget(p);
+                  const flags = [];
+                  if (tgt != null) flags.push(`Obiettivo ${fmtEur(tgt)}`);
+                  if (p.minDiscountPercent) flags.push(`Calo -${p.minDiscountPercent}%`);
+                  if (p.alertOnAllTimeLow) flags.push("Minimo storico");
+                  if (p.alertOnBackInStock) flags.push("Ritorno stock");
+                  return `
+                    <div class="rule-row">
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:.82rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                          ${esc(p.storeName)} — ${esc(p.name)}
+                        </div>
+                        <div style="font-size:.73rem;color:var(--text-2);margin-top:2px;">
+                          ${flags.length ? esc(flags.join(" • ")) : "Nessuna soglia impostata"}
+                        </div>
                       </div>
-                      <div style="color:var(--text-2);margin-top:4px;white-space:pre-line;">${esc(a.message)}</div>
-                      ${a.errorMessage ? `<div style="color:var(--red);margin-top:4px;">${esc(a.errorMessage)}</div>` : ""}
+                      <button class="tool-btn" style="padding:0 10px;" data-action="edit" data-id="${esc(p.id)}" title="Modifica soglia">${ICONS.edit}</button>
                     </div>
-                    <span style="color:var(--text-3);white-space:nowrap;font-size:.72rem;">${fmtDate(a.createdAt)}</span>
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>
             `}
           </div>
         `;
       } else if (currentTab === "status") {
-        const activeCount = stateData.products.filter((p) => p.isActive).length;
-        const errList = stateData.products
-          .flatMap((p) => (p.recentChecks || []).filter((c) => c.status !== "ok").map((c) => ({ ...c, productName: p.name, storeName: p.storeName })))
-          .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-          .slice(0, 20);
-        const nextDates = stateData.products.filter((p) => p.isActive && p.nextCheckAt).map((p) => Date.parse(p.nextCheckAt));
+        const activeProds = stateData.products.filter((p) => p.isActive);
+        const okCount = activeProds.filter((p) => p.lastStatus === "ok").length;
+        const errCount = activeProds.filter((p) => p.lastStatus && p.lastStatus !== "ok" && p.lastStatus !== "pending").length;
+        const nextDates = activeProds.filter((p) => p.nextCheckAt).map((p) => Date.parse(p.nextCheckAt));
         const nextCheck = nextDates.length ? new Date(Math.min(...nextDates)).toISOString() : null;
+        const logs = buildCheckLogs();
 
         mainHtml = `
           <section class="kpi-grid">
-            ${[
-              ["Worker 24/7", "GitHub Actions"],
-              ["Ultimo Run", fmtDate(w.lastRunAt)],
-              ["Prossimo Check", fmtDate(nextCheck)],
-              ["Prodotti Attivi", `${activeCount} / ${stateData.products.length}`],
-              ["Esecuzioni", String(w.runsCount || 0)],
-              ["Telegram", w.telegramConfigured ? "Attivo" : "Da testare"],
-              ["Repository", cfg.repo.split("/")[1] || cfg.repo],
-              ["Tema", themeMode === "system" ? "Sistema" : themeMode === "dark" ? "Scuro" : "Chiaro"],
-            ].map(([k, v]) => `<div class="kpi-card"><div class="kpi-lbl">${k}</div><div class="kpi-val" style="font-size:.92rem;margin-top:6px;">${esc(v)}</div></div>`).join("")}
+            <div class="kpi-card">
+              <div class="kpi-lbl">Salute Prodotti</div>
+              <div class="kpi-val ${errCount === 0 ? "green" : ""}" style="font-size:1.05rem;margin-top:5px;">
+                ${okCount} OK ${errCount ? `• <span style="color:var(--red);">${errCount} KO</span>` : ""}
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Ultimo Controllo</div>
+              <div class="kpi-val" style="font-size:.88rem;margin-top:6px;">${fmtDate(w.lastRunAt)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Prossimo Check</div>
+              <div class="kpi-val" style="font-size:.88rem;margin-top:6px;">${fmtDate(nextCheck)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-lbl">Smart Routing</div>
+              <div class="kpi-val" style="font-size:.9rem;margin-top:6px;color:${w.smartRoutingApi ? "var(--green)" : "var(--text-2)"};">
+                ${w.smartRoutingApi ? esc(w.smartRoutingApi) : "Solo diretto"}
+              </div>
+            </div>
           </section>
 
           <div class="panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-              <h3 style="margin:0;">Ultimi Errori di Monitoraggio</h3>
-              <div style="display:flex;gap:8px;">
+            <div class="panel-head">
+              <h3>Log Controlli</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button id="btn-run-all-status" class="btn btn-sm btn-tonal">${ICONS.refresh} Aggiorna tutti</button>
-                <a class="btn btn-sm btn-outline" href="https://github.com/${esc(cfg.repo)}/actions" target="_blank" rel="noreferrer">Log Actions ${ICONS.ext}</a>
+                <button id="btn-clear-logs" class="btn btn-sm btn-danger-soft">${ICONS.trash} Svuota</button>
+                <a class="btn btn-sm btn-outline" href="https://github.com/${esc(cfg.repo)}/actions" target="_blank" rel="noopener">Actions ${ICONS.ext}</a>
               </div>
             </div>
-            ${!errList.length ? `<p class="muted" style="color:var(--green-text);">Nessun errore recente.</p>` : `
+
+            <div class="chips-row" style="margin-bottom:10px;">
+              ${[
+                ["errors", "Solo errori"],
+                ["all", "Tutti"],
+                ["ok", "Riusciti"],
+              ].map(([k, lbl]) => `<button class="chip ${logFilter === k ? "active" : ""}" data-log-filter="${k}">${lbl}</button>`).join("")}
+              <select id="log-store-sel" class="chip-select">
+                <option value="">Tutti gli store</option>
+                ${stores.map((s) => `<option value="${esc(s)}" ${logStoreFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+              </select>
+            </div>
+
+            ${!logs.length ? `
+              <p class="muted" style="padding:10px 0;color:${logFilter === "errors" ? "var(--green-text)" : "var(--text-2)"};">
+                ${logFilter === "errors" ? "Nessun errore registrato." : "Nessun controllo presente per questo filtro."}
+              </p>
+            ` : `
               <div class="log-list">
-                ${errList.map((e) => `
-                  <div class="log-row">
-                    <div style="flex:1;min-width:0;">
-                      <strong>${esc(e.storeName)}</strong> — ${esc(e.productName)}
-                      <span class="badge red" style="margin-left:5px;">${esc(e.status)}</span>
-                      <div style="color:var(--text-2);margin-top:4px;word-break:break-word;">${esc(e.errorMessage || "Controllo fallito")}</div>
+                ${logs.map((e) => {
+                  const sm = statusMeta(e.status);
+                  const dur = fmtDuration(e.durationMs);
+                  return `
+                    <div class="log-row ${sm.rowCls}">
+                      <div class="log-top">
+                        <div class="log-title-wrap">
+                          <span class="badge ${sm.badge}">${esc(sm.label)}</span>
+                          ${e.repeatCount > 1 ? `<span class="badge accent">×${e.repeatCount}</span>` : ""}
+                          <strong style="font-size:.82rem;">${esc(e.storeName)}</strong>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                          <span style="font-size:.7rem;color:var(--text-3);">${fmtDate(e.createdAt)}</span>
+                          <button class="tool-btn" style="width:28px;height:26px;" data-action="check" data-id="${esc(e.productId)}" title="Riprova ora">${ICONS.refresh}</button>
+                        </div>
+                      </div>
+                      <div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        ${esc(e.productName)}
+                      </div>
+                      <div class="log-meta">
+                        ${e.priceFound != null ? `<span style="color:var(--green-text);">Prezzo: ${fmtEur(e.priceFound)}</span>` : ""}
+                        ${e.extractionMethod ? `<span>Metodo: ${esc(e.extractionMethod)}</span>` : ""}
+                        ${e.httpStatus ? `<span>HTTP ${esc(e.httpStatus)}</span>` : ""}
+                        ${dur ? `<span>${dur}</span>` : ""}
+                      </div>
+                      ${e.errorMessage ? `
+                        <details class="log-detail">
+                          <summary>Dettaglio errore ▾</summary>
+                          <p>${esc(e.errorMessage)}</p>
+                        </details>
+                      ` : ""}
                     </div>
-                    <span style="color:var(--text-3);white-space:nowrap;font-size:.7rem;">${fmtDate(e.createdAt)}</span>
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>
             `}
           </div>
@@ -1402,7 +1461,7 @@
         <header class="topbar">
           <div class="topbar-inner">
             <div class="brand-mini">
-              <div class="brand-mini-ico">${ICONS.bolt}</div>
+              <div class="brand-mini-ico">${brandLogoSvg("psLogoTop")}</div>
               <span class="brand-name">Price <span>Sentinel</span></span>
               <span class="live-pill ${workerOnline ? "ok" : ""}"><span class="live-dot"></span>${workerOnline ? "24/7 Live" : "Pronto"}</span>
             </div>
@@ -1420,10 +1479,6 @@
               <button id="btn-add-desktop" class="add-desktop-btn" title="Aggiungi prodotto">${ICONS.plusSm} Aggiungi</button>
               <button id="btn-sync" class="icon-btn ${pollingBanner ? "sync-active" : ""}" title="Riaggiorna tutti i prodotti monitorati">
                 <span class="${pollingBanner ? "spin" : ""}">${ICONS.refresh}</span>
-              </button>
-              <button id="btn-cart-open" class="icon-btn" title="Carrello rapido">
-                ${ICONS.cart}
-                ${cartIds.length ? `<span class="cart-count">${cartIds.length}</span>` : ""}
               </button>
               <button id="btn-theme" class="icon-btn" title="${esc(thInfo.title)}">${thInfo.icon}</button>
               <button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>
@@ -1459,7 +1514,6 @@
       bindEvents();
       if (modalProduct) renderProductModal();
       else if (historyModal) renderHistoryModal();
-      else if (cartModalOpen) renderCartModal();
     }
 
     function bindEvents() {
@@ -1470,14 +1524,11 @@
       const openAdd = () => { modalProduct = "new"; renderProductModal(); };
       document.getElementById("btn-add-desktop")?.addEventListener("click", openAdd);
       document.getElementById("btn-add-mobile")?.addEventListener("click", openAdd);
-      document.getElementById("btn-cart-open")?.addEventListener("click", () => { cartModalOpen = true; renderCartModal(); });
 
-      // Il tasto aggiorna in alto rilancia il controllo reale su TUTTI i prodotti monitorati
       document.getElementById("btn-sync")?.addEventListener("click", refreshAllMonitoredProducts);
       document.getElementById("btn-run-all")?.addEventListener("click", refreshAllMonitoredProducts);
       document.getElementById("btn-run-all-status")?.addEventListener("click", refreshAllMonitoredProducts);
 
-      // Ciclo tema: Sistema (Auto) -> Scuro -> Chiaro -> Sistema
       document.getElementById("btn-theme")?.addEventListener("click", () => {
         const order = ["system", "dark", "light"];
         themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
@@ -1504,6 +1555,27 @@
           updateDealsOnly();
         })
       );
+
+      document.querySelectorAll("[data-log-filter]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          logFilter = btn.dataset.logFilter;
+          render();
+        })
+      );
+      document.getElementById("log-store-sel")?.addEventListener("change", (e) => {
+        logStoreFilter = e.target.value;
+        render();
+      });
+
+      document.getElementById("btn-clear-logs")?.addEventListener("click", async () => {
+        if (!confirm("Svuotare la cronologia dei log controlli (i prezzi e i grafici restano intatti)?")) return;
+        stateData.products.forEach((p) => { p.recentChecks = []; });
+        try {
+          await saveState("chore: svuota log controlli");
+          render();
+          showToast("Log controlli svuotati.");
+        } catch (e) { showToast(e.message, true); }
+      });
 
       bindCardActions();
 
@@ -1537,66 +1609,6 @@
       });
     }
 
-    function renderCartModal() {
-      const items = stateData.products.filter((p) => cartIds.includes(p.id));
-      const total = items.reduce((sum, p) => sum + (p.currentPrice != null ? Number(p.currentPrice) + Number(p.shippingCost || 0) : 0), 0);
-
-      document.getElementById("modal-root").innerHTML = `
-        <div class="backdrop" id="cart-bg">
-          <div class="modal">
-            <div class="modal-head">
-              <h2>Carrello Rapido & Checkout</h2>
-              <button id="cart-close" class="icon-btn">${ICONS.close}</button>
-            </div>
-            ${!items.length ? `
-              <p class="muted" style="padding:18px 0;text-align:center;">
-                Il carrello rapido è vuoto. Premi l'icona <strong>🛒+</strong> su qualsiasi prodotto per preparare il tuo ordine multi-store.
-              </p>
-            ` : `
-              <div>
-                ${items.map((p) => {
-                  const links = getStoreCheckoutLinks(p.url, p.storeName);
-                  return `
-                    <div class="cart-item">
-                      ${p.imageUrl ? `<img class="log-thumb" src="${esc(p.imageUrl)}" alt="" />` : ""}
-                      <div style="flex:1;min-width:0;">
-                        <div style="font-size:.72rem;font-weight:800;color:var(--accent-text);">${esc(p.storeName)}</div>
-                        <div style="font-size:.84rem;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
-                        <div style="font-size:.86rem;font-weight:900;margin-top:2px;">${fmtEur(p.currentPrice)}</div>
-                        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-                          <a class="btn btn-sm btn-deal" href="${esc(links.directAddUrl)}" target="_blank" rel="noreferrer">${ICONS.cart} ${esc(links.directAddLabel)}</a>
-                          <a class="btn btn-sm btn-outline" href="${esc(links.payCartUrl)}" target="_blank" rel="noreferrer">${ICONS.card} Paga</a>
-                        </div>
-                      </div>
-                      <button class="icon-btn danger" data-remove-cart="${esc(p.id)}" title="Rimuovi">${ICONS.trash}</button>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-              <div class="cart-total-box">
-                <span style="font-weight:750;font-size:.88rem;">Totale stimato (${items.length} articoli)</span>
-                <strong style="font-size:1.25rem;">${fmtEur(total)}</strong>
-              </div>
-              <p class="muted" style="font-size:.74rem;">
-                Con lo script Tampermonkey/Violentmonkey attivo, il tasto intercetta e clicca automaticamente 'Aggiungi al carrello' sullo store aperto.
-              </p>
-            `}
-          </div>
-        </div>
-      `;
-
-      const close = () => { cartModalOpen = false; document.getElementById("modal-root").innerHTML = ""; };
-      document.getElementById("cart-close").addEventListener("click", close);
-      document.getElementById("cart-bg").addEventListener("click", (e) => { if (e.target.id === "cart-bg") close(); });
-      document.querySelectorAll("[data-remove-cart]").forEach((b) =>
-        b.addEventListener("click", () => {
-          cartIds = cartIds.filter((x) => x !== b.dataset.removeCart);
-          saveCart();
-          render();
-        })
-      );
-    }
-
     function renderProductModal() {
       const isNew = modalProduct === "new";
       const p = isNew ? {} : modalProduct;
@@ -1607,13 +1619,11 @@
               <h2>${isNew ? "Monitora Nuovo Prodotto" : "Modifica Prodotto"}</h2>
               <button type="button" id="pf-close" class="icon-btn">${ICONS.close}</button>
             </div>
-            ${isNew ? `
-              <div class="field">
-                <label for="pf-url">Incolla il link del prodotto *</label>
-                <input id="pf-url" class="input" type="url" required placeholder="https://www.amazon.it/dp/..." />
-                <div id="url-store-chip" class="url-preview-chip"></div>
-              </div>
-            ` : ""}
+            <div class="field">
+              <label for="pf-url">${isNew ? "Incolla il link del prodotto *" : "Link del prodotto (modificabile) *"}</label>
+              <input id="pf-url" class="input" type="url" required value="${esc(p.url || "")}" placeholder="https://www.amazon.it/dp/..." />
+              <div id="url-store-chip" class="url-preview-chip"></div>
+            </div>
             <div class="form-grid-2">
               <div class="field">
                 <label for="pf-target">Prezzo obiettivo (€)</label>
@@ -1719,6 +1729,13 @@
             history: [], recentChecks: [], createdAt: nowIso,
           });
         } else {
+          const editedUrl = document.getElementById("pf-url").value.trim();
+          if (editedUrl && editedUrl !== p.url) {
+            p.url = editedUrl;
+            p.storeName = resolveStore(editedUrl);
+            p.siteDomain = resolveDomain(editedUrl);
+            p.lastError = null;
+          }
           if (nameVal) { p.name = nameVal; p.manualNameOverride = true; }
           p.imageUrl = imgVal || null;
           p.manualImageOverride = Boolean(imgVal);
