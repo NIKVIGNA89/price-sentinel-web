@@ -804,6 +804,8 @@
         case "http_error": return { label: "Errore HTTP", badge: "red", rowCls: "err" };
         case "buying_options_only": return { label: "Solo opzioni terze", badge: "amber", rowCls: "warn" };
         case "budget_limited": return { label: "Budget crediti", badge: "amber", rowCls: "warn" };
+        case "aliexpress_paid_blocked": return { label: "AliExpress protetto", badge: "amber", rowCls: "warn" };
+        case "provider_not_supported": return { label: "Provider non compatibile", badge: "amber", rowCls: "warn" };
         case "login_required": return { label: "Login richiesto", badge: "amber", rowCls: "warn" };
         default: return { label: st || "Errore", badge: "red", rowCls: "err" };
       }
@@ -1453,24 +1455,34 @@
               <div class="kpi-lbl">Prossimo Check</div>
               <div class="kpi-val" style="font-size:.88rem;margin-top:6px;">${fmtDate(nextCheck)}</div>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card" style="${(w.scraperQuotas && w.scraperQuotas.length > 1) ? "grid-column: 1 / -1;" : ""}">
               <div class="kpi-lbl">Smart Routing ${w.smartRoutingApi ? `• ${esc(w.smartRoutingApi)}` : ""}</div>
               ${(() => {
-                const q = w.scraperQuota;
-                if (q && q.limit > 0 && q.used != null) {
-                  const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
-                  const barCls = pct >= 85 ? "crit" : pct >= 60 ? "warn" : "";
-                  const fmtN = (n) => new Intl.NumberFormat("it-IT").format(Number(n));
-                  return `
-                    <div class="kpi-val" style="font-size:1rem;margin-top:4px;">
-                      ${fmtN(q.used)} <span style="font-size:.76rem;font-weight:700;color:var(--text-3);">/ ${fmtN(q.limit)}</span>
-                    </div>
-                    <div class="quota-bar"><div class="quota-fill ${barCls}" style="width:${pct}%;"></div></div>
-                    <div class="quota-sub">
-                      <span>${fmtN(q.remaining)} rimasti</span>
-                      <span>${q.lastRunCost > 0 ? `-${fmtN(q.lastRunCost)} ultimo` : `${pct}%`}</span>
-                    </div>
-                  `;
+                const list = Array.isArray(w.scraperQuotas) && w.scraperQuotas.length
+                  ? w.scraperQuotas
+                  : (w.scraperQuota ? [w.scraperQuota] : []);
+                const fmtN = (n) => new Intl.NumberFormat("it-IT").format(Number(n));
+                if (list.length) {
+                  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px;">` +
+                    list.map((q) => {
+                      const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
+                      const barCls = pct >= 85 ? "crit" : pct >= 60 ? "warn" : "";
+                      const pLbl = q.provider === "scrapingant" ? "ScrapingAnt (WAF)" : q.provider === "scrape_do" ? "Scrape.do (Amazon)" : q.provider;
+                      return `
+                        <div style="background:var(--surface-2);border-radius:10px;padding:8px 10px;">
+                          <div style="font-size:.69rem;font-weight:800;color:var(--text-2);text-transform:uppercase;">${esc(pLbl)}</div>
+                          <div style="font-size:.98rem;font-weight:900;margin-top:2px;">
+                            ${fmtN(q.used)} <span style="font-size:.74rem;font-weight:700;color:var(--text-3);">/ ${fmtN(q.limit)}</span>
+                          </div>
+                          <div class="quota-bar"><div class="quota-fill ${barCls}" style="width:${pct}%;"></div></div>
+                          <div class="quota-sub">
+                            <span>${fmtN(q.remaining)} rimasti</span>
+                            <span>${q.lastRunCost > 0 ? `-${fmtN(q.lastRunCost)} giro` : `${pct}%`}</span>
+                          </div>
+                        </div>
+                      `;
+                    }).join("") +
+                  `</div>`;
                 }
                 return `
                   <div class="kpi-val" style="font-size:.9rem;margin-top:6px;color:${w.smartRoutingApi ? "var(--green)" : "var(--text-2)"};">
