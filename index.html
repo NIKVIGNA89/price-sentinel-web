@@ -309,6 +309,20 @@
     .kpi-val { font-size: 1.24rem; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .kpi-val.green { color: var(--green); }
     .kpi-val.red { color: var(--red); }
+    .quota-bar {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: var(--surface-3); overflow: hidden; margin-top: 6px;
+    }
+    .quota-fill {
+      height: 100%; border-radius: 999px; background: var(--green);
+      transition: width 0.25s ease;
+    }
+    .quota-fill.warn { background: var(--amber); }
+    .quota-fill.crit { background: var(--red); }
+    .quota-sub {
+      font-size: 0.69rem; font-weight: 700; color: var(--text-2);
+      margin-top: 4px; display: flex; justify-content: space-between; gap: 6px;
+    }
 
     /* --- Toolbar & Filters --- */
     .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
@@ -752,6 +766,7 @@
         case "vat_excluded_us_ip":
         case "amazon_us_geo_hidden": return { label: "Geo-IP USA", badge: "amber", rowCls: "warn" };
         case "http_error": return { label: "Errore HTTP", badge: "red", rowCls: "err" };
+        case "buying_options_only": return { label: "Solo opzioni terze", badge: "amber", rowCls: "warn" };
         case "login_required": return { label: "Login richiesto", badge: "amber", rowCls: "warn" };
         default: return { label: st || "Errore", badge: "red", rowCls: "err" };
       }
@@ -945,6 +960,7 @@
 
     function dealBadge(p) {
       const tgt = effectiveTarget(p);
+      if (p.lastStatus === "buying_options_only") return { cls: "amber", text: "SOLO OPZIONI TERZE", isHit: false };
       if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
       if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt) return { cls: "green", text: "OBIETTIVO RAGGIUNTO", isHit: true };
       if (p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice) {
@@ -1382,10 +1398,31 @@
               <div class="kpi-val" style="font-size:.88rem;margin-top:6px;">${fmtDate(nextCheck)}</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-lbl">Smart Routing</div>
-              <div class="kpi-val" style="font-size:.9rem;margin-top:6px;color:${w.smartRoutingApi ? "var(--green)" : "var(--text-2)"};">
-                ${w.smartRoutingApi ? esc(w.smartRoutingApi) : "Solo diretto"}
-              </div>
+              <div class="kpi-lbl">Smart Routing ${w.smartRoutingApi ? `• ${esc(w.smartRoutingApi)}` : ""}</div>
+              ${(() => {
+                const q = w.scraperQuota;
+                if (q && q.limit > 0 && q.used != null) {
+                  const pct = Math.min(100, Math.round((q.used / q.limit) * 100));
+                  const barCls = pct >= 85 ? "crit" : pct >= 60 ? "warn" : "";
+                  const fmtN = (n) => new Intl.NumberFormat("it-IT").format(Number(n));
+                  return `
+                    <div class="kpi-val" style="font-size:1rem;margin-top:4px;">
+                      ${fmtN(q.used)} <span style="font-size:.76rem;font-weight:700;color:var(--text-3);">/ ${fmtN(q.limit)}</span>
+                    </div>
+                    <div class="quota-bar"><div class="quota-fill ${barCls}" style="width:${pct}%;"></div></div>
+                    <div class="quota-sub">
+                      <span>${fmtN(q.remaining)} rimasti</span>
+                      <span>${q.lastRunCost > 0 ? `-${fmtN(q.lastRunCost)} ultimo` : `${pct}%`}</span>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="kpi-val" style="font-size:.9rem;margin-top:6px;color:${w.smartRoutingApi ? "var(--green)" : "var(--text-2)"};">
+                    ${w.smartRoutingApi ? esc(w.smartRoutingApi) : "Solo diretto"}
+                  </div>
+                  ${w.smartRoutingApi ? `<div class="quota-sub"><span>Aggiorna per leggere i crediti</span></div>` : ""}
+                `;
+              })()}
             </div>
           </section>
 
@@ -1664,6 +1701,13 @@
                 <span class="switch"><input id="pf-promo" type="checkbox" ${isNew || p.alertOnPromo ? "checked" : ""} /><span class="slider"></span></span>
               </label>
             </div>
+            ${!isNew ? `
+              <div style="margin-top:12px;">
+                <button type="button" id="pf-reset-hist" class="btn btn-sm btn-danger-soft" style="width:100%;">
+                  ${ICONS.trash} Azzera prezzo attuale, minimo e cronologia errata
+                </button>
+              </div>
+            ` : ""}
             <div class="modal-foot">
               <button type="button" id="pf-cancel" class="btn btn-tonal">Annulla</button>
               <button id="pf-submit" class="btn btn-deal">Salva e Monitora</button>
@@ -1675,6 +1719,26 @@
       const close = () => { modalProduct = null; document.getElementById("modal-root").innerHTML = ""; };
       document.getElementById("pf-close").addEventListener("click", close);
       document.getElementById("pf-cancel").addEventListener("click", close);
+      document.getElementById("pf-reset-hist")?.addEventListener("click", async () => {
+        if (!confirm("Azzerare prezzo attuale, minimo storico e cronologia di questo prodotto?")) return;
+        p.currentPrice = null;
+        p.previousPrice = null;
+        p.lowestPrice = null;
+        p.highestPrice = null;
+        p.availability = "unknown";
+        p.lastStatus = "pending";
+        p.lastError = null;
+        p.lastTargetAlertPrice = null;
+        p.history = [];
+        try {
+          await saveState(`chore: azzera storico ${p.name}`);
+          modalProduct = null;
+          render();
+          showToast("Storico azzerato! Premi ↻ sulla card per rileggere il prezzo.");
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
       document.getElementById("modal-bg").addEventListener("click", (e) => { if (e.target.id === "modal-bg") close(); });
 
       document.getElementById("pf-url")?.addEventListener("input", (e) => {
