@@ -358,8 +358,31 @@
     .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
     .search-row { display: flex; gap: 8px; align-items: center; }
     .search-box { position: relative; flex: 1; min-width: 0; }
-    .search-box .ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
-    .search-box .input { padding-left: 38px; border-radius: var(--r-pill); }
+    .search-box .search-ico { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; display: inline-flex; }
+    .search-box .input { padding-left: 38px; padding-right: 36px; border-radius: var(--r-pill); }
+    .search-box .input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .search-clear {
+      position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%;
+      display: grid; place-items: center; color: var(--text-3);
+    }
+    .search-clear:hover { background: var(--surface-2); color: var(--text); }
+    .search-go-btn { border-radius: var(--r-pill); padding: 10px 15px; flex-shrink: 0; }
+    .web-search-strip {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .web-search-strip::-webkit-scrollbar { display: none; }
+    .web-strip-lbl { font-size: 0.72rem; font-weight: 800; color: var(--text-3); white-space: nowrap; flex-shrink: 0; margin-right: 2px; }
+    .web-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: var(--r-pill);
+      font-size: 0.76rem; font-weight: 750;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .web-chip:hover { border-color: var(--accent); color: var(--accent-text); }
+    .web-chip.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
 
     .chips-row { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .chips-row::-webkit-scrollbar { display: none; }
@@ -491,6 +514,7 @@
     .mpill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
     .mpill.target { background: var(--blue-soft); color: var(--blue-text); }
     .mpill.free { background: var(--green-soft); color: var(--green-text); }
+    .mpill.noship { background: var(--red-soft); color: var(--red-text); font-weight: 800; }
 
     .deal-err {
       padding: 8px 10px; border-radius: 10px;
@@ -668,6 +692,20 @@
   <script>
     const STORAGE_KEY = "ps_tiiny_gh_cfg_v1";
     const THEME_KEY = "ps_theme_mode_v2"; // "system" | "dark" | "light"
+    const WEB_ENGINE_KEY = "ps_web_search_engine_v1";
+
+    const WEB_SEARCH_ENGINES = [
+      { id: "google_shop", label: "Google Shopping", url: (q) => `https://www.google.it/search?tbm=shop&hl=it&gl=it&q=${encodeURIComponent(q)}` },
+      { id: "google", label: "Google", url: (q) => `https://www.google.it/search?hl=it&gl=it&q=${encodeURIComponent(q)}` },
+      { id: "idealo", label: "Idealo", url: (q) => `https://www.idealo.it/risultati.html?q=${encodeURIComponent(q)}` },
+      { id: "trovaprezzi", label: "Trovaprezzi", url: (q) => `https://www.trovaprezzi.it/categoria.aspx?id=-1&libera=${encodeURIComponent(q)}` },
+      { id: "amazon_it", label: "Amazon.it", url: (q) => `https://www.amazon.it/s?k=${encodeURIComponent(q)}` },
+      { id: "amazon_eu", label: "Amazon EU", url: (q) => `https://www.hagglezon.com/it/s/${encodeURIComponent(q)}` },
+      { id: "ebay_it", label: "eBay.it", url: (q) => `https://www.ebay.it/sch/i.html?_nkw=${encodeURIComponent(q)}` },
+      { id: "mediaworld", label: "MediaWorld", url: (q) => `https://www.mediaworld.it/it/search.html?query=${encodeURIComponent(q)}` },
+      { id: "unieuro", label: "Unieuro", url: (q) => `https://www.unieuro.it/online/cerca?q=${encodeURIComponent(q)}` },
+      { id: "aliexpress", label: "AliExpress", url: (q) => `https://it.aliexpress.com/wholesale?SearchText=${encodeURIComponent(q)}` },
+    ];
 
     const INTERVALS = [
       { value: 30, label: "Ogni 30 minuti" },
@@ -680,6 +718,15 @@
 
     const STORE_COLORS = {
       "Amazon.it": "#ff9900",
+      "Amazon.de": "#ff9900",
+      "Amazon.fr": "#ff9900",
+      "Amazon.es": "#ff9900",
+      "Amazon.nl": "#ff9900",
+      "Amazon.be": "#ff9900",
+      "Amazon.ie": "#ff9900",
+      "Amazon.co.uk": "#ff9900",
+      "Amazon.pl": "#ff9900",
+      "Amazon.se": "#ff9900",
       "MediaWorld.it": "#df0000",
       "Unieuro.it": "#0055a5",
       "Euronics.it": "#0047bb",
@@ -742,7 +789,11 @@
     let stateData = null;
     let stateSha = null;
     let currentTab = "dashboard";
-    let filters = { search: "", store: "", status: "all", maxPrice: "" };
+    let filters = { store: "", status: "all", maxPrice: "" };
+    let webQuery = "";
+    let webSearchEngine = localStorage.getItem(WEB_ENGINE_KEY) || "google_shop";
+    if (!WEB_SEARCH_ENGINES.some((e) => e.id === webSearchEngine)) webSearchEngine = "google_shop";
+    let modalPrefillUrl = "";
     let logFilter = "errors"; // "errors" | "all" | "ok"
     let logStoreFilter = "";
     let modalProduct = null;
@@ -843,7 +894,7 @@
       const h = resolveDomain(url);
       if (!h) return "Negozio Online";
       const map = {
-        "amazon.it": "Amazon.it", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
+        "amazon.it": "Amazon.it", "amazon.de": "Amazon.de", "amazon.fr": "Amazon.fr", "amazon.es": "Amazon.es", "amazon.nl": "Amazon.nl", "amazon.com.be": "Amazon.be", "amazon.ie": "Amazon.ie", "amazon.co.uk": "Amazon.co.uk", "amazon.pl": "Amazon.pl", "amazon.se": "Amazon.se", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
         "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "ebay.de": "eBay.de", "ebay.fr": "eBay.fr", "ebay.es": "eBay.es", "ebay.com": "eBay.com", "trony.it": "Trony.it",
         "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
         "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power",
@@ -1026,6 +1077,7 @@
 
     function dealBadge(p) {
       const tgt = effectiveTarget(p);
+      if (p.shipsToItaly === false) return { cls: "red", text: "NO SPED. ITALIA", isHit: false };
       if (p.lastStatus === "buying_options_only" && p.currentPrice == null) return { cls: "purple", text: "SOLO OPZIONI TERZE", isHit: false };
       if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
       if (p.isThirdPartyOnly && p.currentPrice != null) {
@@ -1048,14 +1100,63 @@
       return { cls: "blue", text: p.isActive ? "MONITORATO" : "IN PAUSA", isHit: false };
     }
 
+    function renderWebSearchLinksHtml(raw) {
+      const q = String(raw || "").trim();
+      if (!q) return "";
+      if (/^https?:\/\/\S+/i.test(q)) {
+        return `
+          <span class="web-strip-lbl">Link rilevato:</span>
+          <button type="button" id="web-monitor-url" class="web-chip primary">${ICONS.plusSm} Monitora in Price Sentinel</button>
+          <a class="web-chip" href="${esc(q)}" target="_blank" rel="noopener">Apri pagina ${ICONS.ext}</a>
+        `;
+      }
+      return `<span class="web-strip-lbl">Cerca su:</span>` + WEB_SEARCH_ENGINES.map((eng) => `
+        <a class="web-chip ${eng.id === webSearchEngine ? "primary" : ""}" data-web-engine="${eng.id}" href="${esc(eng.url(q))}" target="_blank" rel="noopener">
+          ${esc(eng.label)} ${ICONS.ext}
+        </a>
+      `).join("");
+    }
+
+    function updateWebSearchBar() {
+      const bar = document.getElementById("web-search-bar");
+      const clearBtn = document.getElementById("web-search-clear");
+      const q = webQuery.trim();
+      if (clearBtn) clearBtn.style.display = webQuery ? "" : "none";
+      if (!bar) return;
+      if (!q) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+      bar.style.display = "";
+      bar.innerHTML = renderWebSearchLinksHtml(q);
+      bindWebSearchStrip();
+    }
+
+    function bindWebSearchStrip() {
+      document.getElementById("web-monitor-url")?.addEventListener("click", () => {
+        modalPrefillUrl = webQuery.trim();
+        modalProduct = "new";
+        renderProductModal();
+      });
+      document.querySelectorAll("[data-web-engine]").forEach((a) => {
+        a.addEventListener("click", () => {
+          webSearchEngine = a.dataset.webEngine;
+          localStorage.setItem(WEB_ENGINE_KEY, webSearchEngine);
+          document.querySelectorAll("[data-web-engine]").forEach((el) =>
+            el.classList.toggle("primary", el.dataset.webEngine === webSearchEngine)
+          );
+        });
+      });
+    }
+
     function getFilteredProducts() {
       return (stateData?.products || []).filter((p) => {
-        if (filters.search && !`${p.name} ${p.storeName} ${p.siteDomain || ""}`.toLowerCase().includes(filters.search.toLowerCase())) return false;
         if (filters.store && p.storeName !== filters.store) return false;
         if (filters.maxPrice && (p.currentPrice == null || p.currentPrice > Number(filters.maxPrice))) return false;
         if (filters.status === "deal") {
           const tgt = effectiveTarget(p);
-          if (!(p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock")) return false;
+          if (!(p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock" && p.shipsToItaly !== false)) return false;
         } else if (filters.status === "in_stock" && p.availability !== "in_stock") return false;
         else if (filters.status === "out_of_stock" && p.availability !== "out_of_stock") return false;
         return true;
@@ -1090,7 +1191,7 @@
           pctLabel = diff <= 0 ? `${diff}%` : `+${diff}%`;
           pctGood = diff <= 0;
         }
-        const cardCls = p.isThirdPartyOnly ? (rb.isHit ? "hit third-party" : "third-party") : rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
+        const cardCls = p.shipsToItaly === false ? "oos" : p.isThirdPartyOnly ? (rb.isHit ? "hit third-party" : "third-party") : rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
 
         return `
           <article class="deal-card ${cardCls}">
@@ -1153,7 +1254,14 @@
               <div class="meta-pills">
                 <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
                 ${p.isThirdPartyOnly ? `<span class="mpill third-party">Non disp. diretto • ${p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"}</span>` : ""}
-                ${p.shippingCost === 0 ? `<span class="mpill free">Spedizione Gratis</span>` : p.shippingCost > 0 ? `<span class="mpill">Sped. +${fmtEur(p.shippingCost)}</span>` : ""}
+                ${(() => {
+                  const isForeignAmz = /(?:^|\.)amazon\.(?:de|fr|es|nl|com\.be|ie|co\.uk|pl|se)$/i.test(domain || "");
+                  if (p.shipsToItaly === false) return `<span class="mpill noship">🚫 Non spedisce in Italia</span>`;
+                  if (isForeignAmz && p.shipsToItaly === true) return `<span class="mpill free">🇮🇹 Spedisce in Italia</span>`;
+                  if (isForeignAmz && p.shipsToItaly == null && p.lastStatus === "ok") return `<span class="mpill">🇮🇹 Sped. IT da verificare</span>`;
+                  return "";
+                })()}
+                ${p.shipsToItaly !== false ? (p.shippingCost === 0 ? `<span class="mpill free">Spedizione Gratis</span>` : p.shippingCost > 0 ? `<span class="mpill">Sped. +${fmtEur(p.shippingCost)}</span>` : "") : ""}
                 ${p.lowestPrice != null ? `<span class="mpill">Min: ${fmtEur(p.lowestPrice)}</span>` : ""}
               </div>
 
@@ -1334,6 +1442,8 @@
           if (e.priceFound != null) meta.push(`Prezzo: ${fmtEur(e.priceFound)}`);
           if (e.availabilityFound && e.availabilityFound !== "unknown") meta.push(`Disp: ${e.availabilityFound === "out_of_stock" ? "Esaurito" : "Disponibile"}`);
           if (e.couponCode) meta.push(`Buono: ${e.couponCode}`);
+          if (e.shipsToItaly === false) meta.push("Sped. IT: No");
+          else if (e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "")) meta.push("Sped. IT: Sì");
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
           meta.push(`Crediti: ${e.creditsUsed || 0} cr`);
@@ -1428,7 +1538,7 @@
       const stores = [...new Set(stateData.products.map((p) => p.storeName).filter(Boolean))].sort();
       const dealsCount = stateData.products.filter((p) => {
         const tgt = effectiveTarget(p);
-        return p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock";
+        return p.currentPrice != null && tgt != null && p.currentPrice <= tgt && p.availability !== "out_of_stock" && p.shipsToItaly !== false;
       }).length;
       const oosCount = stateData.products.filter((p) => p.availability === "out_of_stock").length;
       const thInfo = themeIconAndTitle();
@@ -1444,13 +1554,16 @@
           </section>
 
           <section class="toolbar">
-            <div class="search-row">
+            <form id="web-search-form" class="search-row">
               <div class="search-box">
-                ${ICONS.search}
-                <input id="f-search" class="input" value="${esc(filters.search)}" placeholder="Cerca prodotto, negozio o sito..." />
+                <span class="search-ico">${ICONS.search}</span>
+                <input id="web-search-input" class="input" type="search" value="${esc(webQuery)}" placeholder="Cerca un prodotto sul web (es. Pixel 11, LG OLED)..." enterkeyhint="search" autocomplete="off" />
+                <button type="button" id="web-search-clear" class="search-clear" title="Pulisci" aria-label="Pulisci ricerca" style="${webQuery ? "" : "display:none;"}">${ICONS.close}</button>
               </div>
-              <button id="btn-run-all" class="btn btn-tonal desktop-only">${ICONS.refresh} Aggiorna tutti</button>
-            </div>
+              <button type="submit" class="btn btn-deal search-go-btn" title="Cerca sul web">${ICONS.ext} Cerca</button>
+              <button type="button" id="btn-run-all" class="btn btn-tonal desktop-only">${ICONS.refresh} Aggiorna tutti</button>
+            </form>
+            <div id="web-search-bar" class="web-search-strip" style="${webQuery.trim() ? "" : "display:none;"}">${renderWebSearchLinksHtml(webQuery)}</div>
             <div class="chips-row">
               ${[
                 ["all", "Tutte"],
@@ -1493,7 +1606,7 @@
           ` : stateData.groups.map((g) => {
             const prods = stateData.products.filter((p) => p.groupId === g.id);
             const priced = prods
-              .filter((p) => p.currentPrice != null && p.availability !== "out_of_stock")
+              .filter((p) => p.currentPrice != null && p.availability !== "out_of_stock" && p.shipsToItaly !== false)
               .map((p) => ({ ...p, total: Number(p.currentPrice) + Number(p.shippingCost || 0) }));
             const best = priced.length ? priced.reduce((a, b) => (a.total <= b.total ? a : b)) : null;
             return `
@@ -1513,7 +1626,7 @@
                       <div class="g-item ${isBest ? "best" : ""}">
                         <div style="display:flex;justify-content:space-between;font-size:.74rem;font-weight:800;">
                           <span>${esc(p.storeName)}</span>
-                          ${isBest ? `<span style="color:var(--green-text);">MIGLIORE</span>` : ""}
+                          ${isBest ? `<span style="color:var(--green-text);">MIGLIORE</span>` : p.shipsToItaly === false ? `<span style="color:var(--red);">NO SPED. IT</span>` : ""}
                         </div>
                         <div style="font-size:1.2rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
                         <div style="font-size:.73rem;color:var(--text-2);margin-bottom:8px;">Totale: ${fmtEur(tot)}</div>
@@ -1668,6 +1781,7 @@
                           ${e.repeatCount > 1 ? `<span class="badge accent">×${e.repeatCount}</span>` : ""}
                           ${e.availabilityFound === "out_of_stock" ? `<span class="badge red">Esaurito</span>` : ""}
                           ${e.couponCode ? `<span class="badge green">🎟️ ${esc(e.couponCode)}</span>` : ""}
+                          ${e.shipsToItaly === false ? `<span class="badge red">No sped. IT</span>` : e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "") ? `<span class="badge green">Sped. IT ✓</span>` : ""}
                           <strong style="font-size:.82rem;">${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1773,7 +1887,7 @@
         btn.addEventListener("click", () => { currentTab = btn.dataset.tab; render(); })
       );
 
-      const openAdd = () => { modalProduct = "new"; renderProductModal(); };
+      const openAdd = () => { modalPrefillUrl = ""; modalProduct = "new"; renderProductModal(); };
       document.getElementById("btn-add-desktop")?.addEventListener("click", openAdd);
       document.getElementById("btn-add-mobile")?.addEventListener("click", openAdd);
 
@@ -1797,7 +1911,33 @@
         cfg = null; stateData = null; render();
       });
 
-      document.getElementById("f-search")?.addEventListener("input", (e) => { filters.search = e.target.value; updateDealsOnly(); });
+      document.getElementById("web-search-input")?.addEventListener("input", (e) => {
+        webQuery = e.target.value;
+        updateWebSearchBar();
+      });
+      document.getElementById("web-search-clear")?.addEventListener("click", () => {
+        webQuery = "";
+        const inp = document.getElementById("web-search-input");
+        if (inp) { inp.value = ""; inp.focus(); }
+        updateWebSearchBar();
+      });
+      document.getElementById("web-search-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = webQuery.trim();
+        if (!q) {
+          document.getElementById("web-search-input")?.focus();
+          return;
+        }
+        if (/^https?:\/\/\S+/i.test(q)) {
+          modalPrefillUrl = q;
+          modalProduct = "new";
+          renderProductModal();
+          return;
+        }
+        const eng = WEB_SEARCH_ENGINES.find((x) => x.id === webSearchEngine) || WEB_SEARCH_ENGINES[0];
+        window.open(eng.url(q), "_blank", "noopener");
+      });
+      bindWebSearchStrip();
       document.getElementById("f-store")?.addEventListener("change", (e) => { filters.store = e.target.value; updateDealsOnly(); });
       document.getElementById("f-max")?.addEventListener("input", (e) => { filters.maxPrice = e.target.value; updateDealsOnly(); });
       document.querySelectorAll("[data-status-filter]").forEach((btn) =>
@@ -1875,7 +2015,7 @@
             </div>
             <div class="field">
               <label for="pf-url">${isNew ? "Incolla il link del prodotto *" : "Link del prodotto (modificabile) *"}</label>
-              <input id="pf-url" class="input" type="url" required value="${esc(p.url || "")}" placeholder="https://www.amazon.it/dp/..." />
+              <input id="pf-url" class="input" type="url" required value="${esc(p.url || (isNew ? modalPrefillUrl : ""))}" placeholder="https://www.amazon.it/dp/..." />
               <div id="url-store-chip" class="url-preview-chip"></div>
             </div>
             <div class="form-grid-2">
@@ -1933,7 +2073,7 @@
         </div>
       `;
 
-      const close = () => { modalProduct = null; document.getElementById("modal-root").innerHTML = ""; };
+      const close = () => { modalProduct = null; modalPrefillUrl = ""; document.getElementById("modal-root").innerHTML = ""; };
       document.getElementById("pf-close").addEventListener("click", close);
       document.getElementById("pf-cancel").addEventListener("click", close);
       document.getElementById("pf-reset-hist")?.addEventListener("click", async () => {
@@ -1946,6 +2086,8 @@
         p.isThirdPartyOnly = false;
         p.thirdPartyOptionsCount = null;
         p.coupon = null;
+        p.shipsToItaly = null;
+        p.deliveryLocation = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
@@ -1961,9 +2103,10 @@
       });
       document.getElementById("modal-bg").addEventListener("click", (e) => { if (e.target.id === "modal-bg") close(); });
 
-      document.getElementById("pf-url")?.addEventListener("input", (e) => {
+      const refreshUrlChip = (rawVal) => {
         const chip = document.getElementById("url-store-chip");
-        const val = e.target.value.trim();
+        if (!chip) return;
+        const val = String(rawVal || "").trim();
         const dom = resolveDomain(val);
         if (dom) {
           chip.innerHTML = `${ICONS.store} Negozio: <strong>${esc(resolveStore(val))}</strong> (${esc(dom)})`;
@@ -1971,7 +2114,9 @@
         } else {
           chip.style.display = "none";
         }
-      });
+      };
+      document.getElementById("pf-url")?.addEventListener("input", (e) => refreshUrlChip(e.target.value));
+      if (isNew && modalPrefillUrl) refreshUrlChip(modalPrefillUrl);
 
       document.getElementById("prod-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -2035,6 +2180,7 @@
         try {
           await saveState(isNew ? "chore: aggiungi prodotto" : `chore: modifica prodotto ${p.name}`);
           modalProduct = null;
+          modalPrefillUrl = "";
           if (triggerId) {
             await triggerWorkflow("monitor.yml", { force_all: "false", product_id: triggerId }).catch(() => {});
             startAutoPoll(`Rilevamento foto e prezzo su ${storeLabel}...`);
