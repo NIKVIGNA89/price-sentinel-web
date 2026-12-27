@@ -738,6 +738,24 @@
       "Apple.com": "#a3aaae",
       "LDLC": "#0072ce",
       "AliExpress": "#e43225",
+      "MediaMarkt.de": "#df0000",
+      "MediaMarkt.es": "#df0000",
+      "MediaMarkt.nl": "#df0000",
+      "MediaMarkt.at": "#df0000",
+      "MediaMarkt.be": "#df0000",
+      "Saturn.de": "#f37021",
+      "Fnac.fr": "#e1a925",
+      "Fnac.es": "#e1a925",
+      "Fnac.pt": "#e1a925",
+      "Boulanger.fr": "#ff5500",
+      "Cdiscount.fr": "#003366",
+      "PcComponentes.es": "#ff6000",
+      "Coolblue.nl": "#0090e3",
+      "Coolblue.be": "#0090e3",
+      "Bol.com": "#0000a4",
+      "Alternate.de": "#005baa",
+      "Cyberport.de": "#0066b3",
+      "Otto.de": "#d6001c",
     };
 
     function brandLogoSvg(gradId) {
@@ -898,7 +916,7 @@
         "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "ebay.de": "eBay.de", "ebay.fr": "eBay.fr", "ebay.es": "eBay.es", "ebay.com": "eBay.com", "trony.it": "Trony.it",
         "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
         "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power",
-        "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress", "aliexpress.us": "AliExpress",
+        "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress", "aliexpress.us": "AliExpress", "mediamarkt.de": "MediaMarkt.de", "mediamarkt.es": "MediaMarkt.es", "mediamarkt.nl": "MediaMarkt.nl", "mediamarkt.at": "MediaMarkt.at", "mediamarkt.be": "MediaMarkt.be", "saturn.de": "Saturn.de", "fnac.com": "Fnac.fr", "fnac.es": "Fnac.es", "fnac.pt": "Fnac.pt", "boulanger.com": "Boulanger.fr", "cdiscount.com": "Cdiscount.fr", "darty.com": "Darty.fr", "pccomponentes.com": "PcComponentes.es", "elcorteingles.es": "El Corte Inglés", "coolblue.nl": "Coolblue.nl", "coolblue.be": "Coolblue.be", "bol.com": "Bol.com", "alternate.de": "Alternate.de", "alternate.nl": "Alternate.nl", "alternate.fr": "Alternate.fr", "alternate.it": "Alternate.it", "cyberport.de": "Cyberport.de", "otto.de": "Otto.de", "mindfactory.de": "Mindfactory.de", "caseking.de": "Caseking.de", "worten.pt": "Worten.pt", "worten.es": "Worten.es", "pcdiga.com": "PCDIGA.pt",
       };
       if (map[h]) return map[h];
       for (const [k, v] of Object.entries(map)) if (h.endsWith("." + k)) return v;
@@ -1227,7 +1245,7 @@
 
               <div class="price-box">
                 <div class="price-main">
-                  <span class="price-now">${p.isThirdPartyOnly && p.currentPrice != null ? `<span class="price-from-prefix">da</span>` : ""}${fmtEur(p.currentPrice)}</span>
+                  <span class="price-now">${p.isThirdPartyOnly && p.currentPrice != null ? `<span class="price-from-prefix">da</span>` : ""}${p.currentPrice == null && p.availability === "out_of_stock" ? `<span style="font-size:1.05rem;">Non disponibile</span>` : fmtEur(p.currentPrice)}</span>
                   ${showOld ? `<span class="price-old">${fmtEur(p.previousPrice)}</span>` : ""}
                 </div>
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
