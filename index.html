@@ -1359,7 +1359,7 @@
 
             <div class="deal-footer">
               <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
-                VAI SU ${getStoreFlag(domain, p.url, p.storeName)} ${esc((p.storeName || "STORE").toUpperCase())} ${ICONS.ext}
+                VAI SU ${esc((p.storeName || "STORE").toUpperCase())} ${getStoreFlag(domain, p.url, p.storeName)} ${ICONS.ext}
               </a>
               <div class="tools-row">
                 <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna questo prodotto">${ICONS.refresh}</button>
