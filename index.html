@@ -825,7 +825,7 @@
         "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "trony.it": "Trony.it",
         "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
         "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power",
-        "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress",
+        "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress", "aliexpress.us": "AliExpress",
       };
       if (map[h]) return map[h];
       for (const [k, v] of Object.entries(map)) if (h.endsWith("." + k)) return v;
@@ -1262,7 +1262,7 @@
         lines.push("", "--- QUOTE API ---");
         for (const q of quotas) {
           const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
-          const pName = q.provider === "scrapingant" ? "ScrapingAnt" : q.provider === "scrape_do" ? "Scrape.do" : q.provider;
+          const pName = q.provider === "scrapingant" ? "ScrapingAnt" : q.provider === "scrape_do" ? "Scrape.do" : q.provider === "rapidapi" ? "RapidAPI" : q.provider;
           lines.push(`${pName}: ${q.used} / ${q.limit} (${pct}% usati, ${q.remaining} rimasti)`);
         }
       }
@@ -1283,6 +1283,7 @@
           lines.push(parts.join(" "));
           const meta = [];
           if (e.priceFound != null) meta.push(`Prezzo: ${fmtEur(e.priceFound)}`);
+          if (e.availabilityFound && e.availabilityFound !== "unknown") meta.push(`Disp: ${e.availabilityFound === "out_of_stock" ? "Esaurito" : "Disponibile"}`);
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
           meta.push(`Crediti: ${e.creditsUsed || 0} cr`);
@@ -1550,7 +1551,7 @@
                     list.map((q) => {
                       const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
                       const barCls = pct >= 85 ? "crit" : pct >= 60 ? "warn" : "";
-                      const pLbl = q.provider === "scrapingant" ? "ScrapingAnt" : q.provider === "scrape_do" ? "Scrape.do" : q.provider;
+                      const pLbl = q.provider === "scrapingant" ? "ScrapingAnt" : q.provider === "scrape_do" ? "Scrape.do" : q.provider === "rapidapi" ? "RapidAPI" : q.provider;
                       return `
                         <div style="background:var(--surface-2);border-radius:10px;padding:8px 10px;">
                           <div style="font-size:.71rem;font-weight:800;color:var(--text-2);text-transform:uppercase;">${esc(pLbl)}</div>
@@ -1615,6 +1616,7 @@
                         <div class="log-title-wrap">
                           <span class="badge ${sm.badge}">${esc(sm.label)}</span>
                           ${e.repeatCount > 1 ? `<span class="badge accent">×${e.repeatCount}</span>` : ""}
+                          ${e.availabilityFound === "out_of_stock" ? `<span class="badge red">Esaurito</span>` : ""}
                           <strong style="font-size:.82rem;">${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
