@@ -442,8 +442,9 @@
       font-size: 0.71rem; font-weight: 800;
       background: rgba(17, 24, 39, 0.9); color: #ffffff;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-      max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 56%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .store-flag { font-size: 0.94em; line-height: 1; flex-shrink: 0; }
     .store-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     .deal-content {
@@ -925,6 +926,73 @@
 
     function storeColor(storeName) { return STORE_COLORS[storeName] || "#ff5a1f"; }
 
+    function getStoreFlag(siteDomain = "", rawUrl = "", storeName = "") {
+      let host = String(siteDomain || "").toLowerCase().replace(/^www\./, "").trim();
+      let pathname = "";
+      if (rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          if (!host) host = u.hostname.toLowerCase().replace(/^www\./, "");
+          pathname = (u.pathname || "").toLowerCase();
+        } catch {}
+      }
+      const sName = String(storeName || "").toLowerCase();
+
+      if (/(?:^|\.)aliexpress\.[a-z]{2,3}$/.test(host) || sName.includes("aliexpress")) return "🇨🇳";
+      if (/(?:^|\.)bpm-power\.com$/.test(host)) return "🇮🇹";
+      if (/(?:^|\.)(?:boulanger|cdiscount|darty|fnac)\.com$/.test(host)) return "🇫🇷";
+      if (/(?:^|\.)pccomponentes\.com$/.test(host)) return "🇪🇸";
+      if (/(?:^|\.)bol\.com$/.test(host)) return "🇳🇱";
+      if (/(?:^|\.)pcdiga\.com$/.test(host)) return "🇵🇹";
+
+      if (/\.it$/.test(host)) return "🇮🇹";
+      if (/\.de$/.test(host)) return "🇩🇪";
+      if (/\.at$/.test(host)) return "🇦🇹";
+      if (/\.fr$/.test(host)) return "🇫🇷";
+      if (/\.es$/.test(host)) return "🇪🇸";
+      if (/\.nl$/.test(host)) return "🇳🇱";
+      if (/\.(?:com\.)?be$/.test(host)) return "🇧🇪";
+      if (/\.ie$/.test(host)) return "🇮🇪";
+      if (/\.(?:co\.)?uk$/.test(host)) return "🇬🇧";
+      if (/\.pl$/.test(host)) return "🇵🇱";
+      if (/\.se$/.test(host)) return "🇸🇪";
+      if (/\.pt$/.test(host)) return "🇵🇹";
+      if (/\.ch$/.test(host)) return "🇨🇭";
+
+      const pathCountry = pathname.match(/^\/(it|de|fr|es|nl|be|at|uk|gb|ie|pl|se|pt|ch|us)(?:[-_][a-z]{2})?(?:\/|$)/i)?.[1]?.toLowerCase();
+      const pathMap = {
+        it: "🇮🇹", de: "🇩🇪", fr: "🇫🇷", es: "🇪🇸", nl: "🇳🇱",
+        be: "🇧🇪", at: "🇦🇹", uk: "🇬🇧", gb: "🇬🇧", ie: "🇮🇪",
+        pl: "🇵🇱", se: "🇸🇪", pt: "🇵🇹", ch: "🇨🇭", us: "🇺🇸",
+      };
+      if (pathCountry && pathMap[pathCountry]) return pathMap[pathCountry];
+
+      if (/(?:^|\.)ldlc\.com$/.test(host)) return "🇫🇷";
+      if (/(?:^|\.)(?:amazon|ebay)\.com$/.test(host)) return "🇺🇸";
+      if (/(?:^|\.)(?:store\.google|samsung|apple|ikea)\.com$/.test(host)) return "🇮🇹";
+
+      if (/\.it\b/.test(sName) || /google store/.test(sName)) return "🇮🇹";
+      if (/\.de\b/.test(sName)) return "🇩🇪";
+      if (/\.at\b/.test(sName)) return "🇦🇹";
+      if (/\.fr\b/.test(sName)) return "🇫🇷";
+      if (/\.es\b/.test(sName)) return "🇪🇸";
+      if (/\.nl\b/.test(sName)) return "🇳🇱";
+      if (/\.be\b/.test(sName)) return "🇧🇪";
+      if (/\.ie\b/.test(sName)) return "🇮🇪";
+      if (/\.co\.uk\b/.test(sName)) return "🇬🇧";
+      if (/\.pl\b/.test(sName)) return "🇵🇱";
+      if (/\.se\b/.test(sName)) return "🇸🇪";
+      if (/\.pt\b/.test(sName)) return "🇵🇹";
+      if (/\.com\b/.test(sName)) return "🇺🇸";
+      return "🌐";
+    }
+
+    function fmtStoreFlag(storeName, siteDomain = "", rawUrl = "") {
+      const clean = String(storeName || "Store").trim();
+      const f = getStoreFlag(siteDomain, rawUrl, clean);
+      return `${f} ${clean}`;
+    }
+
     function showToast(msg, isError = false) {
       let el = document.getElementById("ps-toast");
       if (!el) { el = document.createElement("div"); el.id = "ps-toast"; document.body.appendChild(el); }
@@ -1217,6 +1285,7 @@
               <span class="ribbon-left ${rb.cls}">${rb.text}</span>
               <span class="store-pill">
                 <span class="store-dot" style="background:${storeColor(p.storeName)};"></span>
+                <span class="store-flag">${getStoreFlag(domain, p.url, p.storeName)}</span>
                 ${esc(p.storeName)}
               </span>
               ${p.imageUrl ? `
@@ -1235,7 +1304,7 @@
             <div class="deal-content">
               <div class="deal-site-row">
                 <span class="deal-site-name">
-                  ${ICONS.store} <strong>${esc(p.storeName)}</strong>
+                  <span class="store-flag">${getStoreFlag(domain, p.url, p.storeName)}</span> <strong>${esc(p.storeName)}</strong>
                   ${domain ? `<span style="color:var(--text-3);font-weight:500;">• ${esc(domain)}</span>` : ""}
                 </span>
                 <span style="font-size:0.7rem;color:var(--text-3);white-space:nowrap;">${fmtDate(p.lastCheckedAt)}</span>
@@ -1290,7 +1359,7 @@
 
             <div class="deal-footer">
               <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
-                VAI SU ${esc((p.storeName || "STORE").toUpperCase())} ${ICONS.ext}
+                VAI SU ${getStoreFlag(domain, p.url, p.storeName)} ${esc((p.storeName || "STORE").toUpperCase())} ${ICONS.ext}
               </a>
               <div class="tools-row">
                 <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna questo prodotto">${ICONS.refresh}</button>
@@ -1364,6 +1433,8 @@
           productId: p.id,
           productName: p.name,
           storeName: p.storeName,
+          siteDomain: p.siteDomain || resolveDomain(p.url),
+          url: p.url,
         }))
       );
 
@@ -1452,7 +1523,7 @@
           const parts = [
             `[${fmtDate(e.createdAt)}]`,
             `[${sm.label.toUpperCase()}]`,
-            e.storeName || "-",
+            fmtStoreFlag(e.storeName || "-", e.siteDomain || resolveDomain(e.url), e.url),
             `— ${e.productName || e.productId}`,
           ];
           lines.push(parts.join(" "));
@@ -1591,7 +1662,7 @@
               ].map(([k, lbl]) => `<button class="chip ${filters.status === k ? "active" : ""}" data-status-filter="${k}">${lbl}</button>`).join("")}
               <select id="f-store" class="chip-select">
                 <option value="">Tutti gli store</option>
-                ${stores.map((s) => `<option value="${esc(s)}" ${filters.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+                ${stores.map((s) => { const sample = stateData.products.find((pr) => pr.storeName === s); return `<option value="${esc(s)}" ${filters.store === s ? "selected" : ""}>${getStoreFlag(sample?.siteDomain, sample?.url, s)} ${esc(s)}</option>`; }).join("")}
               </select>
               <input id="f-max" type="number" class="chip-select" style="width:94px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
             </div>
@@ -1612,7 +1683,7 @@
               ${stateData.products.map((p) => `
                 <label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
                   <input type="checkbox" name="grp-prod" value="${esc(p.id)}" />
-                  <span>${esc(p.storeName)} • ${esc(p.name.slice(0, 26))} (${fmtEur(p.currentPrice)})</span>
+                  <span>${getStoreFlag(p.siteDomain, p.url, p.storeName)} ${esc(p.storeName)} • ${esc(p.name.slice(0, 26))} (${fmtEur(p.currentPrice)})</span>
                 </label>
               `).join("") || `<span class="muted">Aggiungi prima almeno due prodotti nella scheda Offerte.</span>`}
             </div>
@@ -1632,7 +1703,7 @@
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
                   <div>
                     <h3>${esc(g.name)}</h3>
-                    <p class="muted">Soglia comune: <strong>${fmtEur(g.sharedTargetPrice)}</strong> • Migliore: <strong style="color:var(--green);">${best ? `${esc(best.storeName)} (${fmtEur(best.total)})` : "N/D"}</strong></p>
+                    <p class="muted">Soglia comune: <strong>${fmtEur(g.sharedTargetPrice)}</strong> • Migliore: <strong style="color:var(--green);">${best ? `${getStoreFlag(best.siteDomain, best.url, best.storeName)} ${esc(best.storeName)} (${fmtEur(best.total)})` : "N/D"}</strong></p>
                   </div>
                   <button data-del-group="${esc(g.id)}" class="btn btn-sm btn-danger-soft">${ICONS.trash} Elimina</button>
                 </div>
@@ -1643,7 +1714,7 @@
                     return `
                       <div class="g-item ${isBest ? "best" : ""}">
                         <div style="display:flex;justify-content:space-between;font-size:.74rem;font-weight:800;">
-                          <span>${esc(p.storeName)}</span>
+                          <span>${getStoreFlag(p.siteDomain, p.url, p.storeName)} ${esc(p.storeName)}</span>
                           ${isBest ? `<span style="color:var(--green-text);">MIGLIORE</span>` : p.shipsToItaly === false ? `<span style="color:var(--red);">NO SPED. IT</span>` : ""}
                         </div>
                         <div style="font-size:1.2rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
@@ -1688,7 +1759,7 @@
                     <div class="rule-row">
                       <div style="min-width:0;flex:1;">
                         <div style="font-size:.82rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                          ${esc(p.storeName)} — ${esc(p.name)}
+                          ${getStoreFlag(p.siteDomain, p.url, p.storeName)} ${esc(p.storeName)} — ${esc(p.name)}
                         </div>
                         <div style="font-size:.73rem;color:var(--text-2);margin-top:2px;">
                           ${flags.length ? esc(flags.join(" • ")) : "Nessuna soglia impostata"}
@@ -1800,7 +1871,7 @@
                           ${e.availabilityFound === "out_of_stock" ? `<span class="badge red">Esaurito</span>` : ""}
                           ${e.couponCode ? `<span class="badge green">🎟️ ${esc(e.couponCode)}</span>` : ""}
                           ${e.shipsToItaly === false ? `<span class="badge red">No sped. IT</span>` : e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "") ? `<span class="badge green">Sped. IT ✓</span>` : ""}
-                          <strong style="font-size:.82rem;">${esc(e.storeName)}</strong>
+                          <strong style="font-size:.82rem;">${getStoreFlag(e.siteDomain, e.url, e.storeName)} ${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                           <span style="font-size:.7rem;color:var(--text-3);">${fmtDate(e.createdAt)}</span>
@@ -2127,7 +2198,7 @@
         const val = String(rawVal || "").trim();
         const dom = resolveDomain(val);
         if (dom) {
-          chip.innerHTML = `${ICONS.store} Negozio: <strong>${esc(resolveStore(val))}</strong> (${esc(dom)})`;
+          chip.innerHTML = `${getStoreFlag(dom, val, resolveStore(val))} Negozio: <strong>${esc(resolveStore(val))}</strong> (${esc(dom)})`;
           chip.style.display = "inline-flex";
         } else {
           chip.style.display = "none";
@@ -2283,7 +2354,7 @@
             <div class="modal-head">
               <div style="min-width:0;">
                 <h2 style="font-size:1rem;">${esc(p.name)}</h2>
-                <p class="muted" style="font-size:.78rem;">${esc(p.storeName)}${p.siteDomain ? ` • ${esc(p.siteDomain)}` : ""}</p>
+                <p class="muted" style="font-size:.78rem;">${getStoreFlag(p.siteDomain, p.url, p.storeName)} ${esc(p.storeName)}${p.siteDomain ? ` • ${esc(p.siteDomain)}` : ""}</p>
               </div>
               <button id="hm-close" class="icon-btn">${ICONS.close}</button>
             </div>
