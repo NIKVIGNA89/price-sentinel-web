@@ -510,6 +510,23 @@
       flex-shrink: 0;
     }
     .coupon-code-btn:hover { border-color: var(--green); color: var(--green-text); }
+    .partners-strip {
+      padding: 8px 10px; border-radius: 11px;
+      background: var(--purple-soft); color: var(--purple-text);
+      border: 1px solid rgba(124, 58, 237, 0.22);
+      font-size: 0.72rem; font-weight: 700; line-height: 1.35;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .partners-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .partner-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-size: 0.7rem; font-weight: 750;
+      text-decoration: none;
+    }
+    .partner-chip:hover { border-color: var(--purple); color: var(--purple-text); }
 
     .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; font-weight: 650; }
     .mpill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
@@ -736,6 +753,7 @@
       "Expert.it": "#f58220",
       "Samsung.com": "#1428a0",
       "Google Store": "#34a853",
+      "NVIDIA Marketplace": "#76b900",
       "Apple.com": "#a3aaae",
       "LDLC": "#0072ce",
       "AliExpress": "#e43225",
@@ -915,7 +933,7 @@
       const map = {
         "amazon.it": "Amazon.it", "amazon.de": "Amazon.de", "amazon.fr": "Amazon.fr", "amazon.es": "Amazon.es", "amazon.nl": "Amazon.nl", "amazon.com.be": "Amazon.be", "amazon.ie": "Amazon.ie", "amazon.co.uk": "Amazon.co.uk", "amazon.pl": "Amazon.pl", "amazon.se": "Amazon.se", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
         "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "ebay.de": "eBay.de", "ebay.fr": "eBay.fr", "ebay.es": "eBay.es", "ebay.com": "eBay.com", "trony.it": "Trony.it",
-        "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
+        "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store", "marketplace.nvidia.com": "NVIDIA Marketplace",
         "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power",
         "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress", "aliexpress.us": "AliExpress", "mediamarkt.de": "MediaMarkt.de", "mediamarkt.es": "MediaMarkt.es", "mediamarkt.nl": "MediaMarkt.nl", "mediamarkt.at": "MediaMarkt.at", "mediamarkt.be": "MediaMarkt.be", "saturn.de": "Saturn.de", "fnac.com": "Fnac.fr", "fnac.es": "Fnac.es", "fnac.pt": "Fnac.pt", "boulanger.com": "Boulanger.fr", "cdiscount.com": "Cdiscount.fr", "darty.com": "Darty.fr", "pccomponentes.com": "PcComponentes.es", "elcorteingles.es": "El Corte Inglés", "coolblue.nl": "Coolblue.nl", "coolblue.be": "Coolblue.be", "bol.com": "Bol.com", "alternate.de": "Alternate.de", "alternate.nl": "Alternate.nl", "alternate.fr": "Alternate.fr", "alternate.it": "Alternate.it", "cyberport.de": "Cyberport.de", "otto.de": "Otto.de", "mindfactory.de": "Mindfactory.de", "caseking.de": "Caseking.de", "worten.pt": "Worten.pt", "worten.es": "Worten.es", "pcdiga.com": "PCDIGA.pt",
       };
@@ -959,13 +977,18 @@
       if (/\.pt$/.test(host)) return "🇵🇹";
       if (/\.ch$/.test(host)) return "🇨🇭";
 
-      const pathCountry = pathname.match(/^\/(it|de|fr|es|nl|be|at|uk|gb|ie|pl|se|pt|ch|us)(?:[-_][a-z]{2})?(?:\/|$)/i)?.[1]?.toLowerCase();
       const pathMap = {
         it: "🇮🇹", de: "🇩🇪", fr: "🇫🇷", es: "🇪🇸", nl: "🇳🇱",
         be: "🇧🇪", at: "🇦🇹", uk: "🇬🇧", gb: "🇬🇧", ie: "🇮🇪",
         pl: "🇵🇱", se: "🇸🇪", pt: "🇵🇹", ch: "🇨🇭", us: "🇺🇸",
       };
-      if (pathCountry && pathMap[pathCountry]) return pathMap[pathCountry];
+      const pathLocaleMatch = pathname.match(/^\/([a-z]{2})(?:[-_]([a-z]{2}))?(?:\/|$)/i);
+      if (pathLocaleMatch) {
+        const region = (pathLocaleMatch[2] || "").toLowerCase();
+        const lang = (pathLocaleMatch[1] || "").toLowerCase();
+        if (region && pathMap[region]) return pathMap[region];
+        if (lang && pathMap[lang]) return pathMap[lang];
+      }
 
       if (/(?:^|\.)ldlc\.com$/.test(host)) return "🇫🇷";
       if (/(?:^|\.)(?:amazon|ebay)\.com$/.test(host)) return "🇺🇸";
@@ -1166,13 +1189,23 @@
       if (p.shipsToItaly === false) return { cls: "red", text: "NO SPED. ITALIA", isHit: false };
       if (p.lastStatus === "buying_options_only" && p.currentPrice == null) return { cls: "purple", text: "SOLO OPZIONI TERZE", isHit: false };
       if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
-      if (p.isThirdPartyOnly && p.currentPrice != null) {
-        const hit3p = tgt != null && p.currentPrice <= tgt;
-        return {
-          cls: hit3p ? "green" : "purple",
-          text: hit3p ? "TARGET (OPZIONI TERZE)" : (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI TERZE` : "OPZIONI TERZE"),
-          isHit: hit3p,
-        };
+      if (p.isThirdPartyOnly) {
+        const pCount = Array.isArray(p.partnerOffers) ? p.partnerOffers.length : 0;
+        const hit3p = tgt != null && p.currentPrice != null && p.currentPrice <= tgt;
+        if (pCount > 0) {
+          return {
+            cls: hit3p ? "green" : "purple",
+            text: hit3p ? "TARGET (RIVENDITORI)" : (pCount === 1 ? "1 RIVENDITORE" : `${pCount} RIVENDITORI`),
+            isHit: hit3p,
+          };
+        }
+        if (p.currentPrice != null) {
+          return {
+            cls: hit3p ? "green" : "purple",
+            text: hit3p ? "TARGET (OPZIONI TERZE)" : (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI TERZE` : "OPZIONI TERZE"),
+            isHit: hit3p,
+          };
+        }
       }
       if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt) return { cls: "green", text: "OBIETTIVO RAGGIUNTO", isHit: true };
       if (p.previousPrice != null && p.currentPrice != null && p.previousPrice > p.currentPrice) {
@@ -1320,6 +1353,20 @@
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
               </div>
 
+              ${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `
+                <div class="partners-strip">
+                  <div>🏪 <strong>Disponibile presso ${p.partnerOffers.length === 1 ? "altro store" : "altri store"}:</strong></div>
+                  <div class="partners-chips">
+                    ${p.partnerOffers.slice(0, 8).map((o) => {
+                      const lbl = `${esc(o.name)}${o.price != null ? ` • ${fmtEur(o.price)}` : ""}`;
+                      return o.url
+                        ? `<a class="partner-chip" href="${esc(o.url)}" target="_blank" rel="noopener">${lbl} ${ICONS.ext}</a>`
+                        : `<span class="partner-chip">${lbl}</span>`;
+                    }).join("")}
+                  </div>
+                </div>
+              ` : ""}
+
               ${p.coupon ? `
                 <div class="coupon-strip ${p.coupon.applicable ? "" : "ineligible"}">
                   <div style="min-width:0;flex:1;">
@@ -1340,7 +1387,8 @@
 
               <div class="meta-pills">
                 <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
-                ${p.isThirdPartyOnly ? `<span class="mpill third-party">Non disp. diretto • ${p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"}</span>` : ""}
+                ${p.availability === "out_of_stock" && p.currentPrice != null ? `<span class="mpill noship">Prezzo indicato • Non disponibile</span>` : ""}
+                ${p.isThirdPartyOnly ? `<span class="mpill third-party">${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `Disponibile presso ${p.partnerOffers.length === 1 ? "1 store" : `${p.partnerOffers.length} store`}` : `Non disp. diretto • ${p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"}`}</span>` : ""}
                 ${(() => {
                   const isForeignAmz = /(?:^|\.)amazon\.(?:de|fr|es|nl|com\.be|ie|co\.uk|pl|se)$/i.test(domain || "");
                   if (p.shipsToItaly === false) return `<span class="mpill noship">🚫 Non spedisce in Italia</span>`;
@@ -1533,6 +1581,7 @@
           if (e.couponCode) meta.push(`Buono: ${e.couponCode}`);
           if (e.shipsToItaly === false) meta.push("Sped. IT: No");
           else if (e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "")) meta.push("Sped. IT: Sì");
+          if (Array.isArray(e.partnerStores) && e.partnerStores.length) meta.push(`Rivenditori: ${e.partnerStores.map((o) => `${o.name}${o.price != null ? ` (${fmtEur(o.price)})` : ""}`).join(", ")}`);
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
           meta.push(`Crediti: ${e.creditsUsed || 0} cr`);
@@ -1871,6 +1920,7 @@
                           ${e.availabilityFound === "out_of_stock" ? `<span class="badge red">Esaurito</span>` : ""}
                           ${e.couponCode ? `<span class="badge green">🎟️ ${esc(e.couponCode)}</span>` : ""}
                           ${e.shipsToItaly === false ? `<span class="badge red">No sped. IT</span>` : e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "") ? `<span class="badge green">Sped. IT ✓</span>` : ""}
+                          ${Array.isArray(e.partnerStores) && e.partnerStores.length ? `<span class="badge purple">🏪 ${esc(e.partnerStores.map((o) => o.name).slice(0, 3).join(", "))}${e.partnerStores.length > 3 ? ` +${e.partnerStores.length - 3}` : ""}</span>` : ""}
                           <strong style="font-size:.82rem;">${getStoreFlag(e.siteDomain, e.url, e.storeName)} ${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -2177,6 +2227,8 @@
         p.coupon = null;
         p.shipsToItaly = null;
         p.deliveryLocation = null;
+        p.partnerOffers = [];
+        p.priceOnlyOutOfStock = false;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
