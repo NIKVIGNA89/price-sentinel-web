@@ -465,6 +465,27 @@
       font-size: 0.73rem; font-weight: 650; line-height: 1.35;
       display: flex; gap: 7px; align-items: flex-start;
     }
+    .coupon-strip {
+      padding: 8px 10px; border-radius: 11px;
+      background: var(--green-soft); color: var(--green-text);
+      border: 1px dashed var(--green);
+      font-size: 0.73rem; font-weight: 700; line-height: 1.35;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .coupon-strip.ineligible {
+      background: var(--amber-soft); color: var(--amber-text);
+      border-color: var(--amber);
+    }
+    .coupon-code-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 8px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem; font-weight: 850; letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+    .coupon-code-btn:hover { border-color: var(--green); color: var(--green-text); }
 
     .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; font-weight: 650; }
     .mpill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
@@ -709,6 +730,7 @@
       img: `<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
       send: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
       download: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      copy: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
       close: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
     };
 
@@ -822,7 +844,7 @@
       if (!h) return "Negozio Online";
       const map = {
         "amazon.it": "Amazon.it", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
-        "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "trony.it": "Trony.it",
+        "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "ebay.de": "eBay.de", "ebay.fr": "eBay.fr", "ebay.es": "eBay.es", "ebay.com": "eBay.com", "trony.it": "Trony.it",
         "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store",
         "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power",
         "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress", "aliexpress.us": "AliExpress",
@@ -1110,7 +1132,21 @@
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
               </div>
 
-              ${p.promoText ? `
+              ${p.coupon ? `
+                <div class="coupon-strip ${p.coupon.applicable ? "" : "ineligible"}">
+                  <div style="min-width:0;flex:1;">
+                    <div><strong>🎟️ Buono ${esc(p.coupon.discountLabel || "Sconto")}</strong>${p.coupon.minSpendNotMet && p.coupon.minSpend ? ` • Spesa min. ${fmtEur(p.coupon.minSpend)}` : ""}${p.coupon.expiresText ? ` • fino al ${esc(p.coupon.expiresText)}` : ""}</div>
+                    ${p.coupon.applicable && p.coupon.basePrice && p.coupon.finalPrice && p.coupon.basePrice > p.coupon.finalPrice
+                      ? `<div style="font-size:.69rem;opacity:.88;">Prezzo già scontato dal listino ${fmtEur(p.coupon.basePrice)}</div>`
+                      : ""}
+                  </div>
+                  ${p.coupon.code ? `
+                    <button type="button" class="coupon-code-btn" data-copy-coupon="${esc(p.coupon.code)}" title="Copia codice sconto">
+                      ${esc(p.coupon.code)} ${ICONS.copy}
+                    </button>
+                  ` : ""}
+                </div>
+              ` : p.promoText ? `
                 <div class="promo-strip">${ICONS.gift}<div><strong>Promo negozio:</strong> ${esc(p.promoText)}</div></div>
               ` : ""}
 
@@ -1143,6 +1179,19 @@
     }
 
     function bindCardActions() {
+      document.querySelectorAll("[data-copy-coupon]").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.stopPropagation();
+          const code = btn.dataset.copyCoupon;
+          if (!code) return;
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast(`Codice "${code}" copiato!`);
+          } catch {
+            prompt("Copia il codice sconto:", code);
+          }
+        });
+      });
       document.querySelectorAll("[data-action]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.dataset.id;
@@ -1284,6 +1333,7 @@
           const meta = [];
           if (e.priceFound != null) meta.push(`Prezzo: ${fmtEur(e.priceFound)}`);
           if (e.availabilityFound && e.availabilityFound !== "unknown") meta.push(`Disp: ${e.availabilityFound === "out_of_stock" ? "Esaurito" : "Disponibile"}`);
+          if (e.couponCode) meta.push(`Buono: ${e.couponCode}`);
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
           meta.push(`Crediti: ${e.creditsUsed || 0} cr`);
@@ -1617,6 +1667,7 @@
                           <span class="badge ${sm.badge}">${esc(sm.label)}</span>
                           ${e.repeatCount > 1 ? `<span class="badge accent">×${e.repeatCount}</span>` : ""}
                           ${e.availabilityFound === "out_of_stock" ? `<span class="badge red">Esaurito</span>` : ""}
+                          ${e.couponCode ? `<span class="badge green">🎟️ ${esc(e.couponCode)}</span>` : ""}
                           <strong style="font-size:.82rem;">${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1894,6 +1945,7 @@
         p.availability = "unknown";
         p.isThirdPartyOnly = false;
         p.thirdPartyOptionsCount = null;
+        p.coupon = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
