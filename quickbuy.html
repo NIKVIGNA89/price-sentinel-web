@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Acquisto Lampo — Price Sentinel</title>
+  <title>Carrello Rapido Amazon — Price Sentinel</title>
   <style>
     :root { color-scheme: light dark; }
     body {
@@ -12,11 +12,12 @@
       background: #0f172a; color: #f8fafc; padding: 20px; text-align: center;
     }
     .box {
-      max-width: 390px; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,.12);
+      max-width: 400px; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,.12);
       border-radius: 18px; padding: 24px 20px; box-shadow: 0 18px 40px rgba(0,0,0,.35);
     }
     h1 { margin: 0 0 8px; font-size: 1.15rem; }
-    p { margin: 0 0 16px; font-size: .88rem; color: #cbd5e1; line-height: 1.45; }
+    p { margin: 0 0 14px; font-size: .86rem; color: #cbd5e1; line-height: 1.45; }
+    .note { font-size: .75rem; color: #94a3b8; margin-top: 12px; }
     .btn {
       display: inline-block; width: 100%; box-sizing: border-box; padding: 12px 16px;
       border-radius: 12px; border: none; font-weight: 800; font-size: .92rem;
@@ -28,11 +29,11 @@
 </head>
 <body>
   <div class="box">
-    <h1>⚡ Acquisto Lampo Amazon</h1>
-    <p id="status">Invio richiesta al carrello Amazon...</p>
-    <form id="qb-form" method="POST" style="display:none;"></form>
-    <button id="btn-retry" type="button" class="btn btn-primary" style="display:none;">Aggiungi al carrello Amazon</button>
-    <a id="btn-fallback" class="btn btn-secondary" style="display:none;">Apri pagina prodotto su Amazon ↗</a>
+    <h1>⚡ Carrello Rapido Amazon</h1>
+    <p id="status">Reindirizzamento alla conferma carrello Amazon...</p>
+    <a id="btn-cart" class="btn btn-primary" style="display:none;">Aggiungi al carrello Amazon ⚡</a>
+    <a id="btn-fallback" class="btn btn-secondary" style="display:none;">Apri pagina / offerte su Amazon ↗</a>
+    <p class="note">Su smartphone Android, se l'app Amazon apre il carrello vuoto, apri questo link dal browser (Chrome) oppure usa "Apri pagina / offerte".</p>
   </div>
   <script>
     (function () {
@@ -42,8 +43,7 @@
       const oid = (params.get("oid") || "").trim();
       const asin = (params.get("asin") || "").trim().toUpperCase();
       const statusEl = document.getElementById("status");
-      const form = document.getElementById("qb-form");
-      const btnRetry = document.getElementById("btn-retry");
+      const btnCart = document.getElementById("btn-cart");
       const btnFallback = document.getElementById("btn-fallback");
 
       if (asin && /^[A-Z0-9]{10}$/.test(asin)) {
@@ -51,36 +51,21 @@
         btnFallback.style.display = "inline-block";
       }
 
-      if (!oid && !asin) {
-        statusEl.textContent = "Parametri offerta mancanti.";
-        return;
-      }
-
-      form.action = `https://${host}/gp/aws/cart/add.html`;
-      const addInput = (name, val) => {
-        const inp = document.createElement("input");
-        inp.type = "hidden";
-        inp.name = name;
-        inp.value = val;
-        form.appendChild(inp);
-      };
-
-      if (oid.length >= 16) {
-        addInput("OfferListingId.1", oid);
+      let cartUrl = null;
+      if (oid.length >= 24) {
+        cartUrl = `https://${host}/gp/aws/cart/add.html?OfferListingId.1=${encodeURIComponent(oid)}&Quantity.1=1`;
       } else if (/^[A-Z0-9]{10}$/.test(asin)) {
-        addInput("ASIN.1", asin);
-      } else {
-        statusEl.textContent = "Offerta non valida per l'aggiunta rapida.";
+        cartUrl = `https://${host}/gp/aws/cart/add.html?ASIN.1=${asin}&Quantity.1=1`;
+      }
+
+      if (!cartUrl) {
+        statusEl.textContent = "Parametri offerta mancanti o non validi.";
         return;
       }
-      addInput("Quantity.1", "1");
-      addInput("add", "add");
 
-      btnRetry.style.display = "inline-block";
-      btnRetry.addEventListener("click", () => form.submit());
-
-      // Auto-submit immediato (il POST resta nel browser evitando il deep-link rotto dell'app Amazon)
-      setTimeout(() => form.submit(), 120);
+      btnCart.href = cartUrl;
+      btnCart.style.display = "inline-block";
+      setTimeout(() => { window.location.href = cartUrl; }, 150);
     })();
   </script>
 </body>
