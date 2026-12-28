@@ -1373,9 +1373,18 @@
           };
         }
         if (p.currentPrice != null) {
+          const isUsed = p.thirdPartyCondition === "used" || p.isUsedOffer;
+          const hasUsed = p.hasUsedOptions || p.thirdPartyCondition === "new_and_used";
+          const lbl = hit3p
+            ? (isUsed ? "TARGET (USATO)" : "TARGET (OPZIONI TERZE)")
+            : isUsed
+              ? (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI (USATO)` : "SOLO USATO / TERZI")
+              : hasUsed
+                ? (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI (NUOVO/USATO)` : "OPZIONI (INCL. USATO)")
+                : (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI TERZE` : "OPZIONI TERZE");
           return {
             cls: hit3p ? "green" : "purple",
-            text: hit3p ? "TARGET (OPZIONI TERZE)" : (p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} OPZIONI TERZE` : "OPZIONI TERZE"),
+            text: lbl,
             isHit: hit3p,
           };
         }
@@ -1568,7 +1577,7 @@
                       ? `<span class="mpill third-party">⚠️ Venditore terzo${p.soldBy ? `: ${esc(p.soldBy.slice(0, 28))}` : ""}</span>`
                       : ""
                 ) : ""}
-                ${p.isThirdPartyOnly ? `<span class="mpill third-party">${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `Disponibile presso ${p.partnerOffers.length === 1 ? "1 store" : `${p.partnerOffers.length} store`}` : `Non disp. diretto • ${p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"}`}</span>` : ""}
+                ${p.isThirdPartyOnly ? `<span class="mpill third-party">${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `Disponibile presso ${p.partnerOffers.length === 1 ? "1 store" : `${p.partnerOffers.length} store`}` : (() => { const cnt = p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"; if (p.thirdPartyCondition === "used" || p.isUsedOffer) return `♻️ ${p.usedConditionLabel ? esc(p.usedConditionLabel) : "Usato / Ricond."} • ${cnt}`; if (p.hasUsedOptions || p.thirdPartyCondition === "new_and_used") return `Non disp. diretto • ${cnt} (incl. Usato)`; return `Non disp. diretto • ${cnt}`; })()}</span>` : ""}
                 ${(() => {
                   const isForeignAmz = /(?:^|\.)amazon\.(?:de|fr|es|nl|com\.be|ie|co\.uk|pl|se)$/i.test(domain || "");
                   if (p.shipsToItaly === false) return `<span class="mpill noship">🚫 Non spedisce in Italia</span>`;
@@ -1776,6 +1785,9 @@
           if (Array.isArray(e.partnerStores) && e.partnerStores.length) meta.push(`Rivenditori: ${e.partnerStores.map((o) => `${o.name}${o.price != null ? ` (${fmtEur(o.price)})` : ""}`).join(", ")}`);
           if (e.isSoldAndShippedByAmazon === true) meta.push("Venditore: Amazon diretto");
           else if (e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock") meta.push(`Venditore: Terzi${e.soldBy ? ` (${e.soldBy})` : ""}`);
+          if (e.isUsedOffer) meta.push("Condizione: Usato / Ricondizionato");
+          else if (e.hasUsedOptions) meta.push("Opzioni: Nuovo + Usato");
+          if (e.fallbackTrace) meta.push(`Fallback: ${e.fallbackTrace}`);
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
           meta.push(`Crediti: ${e.creditsUsed || 0} cr${e.creditsUsed > 0 && e.providerUsed ? ` (${formatProviderName(e.providerUsed)})` : ""}`);
@@ -2129,6 +2141,7 @@
                           ${e.shipsToItaly === false ? `<span class="badge red">No sped. IT</span>` : e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "") ? `<span class="badge green">Sped. IT ✓</span>` : ""}
                           ${Array.isArray(e.partnerStores) && e.partnerStores.length ? `<span class="badge purple">🏪 ${esc(e.partnerStores.map((o) => o.name).slice(0, 3).join(", "))}${e.partnerStores.length > 3 ? ` +${e.partnerStores.length - 3}` : ""}</span>` : ""}
                           ${e.isSoldAndShippedByAmazon === true ? `<span class="badge green">Amazon diretto ✓</span>` : e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock" ? `<span class="badge purple">Terzi${e.soldBy ? `: ${esc(e.soldBy.slice(0, 18))}` : ""}</span>` : ""}
+                          ${e.isUsedOffer ? `<span class="badge purple">♻️ Usato</span>` : e.hasUsedOptions ? `<span class="badge purple">♻️ Incl. Usato</span>` : ""}
                           <strong style="font-size:.82rem;display:inline-flex;align-items:center;gap:5px;">${renderStoreFlag(e.siteDomain, e.url, e.storeName)} ${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -2145,6 +2158,7 @@
                         ${e.httpStatus ? `<span>HTTP ${esc(e.httpStatus)}</span>` : ""}
                         ${e.creditsUsed > 0 ? `<span style="color:var(--accent-text);font-weight:800;">🪙 ${e.creditsUsed} cr${e.providerUsed ? ` (${esc(formatProviderName(e.providerUsed))})` : ""}</span>` : `<span>0 cr</span>`}
                         ${dur ? `<span>${dur}</span>` : ""}
+                        ${e.fallbackTrace ? `<span style="color:var(--amber);">Fallback: ${esc(e.fallbackTrace)}</span>` : ""}
                       </div>
                       ${e.errorMessage ? `
                         <details class="log-detail">
@@ -2443,6 +2457,10 @@
         p.shippedBy = null;
         p.lastCreditsUsed = null;
         p.lastCreditsProvider = null;
+        p.hasUsedOptions = false;
+        p.isUsedOffer = false;
+        p.thirdPartyCondition = null;
+        p.usedConditionLabel = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
