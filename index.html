@@ -1016,6 +1016,21 @@
       return `${f} ${clean}`;
     }
 
+    function formatProviderName(prov) {
+      const map = {
+        context_dev: "Context.dev",
+        firecrawl: "Firecrawl",
+        scrapingant: "ScrapingAnt",
+        scrape_do: "Scrape.do",
+        rapidapi: "RapidAPI",
+        scraperapi: "ScraperAPI",
+        scrapingbee: "ScrapingBee",
+        zenrows: "ZenRows",
+        custom: "API Custom",
+      };
+      return map[prov] || prov || "API";
+    }
+
     function showToast(msg, isError = false) {
       let el = document.getElementById("ps-toast");
       if (!el) { el = document.createElement("div"); el.id = "ps-toast"; document.body.appendChild(el); }
@@ -1388,6 +1403,13 @@
               <div class="meta-pills">
                 <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
                 ${p.availability === "out_of_stock" && p.currentPrice != null ? `<span class="mpill noship">Prezzo indicato • Non disponibile</span>` : ""}
+                ${/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "") && p.availability === "in_stock" && !p.isThirdPartyOnly ? (
+                  p.isSoldAndShippedByAmazon === true
+                    ? `<span class="mpill free">✅ Venduto e spedito da Amazon</span>`
+                    : p.isSoldAndShippedByAmazon === false
+                      ? `<span class="mpill third-party">⚠️ Venditore terzo${p.soldBy ? `: ${esc(p.soldBy.slice(0, 28))}` : ""}</span>`
+                      : ""
+                ) : ""}
                 ${p.isThirdPartyOnly ? `<span class="mpill third-party">${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `Disponibile presso ${p.partnerOffers.length === 1 ? "1 store" : `${p.partnerOffers.length} store`}` : `Non disp. diretto • ${p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"}`}</span>` : ""}
                 ${(() => {
                   const isForeignAmz = /(?:^|\.)amazon\.(?:de|fr|es|nl|com\.be|ie|co\.uk|pl|se)$/i.test(domain || "");
@@ -1556,7 +1578,7 @@
         lines.push("", "--- QUOTE API ---");
         for (const q of quotas) {
           const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
-          const pName = q.provider === "scrapingant" ? "ScrapingAnt" : q.provider === "scrape_do" ? "Scrape.do" : q.provider === "rapidapi" ? "RapidAPI" : q.provider;
+          const pName = formatProviderName(q.provider);
           lines.push(`${pName}: ${q.used} / ${q.limit} (${pct}% usati, ${q.remaining} rimasti)`);
         }
       }
@@ -1582,6 +1604,8 @@
           if (e.shipsToItaly === false) meta.push("Sped. IT: No");
           else if (e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "")) meta.push("Sped. IT: Sì");
           if (Array.isArray(e.partnerStores) && e.partnerStores.length) meta.push(`Rivenditori: ${e.partnerStores.map((o) => `${o.name}${o.price != null ? ` (${fmtEur(o.price)})` : ""}`).join(", ")}`);
+          if (e.isSoldAndShippedByAmazon === true) meta.push("Venditore: Amazon diretto");
+          else if (e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock") meta.push(`Venditore: Terzi${e.soldBy ? ` (${e.soldBy})` : ""}`);
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
           meta.push(`Crediti: ${e.creditsUsed || 0} cr`);
@@ -1852,7 +1876,7 @@
                     list.map((q) => {
                       const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
                       const barCls = pct >= 85 ? "crit" : pct >= 60 ? "warn" : "";
-                      const pLbl = q.provider === "scrapingant" ? "ScrapingAnt" : q.provider === "scrape_do" ? "Scrape.do" : q.provider === "rapidapi" ? "RapidAPI" : q.provider;
+                      const pLbl = formatProviderName(q.provider);
                       return `
                         <div style="background:var(--surface-2);border-radius:10px;padding:8px 10px;">
                           <div style="font-size:.71rem;font-weight:800;color:var(--text-2);text-transform:uppercase;">${esc(pLbl)}</div>
@@ -1921,6 +1945,7 @@
                           ${e.couponCode ? `<span class="badge green">🎟️ ${esc(e.couponCode)}</span>` : ""}
                           ${e.shipsToItaly === false ? `<span class="badge red">No sped. IT</span>` : e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "") ? `<span class="badge green">Sped. IT ✓</span>` : ""}
                           ${Array.isArray(e.partnerStores) && e.partnerStores.length ? `<span class="badge purple">🏪 ${esc(e.partnerStores.map((o) => o.name).slice(0, 3).join(", "))}${e.partnerStores.length > 3 ? ` +${e.partnerStores.length - 3}` : ""}</span>` : ""}
+                          ${e.isSoldAndShippedByAmazon === true ? `<span class="badge green">Amazon diretto ✓</span>` : e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock" ? `<span class="badge purple">Terzi${e.soldBy ? `: ${esc(e.soldBy.slice(0, 18))}` : ""}</span>` : ""}
                           <strong style="font-size:.82rem;">${getStoreFlag(e.siteDomain, e.url, e.storeName)} ${esc(e.storeName)}</strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -2229,6 +2254,9 @@
         p.deliveryLocation = null;
         p.partnerOffers = [];
         p.priceOnlyOutOfStock = false;
+        p.isSoldAndShippedByAmazon = null;
+        p.soldBy = null;
+        p.shippedBy = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
