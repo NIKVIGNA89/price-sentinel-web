@@ -542,6 +542,9 @@
     .mpill.target { background: var(--blue-soft); color: var(--blue-text); }
     .mpill.free { background: var(--green-soft); color: var(--green-text); }
     .mpill.noship { background: var(--red-soft); color: var(--red-text); font-weight: 800; }
+    .mpill.cost { background: var(--amber-soft); color: var(--amber); font-weight: 800; }
+    .run-cost-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; background: var(--amber-soft); color: var(--amber); }
+    .run-cost-chip.free { background: var(--green-soft); color: var(--green-text); }
 
     .deal-err {
       padding: 8px 10px; border-radius: 10px;
@@ -735,6 +738,13 @@
     ];
 
     const INTERVALS = [
+      { value: 0.5, label: "Ogni 30 secondi ⚡" },
+      { value: 1, label: "Ogni 1 minuto ⚡" },
+      { value: 2, label: "Ogni 2 minuti ⚡" },
+      { value: 5, label: "Ogni 5 minuti" },
+      { value: 10, label: "Ogni 10 minuti" },
+      { value: 15, label: "Ogni 15 minuti" },
+      { value: 20, label: "Ogni 20 minuti" },
       { value: 30, label: "Ogni 30 minuti" },
       { value: 60, label: "Ogni ora" },
       { value: 180, label: "Ogni 3 ore" },
@@ -742,6 +752,15 @@
       { value: 720, label: "Ogni 12 ore" },
       { value: 1440, label: "Ogni 24 ore" },
     ];
+
+    function fmtInterval(mins) {
+      const m = Number(mins || 60);
+      if (m < 1) return `Ogni ${Math.round(m * 60)} sec`;
+      if (m === 1) return "Ogni 1 min";
+      if (m < 60) return `Ogni ${m} min`;
+      if (m === 60) return "Ogni ora";
+      return `Ogni ${Math.round((m / 60) * 10) / 10} ore`;
+    }
 
     const STORE_COLORS = {
       "Amazon.it": "#ff9900",
@@ -1091,13 +1110,92 @@
       return map[prov] || prov || "API";
     }
 
+    function getProductLastCost(p) {
+      if (!p) return { known: false, credits: 0, provider: null };
+      if (p.lastCreditsUsed !== undefined && p.lastCreditsUsed !== null) {
+        return {
+          known: true,
+          credits: Math.max(0, Number(p.lastCreditsUsed) || 0),
+          provider: p.lastCreditsProvider || p.recentChecks?.[0]?.providerUsed || null,
+        };
+      }
+      const rc = Array.isArray(p.recentChecks) && p.recentChecks.length ? p.recentChecks[0] : null;
+      if (rc) {
+        return {
+          known: true,
+          credits: Math.max(0, Number(rc.creditsUsed) || 0),
+          provider: rc.providerUsed || null,
+        };
+      }
+      return { known: false, credits: 0, provider: null };
+    }
+
+    function getLastRunCostInfo(w) {
+      if (!w) return { total: 0, parts: [] };
+      const byProv = w.lastRunCreditsByProvider && typeof w.lastRunCreditsByProvider === "object"
+        ? w.lastRunCreditsByProvider
+        : null;
+      const parts = [];
+      let sum = 0;
+
+      if (byProv && Object.keys(byProv).length) {
+        for (const [prov, cr] of Object.entries(byProv)) {
+          const n = Number(cr) || 0;
+          if (n > 0) {
+            sum += n;
+            parts.push(`${formatProviderName(prov)}: ${n} cr`);
+          }
+        }
+      } else if (Array.isArray(w.scraperQuotas) && w.scraperQuotas.length) {
+        for (const q of w.scraperQuotas) {
+          const n = Number(q?.lastRunCost) || 0;
+          if (n > 0) {
+            sum += n;
+            parts.push(`${formatProviderName(q.provider)}: ${n} cr`);
+          }
+        }
+      }
+
+      const total = w.lastRunCreditsTotal !== undefined && w.lastRunCreditsTotal !== null
+        ? Math.max(0, Number(w.lastRunCreditsTotal) || 0)
+        : sum;
+      return { total, parts };
+    }
+
+    function buildUpdateCostToast(pollTarget) {
+      const w = stateData?.worker || {};
+      if (pollTarget?.productId) {
+        const prod = (stateData?.products || []).find((x) => x.id === pollTarget.productId);
+        const c = getProductLastCost(prod);
+        const label = prod?.storeName || pollTarget.storeName || "Prodotto";
+        if (c.known) {
+          if (c.credits > 0) {
+            const provTxt = c.provider ? ` (${formatProviderName(c.provider)})` : "";
+            return `Aggiornato ${label} • Costo: ${c.credits} cr${provTxt}`;
+          }
+          return `Aggiornato ${label} • Costo: 0 cr (Gratis)`;
+        }
+      }
+
+      const info = getLastRunCostInfo(w);
+      const count = Number(w.lastCheckedCount || 0);
+      const prefix = pollTarget?.type === "all" && count > 0
+        ? `Aggiornati ${count} prodotti`
+        : "Aggiornamento completato";
+      if (info.total > 0) {
+        const detail = info.parts.length ? ` (${info.parts.join(", ")})` : "";
+        return `${prefix} • Costo: ${info.total} cr${detail}`;
+      }
+      return `${prefix} • Costo: 0 cr (Gratis)`;
+    }
+
     function showToast(msg, isError = false) {
       let el = document.getElementById("ps-toast");
       if (!el) { el = document.createElement("div"); el.id = "ps-toast"; document.body.appendChild(el); }
       el.className = isError ? "err" : "";
       el.textContent = msg;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.remove(), 4200);
+      toastTimer = setTimeout(() => el.remove(), 5500);
     }
 
     async function ghFetch(path, init = {}) {
@@ -1170,7 +1268,7 @@
       }
     }
 
-    function startAutoPoll(initialLabel) {
+    function startAutoPoll(initialLabel, pollTarget = null) {
       stopAutoPoll();
       const startSha = stateSha;
       const triggeredAt = Date.now() - 3000;
@@ -1185,7 +1283,7 @@
           if (changed && stateSha !== startSha) {
             stopAutoPoll();
             render();
-            showToast("Tutti i dati sono stati aggiornati!");
+            showToast(buildUpdateCostToast(pollTarget));
             return;
           }
 
@@ -1202,7 +1300,7 @@
               stopAutoPoll();
               render();
               if (run.conclusion === "success") {
-                showToast("Controllo completato!");
+                showToast(buildUpdateCostToast(pollTarget));
               } else {
                 showToast(`Workflow terminato con errore (${run.conclusion}). Apri Stato → Log Actions.`, true);
               }
@@ -1245,7 +1343,7 @@
       render();
       try {
         await triggerWorkflow("monitor.yml", { force_all: "true" });
-        startAutoPoll(`Aggiornamento di tutti i ${stateData.products.length} prodotti avviato...`);
+        startAutoPoll(`Aggiornamento di tutti i ${stateData.products.length} prodotti avviato...`, { type: "all" });
       } catch (e) {
         stopAutoPoll();
         render();
@@ -1480,6 +1578,15 @@
                 })()}
                 ${p.shipsToItaly !== false ? (p.shippingCost === 0 ? `<span class="mpill free">Spedizione Gratis</span>` : p.shippingCost > 0 ? `<span class="mpill">Sped. +${fmtEur(p.shippingCost)}</span>` : "") : ""}
                 ${p.lowestPrice != null ? `<span class="mpill">Min: ${fmtEur(p.lowestPrice)}</span>` : ""}
+                ${(() => {
+                  const c = getProductLastCost(p);
+                  if (!c.known) return "";
+                  if (c.credits > 0) {
+                    const pTag = c.provider ? ` • ${esc(formatProviderName(c.provider))}` : "";
+                    return `<span class="mpill cost" title="Crediti consumati nell'ultimo aggiornamento">🪙 ${c.credits} cr${pTag}</span>`;
+                  }
+                  return `<span class="mpill free" title="Ultimo aggiornamento gratuito (0 crediti API)">⚡ 0 cr</span>`;
+                })()}
               </div>
 
               ${p.lastStatus && p.lastStatus !== "ok" && p.lastStatus !== "pending" && p.lastError ? `
@@ -1494,7 +1601,7 @@
                 ${ICONS.ext}
               </a>
               <div class="tools-row">
-                <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="Aggiorna questo prodotto">${ICONS.refresh}</button>
+                <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="${(() => { const c = getProductLastCost(p); return c.known ? `Aggiorna questo prodotto (ultimo: ${c.credits} cr${c.credits > 0 && c.provider ? ` su ${formatProviderName(c.provider)}` : ""})` : "Aggiorna questo prodotto"; })()}">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
                 <button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
                 <button class="tool-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>
@@ -1532,7 +1639,7 @@
             render();
             try {
               await triggerWorkflow("monitor.yml", { force_all: "false", product_id: id });
-              startAutoPoll(`Scansione "${prod.storeName}" in corso...`);
+              startAutoPoll(`Scansione "${prod.storeName}" in corso...`, { type: "single", productId: id, storeName: prod.storeName });
             } catch (e) {
               stopAutoPoll();
               render();
@@ -1634,6 +1741,7 @@
         `Ultimo controllo worker: ${fmtDate(w.lastRunAt)}`,
         `Filtro applicato: ${filterLbl}${logStoreFilter ? ` | Store: ${logStoreFilter}` : ""}`,
         `Prodotti monitorati: ${(stateData?.products || []).length}`,
+        (() => { const rc = getLastRunCostInfo(w); return `Costo ultimo aggiornamento: ${rc.total} cr${rc.parts.length ? ` (${rc.parts.join(", ")})` : " (Gratis)"}`; })(),
       ];
 
       if (quotas.length) {
@@ -1670,7 +1778,7 @@
           else if (e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock") meta.push(`Venditore: Terzi${e.soldBy ? ` (${e.soldBy})` : ""}`);
           if (e.extractionMethod) meta.push(`Metodo: ${e.extractionMethod}`);
           if (e.httpStatus) meta.push(`HTTP: ${e.httpStatus}`);
-          meta.push(`Crediti: ${e.creditsUsed || 0} cr`);
+          meta.push(`Crediti: ${e.creditsUsed || 0} cr${e.creditsUsed > 0 && e.providerUsed ? ` (${formatProviderName(e.providerUsed)})` : ""}`);
           if (dur) meta.push(`Durata: ${dur}`);
           lines.push(`  ${meta.join(" | ")}`);
           if (e.errorMessage) {
@@ -1890,6 +1998,7 @@
                   if (p.minDiscountPercent) flags.push(`Calo -${p.minDiscountPercent}%`);
                   if (p.alertOnAllTimeLow) flags.push("Minimo storico");
                   if (p.alertOnBackInStock) flags.push("Ritorno stock");
+                  flags.push(fmtInterval(p.checkIntervalMinutes || 60));
                   return `
                     <div class="rule-row">
                       <div style="min-width:0;flex:1;">
@@ -1925,6 +2034,13 @@
             <div class="kpi-card">
               <div class="kpi-lbl">Ultimo Controllo</div>
               <div class="kpi-val" style="font-size:.88rem;margin-top:6px;">${fmtDate(w.lastRunAt)}</div>
+              ${(() => {
+                const rc = getLastRunCostInfo(w);
+                if (!w.lastRunAt) return "";
+                return rc.total > 0
+                  ? `<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;"><span class="run-cost-chip">🪙 Ultimo giro: ${rc.total} cr</span>${rc.parts.length ? `<span style="font-size:.66rem;color:var(--text-3);">${esc(rc.parts.join(" • "))}</span>` : ""}</div>`
+                  : `<div style="margin-top:5px;"><span class="run-cost-chip free">⚡ Ultimo giro: 0 cr</span></div>`;
+              })()}
             </div>
             <div class="kpi-card" style="grid-column: 1 / -1;">
               <div class="kpi-lbl">Smart Routing</div>
@@ -1941,7 +2057,12 @@
                       const pLbl = formatProviderName(q.provider);
                       return `
                         <div style="background:var(--surface-2);border-radius:10px;padding:8px 10px;">
-                          <div style="font-size:.71rem;font-weight:800;color:var(--text-2);text-transform:uppercase;">${esc(pLbl)}</div>
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                            <span style="font-size:.71rem;font-weight:800;color:var(--text-2);text-transform:uppercase;">${esc(pLbl)}</span>
+                            ${Number(q.lastRunCost || 0) > 0
+                              ? `<span class="run-cost-chip">+${fmtN(q.lastRunCost)} cr</span>`
+                              : `<span style="font-size:.64rem;font-weight:700;color:var(--text-3);">0 cr</span>`}
+                          </div>
                           <div style="font-size:.98rem;font-weight:900;margin-top:2px;">
                             ${fmtN(q.used)} <span style="font-size:.74rem;font-weight:700;color:var(--text-3);">/ ${fmtN(q.limit)}</span>
                           </div>
@@ -2022,7 +2143,7 @@
                         ${e.priceFound != null ? `<span style="color:var(--green-text);">Prezzo: ${fmtEur(e.priceFound)}</span>` : ""}
                         ${e.extractionMethod ? `<span>Metodo: ${esc(e.extractionMethod)}</span>` : ""}
                         ${e.httpStatus ? `<span>HTTP ${esc(e.httpStatus)}</span>` : ""}
-                        ${e.creditsUsed > 0 ? `<span style="color:var(--accent-text);">${e.creditsUsed} cr</span>` : `<span>0 cr</span>`}
+                        ${e.creditsUsed > 0 ? `<span style="color:var(--accent-text);font-weight:800;">🪙 ${e.creditsUsed} cr${e.providerUsed ? ` (${esc(formatProviderName(e.providerUsed))})` : ""}</span>` : `<span>0 cr</span>`}
                         ${dur ? `<span>${dur}</span>` : ""}
                       </div>
                       ${e.errorMessage ? `
@@ -2257,8 +2378,9 @@
             <div class="field">
               <label for="pf-int">Frequenza controllo</label>
               <select id="pf-int" class="select">
-                ${INTERVALS.map((i) => `<option value="${i.value}" ${(p.checkIntervalMinutes || 60) === i.value ? "selected" : ""}>${i.label}</option>`).join("")}
+                ${INTERVALS.map((i) => `<option value="${i.value}" ${Number(p.checkIntervalMinutes || 60) === i.value ? "selected" : ""}>${i.label}</option>`).join("")}
               </select>
+              <div id="pf-int-hint" class="muted" style="font-size:.73rem;margin-top:5px;line-height:1.35;"></div>
             </div>
             <div class="form-grid-2">
               <div class="field">
@@ -2319,6 +2441,8 @@
         p.isSoldAndShippedByAmazon = null;
         p.soldBy = null;
         p.shippedBy = null;
+        p.lastCreditsUsed = null;
+        p.lastCreditsProvider = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
@@ -2348,6 +2472,24 @@
       };
       document.getElementById("pf-url")?.addEventListener("input", (e) => refreshUrlChip(e.target.value));
       if (isNew && modalPrefillUrl) refreshUrlChip(modalPrefillUrl);
+
+      const intEl = document.getElementById("pf-int");
+      const intHint = document.getElementById("pf-int-hint");
+      const updateIntHint = () => {
+        if (!intEl || !intHint) return;
+        const v = Number(intEl.value);
+        if (v < 5) {
+          intHint.style.color = "var(--amber)";
+          intHint.textContent = "⚡ Loop rapido interno nel worker (cron */5, fino a 4 min/ciclo). Ideale su store a 0 crediti; sulle chiamate API a pagamento resta attivo l'Auto-Throttle.";
+        } else if (v <= 20) {
+          intHint.style.color = "var(--text-3)";
+          intHint.textContent = "Controllo frequente tramite cron */5. Sui siti che usano API a pagamento l'Auto-Throttle limita comunque il consumo mensile.";
+        } else {
+          intHint.textContent = "";
+        }
+      };
+      updateIntHint();
+      intEl?.addEventListener("change", updateIntHint);
 
       document.getElementById("prod-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -2407,7 +2549,9 @@
           const nextTgt = targetVal ? Number(targetVal) : null;
           if (nextTgt !== p.targetPrice) { p.targetPrice = nextTgt; p.lastTargetAlertPrice = null; }
           p.minDiscountPercent = discVal ? Number(discVal) : null;
+          const prevInt = Number(p.checkIntervalMinutes || 60);
           p.checkIntervalMinutes = intervalVal;
+          if (intervalVal < prevInt) p.nextCheckAt = nowIso;
           p.alertOnBackInStock = document.getElementById("pf-stock").checked;
           p.alertOnAllTimeLow = document.getElementById("pf-low").checked;
           p.alertOnPromo = document.getElementById("pf-promo").checked;
@@ -2419,7 +2563,7 @@
           modalPrefillUrl = "";
           if (triggerId) {
             await triggerWorkflow("monitor.yml", { force_all: "false", product_id: triggerId }).catch(() => {});
-            startAutoPoll(`Rilevamento foto e prezzo su ${storeLabel}...`);
+            startAutoPoll(`Rilevamento foto e prezzo su ${storeLabel}...`, { type: "single", productId: triggerId, storeName: storeLabel });
           } else {
             render();
             showToast("Prodotto aggiornato.");
