@@ -759,6 +759,7 @@
       "Euronics.it": "#0047bb",
       "eBay.it": "#3665f3",
       "Trony.it": "#e30613",
+      "NextHS.it": "#e30613",
       "NextHS": "#e30613",
       "Expert.it": "#f58220",
       "Samsung.com": "#1428a0",
@@ -944,7 +945,7 @@
         "amazon.it": "Amazon.it", "amazon.de": "Amazon.de", "amazon.fr": "Amazon.fr", "amazon.es": "Amazon.es", "amazon.nl": "Amazon.nl", "amazon.com.be": "Amazon.be", "amazon.ie": "Amazon.ie", "amazon.co.uk": "Amazon.co.uk", "amazon.pl": "Amazon.pl", "amazon.se": "Amazon.se", "mediaworld.it": "MediaWorld.it", "unieuro.it": "Unieuro.it",
         "euronics.it": "Euronics.it", "ebay.it": "eBay.it", "ebay.de": "eBay.de", "ebay.fr": "eBay.fr", "ebay.es": "eBay.es", "ebay.com": "eBay.com", "trony.it": "Trony.it",
         "expert.it": "Expert.it", "samsung.com": "Samsung.com", "store.google.com": "Google Store", "marketplace.nvidia.com": "NVIDIA Marketplace",
-        "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power", "nexths.it": "NextHS",
+        "apple.com": "Apple.com", "ldlc.com": "LDLC", "bpm-power.com": "BPM-Power", "nexths.it": "NextHS.it",
         "eprice.it": "ePrice.it", "aliexpress.com": "AliExpress", "aliexpress.us": "AliExpress", "mediamarkt.de": "MediaMarkt.de", "mediamarkt.es": "MediaMarkt.es", "mediamarkt.nl": "MediaMarkt.nl", "mediamarkt.at": "MediaMarkt.at", "mediamarkt.be": "MediaMarkt.be", "saturn.de": "Saturn.de", "fnac.com": "Fnac.fr", "fnac.es": "Fnac.es", "fnac.pt": "Fnac.pt", "boulanger.com": "Boulanger.fr", "cdiscount.com": "Cdiscount.fr", "darty.com": "Darty.fr", "pccomponentes.com": "PcComponentes.es", "elcorteingles.es": "El Corte Inglés", "coolblue.nl": "Coolblue.nl", "coolblue.be": "Coolblue.be", "bol.com": "Bol.com", "alternate.de": "Alternate.de", "alternate.nl": "Alternate.nl", "alternate.fr": "Alternate.fr", "alternate.it": "Alternate.it", "cyberport.de": "Cyberport.de", "otto.de": "Otto.de", "mindfactory.de": "Mindfactory.de", "caseking.de": "Caseking.de", "worten.pt": "Worten.pt", "worten.es": "Worten.es", "pcdiga.com": "PCDIGA.pt",
       };
       if (map[h]) return map[h];
@@ -2266,7 +2267,7 @@
               </div>
               <div class="field">
                 <label for="pf-img">URL Immagine (opzionale)</label>
-                <input id="pf-img" class="input" value="${esc(p.imageUrl || "")}" placeholder="Presa in automatico dal link" />
+                <input id="pf-img" class="input" value="${esc((p.imageUrl && !String(p.imageUrl).startsWith("data:image/")) ? p.imageUrl : "")}" placeholder="${p.imageUrl && String(p.imageUrl).startsWith("data:image/") ? "Miniatura salvata (lascia vuoto per mantenerla)" : "Presa in automatico dal link"}" />
               </div>
             </div>
             <div class="switches-stack">
@@ -2396,8 +2397,13 @@
             p.lastError = null;
           }
           if (nameVal) { p.name = nameVal; p.manualNameOverride = true; }
-          p.imageUrl = imgVal || null;
-          p.manualImageOverride = Boolean(imgVal);
+          if (imgVal) {
+            p.imageUrl = imgVal;
+            p.manualImageOverride = true;
+          } else if (!(p.imageUrl && String(p.imageUrl).startsWith("data:image/"))) {
+            p.imageUrl = null;
+            p.manualImageOverride = false;
+          }
           const nextTgt = targetVal ? Number(targetVal) : null;
           if (nextTgt !== p.targetPrice) { p.targetPrice = nextTgt; p.lastTargetAlertPrice = null; }
           p.minDiscountPercent = discVal ? Number(discVal) : null;
