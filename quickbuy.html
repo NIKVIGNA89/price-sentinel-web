@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acquisto Lampo — Price Sentinel</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0f172a; color: #f8fafc; padding: 20px; text-align: center;
+    }
+    .box {
+      max-width: 390px; width: 100%; background: #1e293b; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px; padding: 24px 20px; box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.15rem; }
+    p { margin: 0 0 16px; font-size: .88rem; color: #cbd5e1; line-height: 1.45; }
+    .btn {
+      display: inline-block; width: 100%; box-sizing: border-box; padding: 12px 16px;
+      border-radius: 12px; border: none; font-weight: 800; font-size: .92rem;
+      cursor: pointer; text-decoration: none; margin-top: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; }
+    .btn-secondary { background: rgba(255,255,255,.1); color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>⚡ Acquisto Lampo Amazon</h1>
+    <p id="status">Invio richiesta al carrello Amazon...</p>
+    <form id="qb-form" method="POST" style="display:none;"></form>
+    <button id="btn-retry" type="button" class="btn btn-primary" style="display:none;">Aggiungi al carrello Amazon</button>
+    <a id="btn-fallback" class="btn btn-secondary" style="display:none;">Apri pagina prodotto su Amazon ↗</a>
+  </div>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const rawHost = (params.get("host") || "www.amazon.it").trim().toLowerCase();
+      const host = /^(?:[a-z0-9-]+\.)?amazon\.[a-z.]{2,6}$/i.test(rawHost) ? rawHost : "www.amazon.it";
+      const oid = (params.get("oid") || "").trim();
+      const asin = (params.get("asin") || "").trim().toUpperCase();
+      const statusEl = document.getElementById("status");
+      const form = document.getElementById("qb-form");
+      const btnRetry = document.getElementById("btn-retry");
+      const btnFallback = document.getElementById("btn-fallback");
+
+      if (asin && /^[A-Z0-9]{10}$/.test(asin)) {
+        btnFallback.href = `https://${host}/dp/${asin}${oid ? "?aod=1" : ""}`;
+        btnFallback.style.display = "inline-block";
+      }
+
+      if (!oid && !asin) {
+        statusEl.textContent = "Parametri offerta mancanti.";
+        return;
+      }
+
+      form.action = `https://${host}/gp/aws/cart/add.html`;
+      const addInput = (name, val) => {
+        const inp = document.createElement("input");
+        inp.type = "hidden";
+        inp.name = name;
+        inp.value = val;
+        form.appendChild(inp);
+      };
+
+      if (oid.length >= 16) {
+        addInput("OfferListingId.1", oid);
+      } else if (/^[A-Z0-9]{10}$/.test(asin)) {
+        addInput("ASIN.1", asin);
+      } else {
+        statusEl.textContent = "Offerta non valida per l'aggiunta rapida.";
+        return;
+      }
+      addInput("Quantity.1", "1");
+      addInput("add", "add");
+
+      btnRetry.style.display = "inline-block";
+      btnRetry.addEventListener("click", () => form.submit());
+
+      // Auto-submit immediato (il POST resta nel browser evitando il deep-link rotto dell'app Amazon)
+      setTimeout(() => form.submit(), 120);
+    })();
+  </script>
+</body>
+</html>

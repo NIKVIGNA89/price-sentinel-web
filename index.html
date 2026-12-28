@@ -536,18 +536,39 @@
       text-decoration: none;
     }
     .partner-chip:hover { border-color: var(--purple); color: var(--purple-text); }
-    .tp-offers-strip {
-      padding: 8px 10px; border-radius: 11px;
+    .tp-offers-dropdown {
+      border-radius: 11px;
       background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border);
-      font-size: 0.71rem; line-height: 1.35;
-      display: flex; flex-direction: column; gap: 5px;
+      font-size: 0.72rem; line-height: 1.35;
+      overflow: hidden;
     }
-    .tp-offers-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    .tp-offers-summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px;
       font-weight: 800; color: var(--purple-text);
     }
-    .tp-offers-list { display: flex; flex-direction: column; gap: 4px; }
+    .tp-offers-summary::-webkit-details-marker { display: none; }
+    .tp-offers-summary:hover { background: var(--purple-soft); }
+    .tp-offers-chevron {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.76rem; transition: transform 0.18s ease; flex-shrink: 0;
+    }
+    .tp-offers-dropdown[open] .tp-offers-chevron { transform: rotate(180deg); }
+    .tp-offers-body {
+      padding: 0 8px 8px;
+      display: flex; flex-direction: column; gap: 5px;
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+    }
+    .tp-offers-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+    .tp-offers-all-link {
+      display: block; text-align: center; padding: 5px 8px; border-radius: 8px;
+      font-size: 0.69rem; font-weight: 800; color: var(--purple-text);
+      background: var(--purple-soft); text-decoration: none; margin-top: 2px;
+    }
+    .tp-offers-all-link:hover { filter: brightness(0.96); }
     .tp-offer-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 4px 7px; border-radius: 8px;
@@ -573,7 +594,7 @@
       font-size: 0.76rem; font-weight: 900;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
-      text-decoration: none; white-space: nowrap;
+      text-decoration: none; white-space: nowrap; border: none; cursor: pointer;
     }
     .cta-quick:hover { filter: brightness(1.06); }
     .tp-offer-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -582,7 +603,7 @@
       padding: 2px 6px; border-radius: 6px;
       background: var(--amber-soft); color: var(--amber);
       font-size: 0.68rem; font-weight: 900; text-decoration: none;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      border: 1px solid rgba(245, 158, 11, 0.35); cursor: pointer;
     }
     .tp-quick-btn:hover { background: #f59e0b; color: #111827; }
 
@@ -1188,23 +1209,56 @@
       return p.url;
     }
 
-    function amazonQuickBuyUrl(p, explicitOid = null) {
+    function amazonQuickBuyData(p, explicitOid = null) {
       if (!p?.url) return null;
-      if (!explicitOid && p.quickBuyUrl && /^https?:\/\//i.test(p.quickBuyUrl)) return p.quickBuyUrl;
       try {
         const u = new URL(p.url);
-        if (!/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(u.hostname)) return null;
-        const origin = `${u.protocol}//${u.hostname}`;
+        const host = u.hostname.toLowerCase();
+        if (!/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(host)) return null;
         const oid = explicitOid || p.offerListingId || p.thirdPartyOffers?.[0]?.offerListingId || null;
+        const asinM = u.pathname.match(/\/(?:dp|gp\/product|gp\/offer-listing)\/([A-Z0-9]{10})/i);
+        const asin = asinM?.[1] ? asinM[1].toUpperCase() : null;
+
         if (oid && String(oid).length >= 16) {
-          return `${origin}/gp/aws/cart/add.html?OfferListingId.1=${encodeURIComponent(oid)}&Quantity.1=1`;
+          return { host, oid: String(oid), asin: asin || "" };
         }
-        if (!p.isThirdPartyOnly) {
-          const m = u.pathname.match(/\/(?:dp|gp\/product|gp\/offer-listing)\/([A-Z0-9]{10})/i);
-          if (m?.[1]) return `${origin}/gp/aws/cart/add.html?ASIN.1=${m[1].toUpperCase()}&Quantity.1=1`;
+        // Per sole opzioni terze senza OfferListingId reale NON usare ASIN.1 (darebbe carrello vuoto!)
+        if (!p.isThirdPartyOnly && asin) {
+          return { host, oid: "", asin };
         }
       } catch {}
       return null;
+    }
+
+    function submitAmazonQuickBuy(host, oid, asin) {
+      if (!host || !/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(host)) return;
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = `https://${host}/gp/aws/cart/add.html`;
+      form.target = "_blank";
+      form.style.display = "none";
+
+      const addField = (name, value) => {
+        const inp = document.createElement("input");
+        inp.type = "hidden";
+        inp.name = name;
+        inp.value = value;
+        form.appendChild(inp);
+      };
+
+      if (oid && oid.length >= 16) {
+        addField("OfferListingId.1", oid);
+      } else if (asin) {
+        addField("ASIN.1", asin);
+      } else {
+        return;
+      }
+      addField("Quantity.1", "1");
+      addField("add", "add");
+
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => form.remove(), 1200);
     }
 
     function getProductLastCost(p) {
@@ -1637,32 +1691,35 @@
               </div>
 
               ${p.isThirdPartyOnly && Array.isArray(p.thirdPartyOffers) && p.thirdPartyOffers.length ? `
-                <div class="tp-offers-strip">
-                  <div class="tp-offers-head">
-                    <span>🛒 Opzioni terze (${p.thirdPartyOptionsCount || p.thirdPartyOffers.length})</span>
-                    <a href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener" style="font-size:.66rem;color:var(--purple-text);text-decoration:underline;">Vedi tutte ↗</a>
+                <details class="tp-offers-dropdown">
+                  <summary class="tp-offers-summary">
+                    <span>🛒 Opzioni terze (${p.thirdPartyOptionsCount || p.thirdPartyOffers.length}) • da ${fmtEur(p.thirdPartyOffers[0]?.price ?? p.currentPrice)}</span>
+                    <span class="tp-offers-chevron">▾</span>
+                  </summary>
+                  <div class="tp-offers-body">
+                    <div class="tp-offers-list">
+                      ${p.thirdPartyOffers.slice(0, 10).map((o) => {
+                        const condIt = translateConditionIt(o.condition);
+                        const ico = o.isUsed ? "♻️" : "🆕";
+                        const shipTag = o.shippingCost === 0 ? " • Sped. gratis" : o.shippingCost > 0 ? ` • +${fmtEur(o.shippingCost)}` : "";
+                        const rowQb = o.offerListingId ? amazonQuickBuyData(p, o.offerListingId) : null;
+                        return `
+                          <div class="tp-offer-row">
+                            <a class="tp-offer-left" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;">
+                              <span class="tp-offer-cond">${ico} ${esc(condIt)}</span>
+                              ${o.seller || shipTag ? `<span class="tp-offer-seller">${esc(o.seller || "Venditore terzo")}${shipTag}</span>` : ""}
+                            </a>
+                            <span class="tp-offer-right">
+                              <span class="tp-offer-price">${fmtEur(o.price)}</span>
+                              ${rowQb ? `<button type="button" class="tp-quick-btn" data-quickbuy-host="${esc(rowQb.host)}" data-quickbuy-oid="${esc(rowQb.oid)}" data-quickbuy-asin="${esc(rowQb.asin)}" title="Acquisto lampo: aggiungi questa offerta al carrello Amazon">⚡</button>` : ""}
+                            </span>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                    <a class="tp-offers-all-link" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener">Vedi tutte le opzioni su Amazon ↗</a>
                   </div>
-                  <div class="tp-offers-list">
-                    ${p.thirdPartyOffers.slice(0, 5).map((o) => {
-                      const condIt = translateConditionIt(o.condition);
-                      const ico = o.isUsed ? "♻️" : "🆕";
-                      const shipTag = o.shippingCost === 0 ? " • Sped. gratis" : o.shippingCost > 0 ? ` • +${fmtEur(o.shippingCost)}` : "";
-                      const rowQuick = o.quickBuyUrl || (o.offerListingId ? amazonQuickBuyUrl(p, o.offerListingId) : null);
-                      return `
-                        <div class="tp-offer-row">
-                          <a class="tp-offer-left" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;">
-                            <span class="tp-offer-cond">${ico} ${esc(condIt)}</span>
-                            ${o.seller || shipTag ? `<span class="tp-offer-seller">${esc(o.seller || "Venditore terzo")}${shipTag}</span>` : ""}
-                          </a>
-                          <span class="tp-offer-right">
-                            <span class="tp-offer-price">${fmtEur(o.price)}</span>
-                            ${rowQuick ? `<a class="tp-quick-btn" href="${esc(rowQuick)}" target="_blank" rel="noopener" title="Acquisto lampo: metti questa offerta nel carrello Amazon">⚡</a>` : ""}
-                          </span>
-                        </div>
-                      `;
-                    }).join("")}
-                  </div>
-                </div>
+                </details>
               ` : ""}
 
               ${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `
@@ -1737,7 +1794,7 @@
               ${(() => {
                 const isAmzCard = /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "");
                 const qBuy = isAmzCard && p.availability === "in_stock" && p.currentPrice != null && p.shipsToItaly !== false
-                  ? amazonQuickBuyUrl(p)
+                  ? amazonQuickBuyData(p)
                   : null;
                 return `
                   <div class="cta-row">
@@ -1746,7 +1803,7 @@
                       ${renderStoreFlag(domain, p.url, p.storeName)}
                       ${ICONS.ext}
                     </a>
-                    ${qBuy ? `<a class="cta-quick" href="${esc(qBuy)}" target="_blank" rel="noopener" title="Acquisto lampo: aggiungi subito al carrello Amazon">⚡ Lampo</a>` : ""}
+                    ${qBuy ? `<button type="button" class="cta-quick" data-quickbuy-host="${esc(qBuy.host)}" data-quickbuy-oid="${esc(qBuy.oid)}" data-quickbuy-asin="${esc(qBuy.asin)}" title="Acquisto lampo: aggiungi al carrello Amazon (conferma 1-clic)">⚡ Lampo</button>` : ""}
                   </div>
                 `;
               })()}
@@ -1763,6 +1820,17 @@
     }
 
     function bindCardActions() {
+      document.querySelectorAll("[data-quickbuy-host]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          submitAmazonQuickBuy(
+            btn.dataset.quickbuyHost || "",
+            btn.dataset.quickbuyOid || "",
+            btn.dataset.quickbuyAsin || ""
+          );
+        });
+      });
       document.querySelectorAll("[data-copy-coupon]").forEach((btn) => {
         btn.addEventListener("click", async (ev) => {
           ev.stopPropagation();
