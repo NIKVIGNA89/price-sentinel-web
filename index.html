@@ -565,6 +565,26 @@
       background: var(--red-soft); padding: 3px 8px; border-radius: 8px;
       align-self: flex-start;
     }
+    .cta-row { display: flex; gap: 6px; width: 100%; }
+    .cta-row .cta-open { flex: 1; min-width: 0; }
+    .cta-quick {
+      height: 40px; padding: 0 11px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827;
+      font-size: 0.76rem; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+      text-decoration: none; white-space: nowrap;
+    }
+    .cta-quick:hover { filter: brightness(1.06); }
+    .tp-offer-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tp-quick-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 6px; border-radius: 6px;
+      background: var(--amber-soft); color: var(--amber);
+      font-size: 0.68rem; font-weight: 900; text-decoration: none;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .tp-quick-btn:hover { background: #f59e0b; color: #111827; }
 
     .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; font-weight: 650; }
     .mpill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
@@ -1168,6 +1188,25 @@
       return p.url;
     }
 
+    function amazonQuickBuyUrl(p, explicitOid = null) {
+      if (!p?.url) return null;
+      if (!explicitOid && p.quickBuyUrl && /^https?:\/\//i.test(p.quickBuyUrl)) return p.quickBuyUrl;
+      try {
+        const u = new URL(p.url);
+        if (!/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(u.hostname)) return null;
+        const origin = `${u.protocol}//${u.hostname}`;
+        const oid = explicitOid || p.offerListingId || p.thirdPartyOffers?.[0]?.offerListingId || null;
+        if (oid && String(oid).length >= 16) {
+          return `${origin}/gp/aws/cart/add.html?OfferListingId.1=${encodeURIComponent(oid)}&Quantity.1=1`;
+        }
+        if (!p.isThirdPartyOnly) {
+          const m = u.pathname.match(/\/(?:dp|gp\/product|gp\/offer-listing)\/([A-Z0-9]{10})/i);
+          if (m?.[1]) return `${origin}/gp/aws/cart/add.html?ASIN.1=${m[1].toUpperCase()}&Quantity.1=1`;
+        }
+      } catch {}
+      return null;
+    }
+
     function getProductLastCost(p) {
       if (!p) return { known: false, credits: 0, provider: null };
       if (p.lastCreditsUsed !== undefined && p.lastCreditsUsed !== null) {
@@ -1608,14 +1647,18 @@
                       const condIt = translateConditionIt(o.condition);
                       const ico = o.isUsed ? "♻️" : "🆕";
                       const shipTag = o.shippingCost === 0 ? " • Sped. gratis" : o.shippingCost > 0 ? ` • +${fmtEur(o.shippingCost)}` : "";
+                      const rowQuick = o.quickBuyUrl || (o.offerListingId ? amazonQuickBuyUrl(p, o.offerListingId) : null);
                       return `
-                        <a class="tp-offer-row" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener">
-                          <span class="tp-offer-left">
+                        <div class="tp-offer-row">
+                          <a class="tp-offer-left" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;">
                             <span class="tp-offer-cond">${ico} ${esc(condIt)}</span>
                             ${o.seller || shipTag ? `<span class="tp-offer-seller">${esc(o.seller || "Venditore terzo")}${shipTag}</span>` : ""}
+                          </a>
+                          <span class="tp-offer-right">
+                            <span class="tp-offer-price">${fmtEur(o.price)}</span>
+                            ${rowQuick ? `<a class="tp-quick-btn" href="${esc(rowQuick)}" target="_blank" rel="noopener" title="Acquisto lampo: metti questa offerta nel carrello Amazon">⚡</a>` : ""}
                           </span>
-                          <span class="tp-offer-price">${fmtEur(o.price)}</span>
-                        </a>
+                        </div>
                       `;
                     }).join("")}
                   </div>
@@ -1691,11 +1734,22 @@
             </div>
 
             <div class="deal-footer">
-              <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
-                <span>VAI SU ${esc((p.storeName || "STORE").toUpperCase())}</span>
-                ${renderStoreFlag(domain, p.url, p.storeName)}
-                ${ICONS.ext}
-              </a>
+              ${(() => {
+                const isAmzCard = /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "");
+                const qBuy = isAmzCard && p.availability === "in_stock" && p.currentPrice != null && p.shipsToItaly !== false
+                  ? amazonQuickBuyUrl(p)
+                  : null;
+                return `
+                  <div class="cta-row">
+                    <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
+                      <span>VAI SU ${esc((p.storeName || "STORE").toUpperCase())}</span>
+                      ${renderStoreFlag(domain, p.url, p.storeName)}
+                      ${ICONS.ext}
+                    </a>
+                    ${qBuy ? `<a class="cta-quick" href="${esc(qBuy)}" target="_blank" rel="noopener" title="Acquisto lampo: aggiungi subito al carrello Amazon">⚡ Lampo</a>` : ""}
+                  </div>
+                `;
+              })()}
               <div class="tools-row">
                 <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="${(() => { const c = getProductLastCost(p); return c.known ? `Aggiorna questo prodotto (ultimo: ${c.credits} cr${c.credits > 0 && c.provider ? ` su ${formatProviderName(c.provider)}` : ""})` : "Aggiorna questo prodotto"; })()}">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
@@ -2558,6 +2612,8 @@
         p.thirdPartyCondition = null;
         p.usedConditionLabel = null;
         p.thirdPartyOffers = [];
+        p.offerListingId = null;
+        p.quickBuyUrl = null;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
