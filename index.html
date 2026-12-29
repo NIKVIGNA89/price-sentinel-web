@@ -586,6 +586,33 @@
       background: var(--red-soft); padding: 3px 8px; border-radius: 8px;
       align-self: flex-start;
     }
+    .var-warn-note {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 850; color: var(--amber);
+      background: var(--amber-soft); padding: 4px 8px; border-radius: 8px;
+      align-self: flex-start; line-height: 1.3;
+    }
+    .ali-var-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 7px; border-radius: 8px; width: 100%; text-align: left;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; font-family: inherit;
+    }
+    .ali-var-row:hover { border-color: var(--accent); background: var(--surface-2); }
+    .ali-var-row.selected { border-color: var(--green); background: var(--green-soft); }
+    .ali-var-thumb {
+      width: 28px; height: 28px; border-radius: 6px; object-fit: cover;
+      flex-shrink: 0; background: #fff; border: 1px solid var(--border);
+    }
+    .ali-var-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+    .ali-var-name { font-size: 0.71rem; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ali-var-sub { font-size: 0.64rem; color: var(--text-3); }
+    .ali-var-price { font-size: 0.74rem; font-weight: 900; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+    .ali-var-pick {
+      font-size: 0.65rem; font-weight: 850; padding: 2px 6px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent-text); flex-shrink: 0;
+    }
+    .ali-var-row.selected .ali-var-pick { background: var(--green); color: #fff; }
     .cta-row { display: flex; gap: 6px; width: 100%; }
     .cta-row .cta-open { flex: 1; min-width: 0; }
     .cta-quick {
@@ -1480,6 +1507,9 @@
 
     function dealBadge(p) {
       const tgt = effectiveTarget(p);
+      if (p.variantSelectionRequired && Array.isArray(p.aliVariants) && p.aliVariants.length > 1) {
+        return { cls: "amber", text: `SCEGLI VARIANTE (${p.aliVariants.length})`, isHit: false };
+      }
       if (p.shipsToItaly === false) return { cls: "red", text: "NO SPED. ITALIA", isHit: false };
       if (p.lastStatus === "buying_options_only" && p.currentPrice == null) return { cls: "purple", text: "SOLO OPZIONI TERZE", isHit: false };
       if (p.availability === "out_of_stock") return { cls: "red", text: "ESAURITO", isHit: false };
@@ -1651,10 +1681,13 @@
               ${p.isThirdPartyOnly && /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "") ? `
                 <div class="oos-inline-note">🚫 Non disponibile / Esaurito • Solo opzioni terze</div>
               ` : ""}
+              ${p.variantSelectionRequired && Array.isArray(p.aliVariants) && p.aliVariants.length > 1 ? `
+                <div class="var-warn-note">⚠️ Copertina multi-prodotto (${p.aliVariants.length} varianti): scegli qui sotto quella esatta da monitorare</div>
+              ` : ""}
 
               <div class="price-box">
                 <div class="price-main">
-                  <span class="price-now">${p.isThirdPartyOnly && p.currentPrice != null ? `<span class="price-from-prefix">da</span>` : ""}${p.currentPrice == null && p.availability === "out_of_stock" ? `<span style="font-size:1.05rem;">Non disponibile</span>` : fmtEur(p.currentPrice)}</span>
+                  <span class="price-now">${(p.isThirdPartyOnly || p.variantSelectionRequired) && p.currentPrice != null ? `<span class="price-from-prefix">da</span>` : ""}${p.currentPrice == null && p.availability === "out_of_stock" ? `<span style="font-size:1.05rem;">Non disponibile</span>` : fmtEur(p.currentPrice)}</span>
                   ${showOld ? `<span class="price-old">${fmtEur(p.previousPrice)}</span>` : ""}
                 </div>
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
@@ -1694,6 +1727,33 @@
                 </details>
               ` : ""}
 
+              ${Array.isArray(p.aliVariants) && p.aliVariants.length > 1 ? `
+                <details class="tp-offers-dropdown" ${p.variantSelectionRequired ? "open" : ""}>
+                  <summary class="tp-offers-summary" style="${p.variantSelectionRequired ? "color:var(--amber);" : ""}">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.selectedVariantLabel ? `📦 Variante: ${esc(p.selectedVariantLabel)}` : `🎯 Scegli variante (${p.aliVariants.length})`}</span>
+                    <span class="tp-offers-chevron">▾</span>
+                  </summary>
+                  <div class="tp-offers-body">
+                    <div class="tp-offers-list">
+                      ${p.aliVariants.map((v) => {
+                        const isSel = String(p.selectedSkuId || "") === String(v.skuId);
+                        return `
+                          <button type="button" class="ali-var-row ${isSel ? "selected" : ""}" data-select-ali-var="${esc(p.id)}" data-sku-id="${esc(v.skuId)}">
+                            ${v.image ? `<img class="ali-var-thumb" src="${esc(v.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+                            <span class="ali-var-meta">
+                              <span class="ali-var-name">${esc(v.label)}</span>
+                              <span class="ali-var-sub">${v.inStock ? (v.quantity != null ? `Disp. (${v.quantity})` : "Disponibile") : "Esaurito"}</span>
+                            </span>
+                            <span class="ali-var-price">${v.price != null ? fmtEur(v.price) : "N/D"}</span>
+                            <span class="ali-var-pick">${isSel ? "✓ Attiva" : "Scegli"}</span>
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+                </details>
+              ` : ""}
+
               ${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `
                 <div class="partners-strip">
                   <div>🏪 <strong>Disponibile presso ${p.partnerOffers.length === 1 ? "altro store" : "altri store"}:</strong></div>
@@ -1728,6 +1788,7 @@
 
               <div class="meta-pills">
                 <span class="mpill target">Obiettivo: ${fmtEur(tgt)}</span>
+                ${p.selectedVariantLabel && !p.variantSelectionRequired ? `<span class="mpill" title="Variante AliExpress monitorata">📦 ${esc(p.selectedVariantLabel.slice(0, 34))}</span>` : ""}
                 ${p.availability === "out_of_stock" && p.currentPrice != null ? `<span class="mpill noship">Prezzo indicato • Non disponibile</span>` : ""}
                 ${/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "") && p.availability === "in_stock" && !p.isThirdPartyOnly ? (
                   p.isSoldAndShippedByAmazon === true
@@ -1791,7 +1852,65 @@
       }).join("")}</div>`;
     }
 
+    function applySelectedAliVariant(prod, skuId) {
+      if (!prod || !Array.isArray(prod.aliVariants)) return null;
+      const v = prod.aliVariants.find((x) => String(x.skuId) === String(skuId));
+      if (!v) return null;
+      const nowIso = new Date().toISOString();
+      prod.selectedSkuId = String(v.skuId);
+      prod.selectedVariantLabel = v.label;
+      prod.variantSelectionRequired = false;
+      prod.availability = v.inStock ? "in_stock" : "out_of_stock";
+      prod.currentPrice = v.price ?? null;
+      prod.previousPrice = v.previousPrice ?? null;
+      prod.lowestPrice = v.price ?? null;
+      prod.highestPrice = v.price ?? null;
+      prod.lastTargetAlertPrice = null;
+      if (v.image && !prod.manualImageOverride) {
+        prod.imageUrl = v.image;
+      }
+      if (prod.aliItemId) {
+        prod.url = `https://it.aliexpress.com/item/${prod.aliItemId}.html?skuId=${encodeURIComponent(v.skuId)}`;
+      } else if (/aliexpress\.[a-z]{2,3}\/item\/\d+\.html/i.test(prod.url || "")) {
+        try {
+          const u = new URL(prod.url);
+          u.searchParams.set("skuId", v.skuId);
+          prod.url = u.toString();
+        } catch {}
+      }
+      prod.history = v.price != null ? [{
+        recordedAt: nowIso,
+        price: v.price,
+        shippingCost: prod.shippingCost ?? null,
+        availability: prod.availability,
+        isThirdPartyOnly: false,
+      }] : [];
+      return v;
+    }
+
     function bindCardActions() {
+      document.querySelectorAll("[data-select-ali-var]").forEach((btn) => {
+        btn.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const id = btn.dataset.selectAliVar;
+          const skuId = btn.dataset.skuId;
+          const prod = stateData.products.find((x) => x.id === id);
+          if (!prod || !skuId) return;
+          if (String(prod.selectedSkuId || "") === String(skuId) && !prod.variantSelectionRequired) return;
+          btn.disabled = true;
+          const chosen = applySelectedAliVariant(prod, skuId);
+          if (!chosen) return;
+          try {
+            await saveState(`chore: seleziona variante ${chosen.label}`);
+            render();
+            showToast(`Variante bloccata: ${chosen.label} (${chosen.price != null ? fmtEur(chosen.price) : "N/D"}) • 0 cr`);
+          } catch (err) {
+            btn.disabled = false;
+            showToast("Errore salvataggio variante: " + err.message, true);
+          }
+        });
+      });
 
       document.querySelectorAll("[data-copy-coupon]").forEach((btn) => {
         btn.addEventListener("click", async (ev) => {
@@ -2569,6 +2688,15 @@
                 <input id="pf-disc" class="input" type="number" step="1" min="1" max="95" value="${p.minDiscountPercent ?? ""}" placeholder="Es. 15" />
               </div>
             </div>
+            ${!isNew && Array.isArray(p.aliVariants) && p.aliVariants.length > 1 ? `
+              <div class="field">
+                <label for="pf-ali-sku">Variante AliExpress da monitorare (${p.aliVariants.length} trovate)</label>
+                <select id="pf-ali-sku" class="select">
+                  <option value="">— Seleziona una variante —</option>
+                  ${p.aliVariants.map((v) => `<option value="${esc(v.skuId)}" ${String(p.selectedSkuId || "") === String(v.skuId) ? "selected" : ""}>${esc(v.label)} — ${v.price != null ? fmtEur(v.price) : "N/D"}${v.inStock ? "" : " (Esaurito)"}</option>`).join("")}
+                </select>
+              </div>
+            ` : ""}
             <div class="field">
               <label for="pf-int">Frequenza controllo</label>
               <select id="pf-int" class="select">
@@ -2738,6 +2866,14 @@
             p.storeName = resolveStore(editedUrl);
             p.siteDomain = resolveDomain(editedUrl);
             p.lastError = null;
+            p.selectedSkuId = null;
+            p.selectedVariantLabel = null;
+            p.variantSelectionRequired = false;
+            p.aliVariants = [];
+          }
+          const aliSkuEl = document.getElementById("pf-ali-sku");
+          if (aliSkuEl && aliSkuEl.value && String(aliSkuEl.value) !== String(p.selectedSkuId || "")) {
+            applySelectedAliVariant(p, aliSkuEl.value);
           }
           if (nameVal) { p.name = nameVal; p.manualNameOverride = true; }
           if (imgVal) {
