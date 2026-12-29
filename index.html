@@ -613,26 +613,6 @@
       background: var(--accent-soft); color: var(--accent-text); flex-shrink: 0;
     }
     .ali-var-row.selected .ali-var-pick { background: var(--green); color: #fff; }
-    .cta-row { display: flex; gap: 6px; width: 100%; }
-    .cta-row .cta-open { flex: 1; min-width: 0; }
-    .cta-quick {
-      height: 40px; padding: 0 11px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827;
-      font-size: 0.76rem; font-weight: 900;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
-      text-decoration: none; white-space: nowrap; border: none; cursor: pointer;
-    }
-    .cta-quick:hover { filter: brightness(1.06); }
-    .tp-offer-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .tp-quick-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 2px 6px; border-radius: 6px;
-      background: var(--amber-soft); color: var(--amber);
-      font-size: 0.68rem; font-weight: 900; text-decoration: none;
-      border: 1px solid rgba(245, 158, 11, 0.35); cursor: pointer;
-    }
-    .tp-quick-btn:hover { background: #f59e0b; color: #111827; }
 
     .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; font-weight: 650; }
     .mpill { padding: 4px 8px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
@@ -1236,28 +1216,6 @@
       return p.url;
     }
 
-    function amazonCartAddUrl(p, explicitOid = null) {
-      if (!p?.url) return null;
-      try {
-        const u = new URL(p.url);
-        const host = u.hostname.toLowerCase();
-        if (!/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(host)) return null;
-        const origin = `${u.protocol}//${host}`;
-        const oid = explicitOid || p.offerListingId || p.thirdPartyOffers?.[0]?.offerListingId || null;
-        const asinM = u.pathname.match(/\/(?:dp|gp\/product|gp\/offer-listing)\/([A-Z0-9]{10})/i);
-        const asin = asinM?.[1] ? asinM[1].toUpperCase() : null;
-
-        if (oid && String(oid).length >= 24) {
-          return `${origin}/gp/aws/cart/add.html?OfferListingId.1=${encodeURIComponent(String(oid))}&Quantity.1=1`;
-        }
-        // Per sole opzioni terze senza OfferListingId reale NON usare ASIN.1 (Amazon darebbe carrello vuoto!)
-        if (!p.isThirdPartyOnly && asin) {
-          return `${origin}/gp/aws/cart/add.html?ASIN.1=${asin}&Quantity.1=1`;
-        }
-      } catch {}
-      return null;
-    }
-
     function getProductLastCost(p) {
       if (!p) return { known: false, credits: 0, provider: null };
       if (p.lastCreditsUsed !== undefined && p.lastCreditsUsed !== null) {
@@ -1705,20 +1663,14 @@
                         const condIt = translateConditionIt(o.condition);
                         const ico = o.isUsed ? "♻️" : "🆕";
                         const shipTag = o.shippingCost === 0 ? " • Sped. gratis" : o.shippingCost > 0 ? ` • +${fmtEur(o.shippingCost)}` : "";
-                        const rowCartUrl = o.offerListingId ? amazonCartAddUrl(p, o.offerListingId) : null;
                         return `
-                          <div class="tp-offer-row">
-                            <a class="tp-offer-left" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;flex:1;">
+                          <a class="tp-offer-row" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener">
+                            <span class="tp-offer-left">
                               <span class="tp-offer-cond">${ico} ${esc(condIt)}</span>
                               ${o.seller || shipTag ? `<span class="tp-offer-seller">${esc(o.seller || "Venditore terzo")}${shipTag}</span>` : ""}
-                            </a>
-                            <span class="tp-offer-right">
-                              <span class="tp-offer-price">${fmtEur(o.price)}</span>
-                              ${rowCartUrl
-                                ? `<a class="tp-quick-btn" href="${esc(rowCartUrl)}" target="_blank" rel="noopener" title="Apre la conferma Aggiungi al carrello Amazon per questa specifica offerta">⚡</a>`
-                                : `<a class="tp-quick-btn" href="${esc(amazonOffersUrl(p))}" target="_blank" rel="noopener" style="background:var(--surface-2);color:var(--text-2);border-color:var(--border);" title="Apri le opzioni su Amazon (Amazon non ha esposto l'ID carrello diretto per questa offerta)">↗</a>`}
                             </span>
-                          </div>
+                            <span class="tp-offer-price">${fmtEur(o.price)}</span>
+                          </a>
                         `;
                       }).join("")}
                     </div>
@@ -1824,22 +1776,11 @@
             </div>
 
             <div class="deal-footer">
-              ${(() => {
-                const isAmzCard = /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "");
-                const qBuyUrl = isAmzCard && p.availability === "in_stock" && p.currentPrice != null && p.shipsToItaly !== false
-                  ? amazonCartAddUrl(p)
-                  : null;
-                return `
-                  <div class="cta-row">
-                    <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
-                      <span>VAI SU ${esc((p.storeName || "STORE").toUpperCase())}</span>
-                      ${renderStoreFlag(domain, p.url, p.storeName)}
-                      ${ICONS.ext}
-                    </a>
-                    ${qBuyUrl ? `<a class="cta-quick" href="${esc(qBuyUrl)}" target="_blank" rel="noopener" title="Apre la conferma Aggiungi al carrello Amazon (da browser)">⚡ Carrello</a>` : ""}
-                  </div>
-                `;
-              })()}
+              <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
+                <span>VAI SU ${esc((p.storeName || "STORE").toUpperCase())}</span>
+                ${renderStoreFlag(domain, p.url, p.storeName)}
+                ${ICONS.ext}
+              </a>
               <div class="tools-row">
                 <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="${(() => { const c = getProductLastCost(p); return c.known ? `Aggiorna questo prodotto (ultimo: ${c.credits} cr${c.credits > 0 && c.provider ? ` su ${formatProviderName(c.provider)}` : ""})` : "Aggiorna questo prodotto"; })()}">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
@@ -2770,8 +2711,8 @@
         p.thirdPartyCondition = null;
         p.usedConditionLabel = null;
         p.thirdPartyOffers = [];
-        p.offerListingId = null;
-        p.quickBuyUrl = null;
+        delete p.offerListingId;
+        delete p.quickBuyUrl;
         p.lastStatus = "pending";
         p.lastError = null;
         p.lastTargetAlertPrice = null;
