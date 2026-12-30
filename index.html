@@ -864,37 +864,6 @@
     }
     .freq-opt.fast:not(.active) { border-color: rgba(217, 119, 6, 0.45); background: var(--amber-soft); color: var(--amber-text); }
 
-    .aff-disclosure {
-      margin: 26px auto 10px; padding: 14px 16px; border-radius: 14px;
-      background: var(--surface); border: 1px solid var(--border);
-      font-size: 0.74rem; line-height: 1.5; color: var(--text-2); text-align: center;
-    }
-    .aff-disclosure strong { color: var(--text); }
-    .public-hero {
-      margin-bottom: 14px; padding: 15px 16px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(255, 90, 31, 0.13), rgba(16, 185, 129, 0.08));
-      border: 1px solid var(--border-strong);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .public-hero h2 { margin: 0; font-size: 1.04rem; font-weight: 900; }
-    .public-hero p { margin: 3px 0 0; font-size: 0.78rem; color: var(--text-2); }
-    .public-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .share-preview-box {
-      width: 100%; min-height: 156px; padding: 12px; border-radius: 12px;
-      border: 1px solid var(--border-strong); background: var(--surface-2);
-      color: var(--text); font-family: inherit; font-size: 0.8rem; line-height: 1.48;
-      resize: vertical;
-    }
-    .share-actions-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;
-    }
-    .aff-badge-inline {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: 999px;
-      background: var(--green-soft); color: var(--green-text);
-      font-size: 0.68rem; font-weight: 850;
-    }
-
     #ps-toast {
       position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 80;
@@ -1069,14 +1038,31 @@
       logout: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
       warn: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
       img: `<svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
-      share: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
       send: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
       download: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
       copy: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
       close: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
     };
 
-    let cfg = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    try {
+      const spClean = new URLSearchParams(location.search);
+      if (spClean.has("public") && history.replaceState) {
+        spClean.delete("public");
+        const cleanQs = spClean.toString();
+        history.replaceState(null, "", location.pathname + (cleanQs ? `?${cleanQs}` : "") + location.hash);
+      }
+    } catch {}
+
+    let cfg = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return parsed && typeof parsed === "object" && parsed.repo && parsed.token ? parsed : null;
+      } catch {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return null;
+      }
+    })();
+    let bootError = null;
     let themeMode = localStorage.getItem(THEME_KEY) || "system";
     if (!["system", "dark", "light"].includes(themeMode)) themeMode = "system";
 
@@ -1094,20 +1080,6 @@
     let modalProduct = null;
     let historyModal = null;
     let intervalModalProductId = null;
-    let shareModalProductId = null;
-    const PUBLIC_SHOWCASE = (() => {
-      try {
-        const sp = new URLSearchParams(location.search);
-        const raw = (sp.get("public") || "").trim();
-        if (!raw || !raw.includes("/")) return null;
-        const [repoPart, branchPart] = raw.split("@");
-        if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoPart)) return null;
-        return { repo: repoPart, branch: (branchPart || "main").trim() || "main" };
-      } catch {
-        return null;
-      }
-    })();
-    const isPublicMode = Boolean(PUBLIC_SHOWCASE);
     let pollingBanner = null;
     let pollInterval = null;
     let toastTimer = null;
@@ -1149,7 +1121,7 @@
     }
 
     function base64ToUtf8(b64) {
-      const bin = atob(b64.replace(/\n/g, ""));
+      const bin = atob(String(b64 || "").replace(/\s+/g, ""));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
@@ -1382,187 +1354,16 @@
       return s;
     }
 
-    const AMAZON_HOST_CC = {
-      "amazon.it": "it", "amazon.de": "de", "amazon.fr": "fr", "amazon.es": "es",
-      "amazon.nl": "nl", "amazon.com.be": "be", "amazon.be": "be", "amazon.ie": "ie",
-      "amazon.co.uk": "uk", "amazon.pl": "pl", "amazon.se": "se", "amazon.com": "com",
-    };
-
-    function parseAffTagMap(raw) {
-      const map = {};
-      if (!raw) return map;
-      if (typeof raw === "object" && !Array.isArray(raw)) {
-        for (const [k, v] of Object.entries(raw)) {
-          const ck = String(k || "").trim().toLowerCase();
-          const cv = String(v || "").trim();
-          if (ck && cv) map[ck] = cv;
-        }
-        return map;
-      }
-      for (const part of String(raw).split(/[,;\n]+/)) {
-        const trimmed = part.trim();
-        if (!trimmed) continue;
-        const sep = trimmed.includes(":") ? ":" : trimmed.includes("=") ? "=" : null;
-        if (!sep) continue;
-        const [k, ...rest] = trimmed.split(sep);
-        const ck = String(k || "").trim().toLowerCase().replace(/^amazon\./, "");
-        const cv = rest.join(sep).trim();
-        if (ck && cv) map[ck] = cv;
-      }
-      return map;
-    }
-
-    function getAffiliateCfg() {
-      const a = stateData?.affiliate || {};
-      const w = stateData?.worker || {};
-      const amazonTag = String(a.amazonTag || w.defaultAmazonTag || "").trim();
-      const amazonTags = parseAffTagMap(a.amazonTags || "");
-      if (amazonTag && !amazonTags.it) amazonTags.it = amazonTag;
-      return {
-        amazonTag,
-        amazonTags,
-        includeCartButton: Boolean(a.includeCartButton),
-        channelHandle: String(a.channelHandle || "").trim(),
-        showcaseTitle: String(a.showcaseTitle || "").trim(),
-        publicChannelConfigured: Boolean(w.publicChannelConfigured),
-      };
-    }
-
-    function getChannelJoinUrl(handle) {
-      const h = String(handle || "").trim();
-      if (!h) return null;
-      if (/^https?:\/\/t\.me\//i.test(h)) return h;
-      const clean = h.replace(/^@+/, "");
-      if (/^[A-Za-z0-9_]{4,}$/.test(clean)) return `https://t.me/${clean}`;
-      return null;
-    }
-
-    function getAmazonTagForUrl(rawUrl) {
-      if (!rawUrl) return null;
-      try {
-        const host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, "");
-        const cc = AMAZON_HOST_CC[host];
-        if (!cc) return null;
-        const aff = getAffiliateCfg();
-        return aff.amazonTags[cc] || (cc === "it" ? aff.amazonTag : "") || null;
-      } catch {
-        return null;
-      }
-    }
-
-    function buildStoreOutboundUrl(p) {
-      if (!p?.url) return "#";
-      const src = p.resolvedAmazonUrl && /^https?:\/\/(?:www\.)?amazon\.[a-z.]{2,6}\//i.test(p.resolvedAmazonUrl)
-        ? p.resolvedAmazonUrl
-        : p.url;
-      try {
-        const u = new URL(src);
-        const host = u.hostname.toLowerCase().replace(/^www\./, "");
-        if (!/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(host)) return p.url;
-        const tag = getAmazonTagForUrl(src);
-        const m = u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|gp\/offer-listing)\/([A-Z0-9]{10})(?:[/?#]|$)/i);
-        if (m?.[1]) {
-          const clean = new URL(`https://www.${host}/dp/${m[1].toUpperCase()}`);
-          if (tag) clean.searchParams.set("tag", tag);
-          return clean.toString();
-        }
-        for (const k of ["tag", "linkCode", "linkId", "ascsubtag", "creative", "creativeASIN", "camp", "ref", "ref_"]) {
-          u.searchParams.delete(k);
-        }
-        if (tag) u.searchParams.set("tag", tag);
-        return u.toString();
-      } catch {
-        return p.url;
-      }
-    }
-
-    function buildAmazonCartUrl(p) {
-      const aff = getAffiliateCfg();
-      if (!aff.includeCartButton || p.isThirdPartyOnly || p.availability === "out_of_stock" || p.shipsToItaly === false) return null;
-      const src = p.resolvedAmazonUrl || p.url;
-      if (!src) return null;
-      try {
-        const u = new URL(src);
-        const host = u.hostname.toLowerCase().replace(/^www\./, "");
-        const tag = getAmazonTagForUrl(src);
-        if (!tag) return null;
-        const m = u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?#]|$)/i);
-        if (!m?.[1]) return null;
-        const cu = new URL(`https://www.${host}/gp/aws/cart/add.html`);
-        cu.searchParams.set("AssociateTag", tag);
-        cu.searchParams.set("ASIN.1", m[1].toUpperCase());
-        cu.searchParams.set("Quantity.1", "1");
-        return cu.toString();
-      } catch {
-        return null;
-      }
-    }
-
     function amazonOffersUrl(p) {
-      const src = p?.resolvedAmazonUrl || p?.url;
-      if (!src) return "#";
+      if (!p?.url) return "#";
       try {
-        const u = new URL(src);
-        const host = u.hostname.toLowerCase().replace(/^www\./, "");
-        if (/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(host)) {
+        const u = new URL(p.url);
+        if (/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(u.hostname)) {
           const m = u.pathname.match(/\/(?:dp|gp\/product|gp\/offer-listing)\/([A-Z0-9]{10})/i);
-          if (m?.[1]) {
-            const out = new URL(`https://www.${host}/dp/${m[1].toUpperCase()}`);
-            out.searchParams.set("aod", "1");
-            const tag = getAmazonTagForUrl(src);
-            if (tag) out.searchParams.set("tag", tag);
-            return out.toString();
-          }
+          if (m?.[1]) return `${u.protocol}//${u.hostname}/dp/${m[1].toUpperCase()}?aod=1`;
         }
       } catch {}
-      return p?.url || "#";
-    }
-
-    function buildShareOfferText(p) {
-      const aff = getAffiliateCfg();
-      const outUrl = buildStoreOutboundUrl(p);
-      const isAmz = /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(String(p.siteDomain || "")) || Boolean(p.resolvedAmazonUrl);
-      const hasTag = Boolean(getAmazonTagForUrl(outUrl));
-      const disc = p.previousPrice && p.currentPrice && p.previousPrice > p.currentPrice
-        ? Math.round(((p.previousPrice - p.currentPrice) / p.previousPrice) * 100)
-        : null;
-      const lines = [];
-      lines.push(disc && disc >= 10
-        ? `🔥 OFFERTA -${disc}% su ${p.storeName || "Store"}`
-        : `🔥 OFFERTA su ${p.storeName || "Store"}`);
-      lines.push("");
-      lines.push(p.name || "Prodotto");
-      if (p.selectedVariantLabel && !p.variantSelectionRequired) {
-        lines.push(`📦 Variante: ${p.selectedVariantLabel}`);
-      }
-      if (p.currentPrice != null) {
-        const pref = p.isThirdPartyOnly ? "da " : "";
-        const prevPart = p.previousPrice && p.previousPrice > p.currentPrice ? ` (invece di ${fmtEur(p.previousPrice)})` : "";
-        lines.push(`💶 ${pref}${fmtEur(p.currentPrice)}${prevPart}`);
-      }
-      if (p.coupon?.applicable && p.coupon?.summary) {
-        lines.push(`🎟️ ${p.coupon.summary}`);
-      } else if (p.promoText) {
-        lines.push(`🎁 ${p.promoText}`);
-      }
-      if (isAmz && p.isSoldAndShippedByAmazon === true && !p.isThirdPartyOnly) {
-        lines.push("✅ Venduto e spedito da Amazon");
-      } else if (p.shippingCost === 0) {
-        lines.push("🚚 Spedizione gratuita");
-      }
-      lines.push("");
-      lines.push(`👉 ${outUrl}`);
-      const cartUrl = buildAmazonCartUrl(p);
-      if (cartUrl) {
-        lines.push(`➕ Carrello diretto (90gg): ${cartUrl}`);
-      }
-      lines.push("");
-      lines.push(`🕒 Prezzo rilevato: ${fmtDate(p.lastCheckedAt || new Date().toISOString())} (soggetto a variazioni)`);
-      const foot = [];
-      if (hasTag) foot.push("#adv");
-      if (aff.channelHandle) foot.push(aff.channelHandle);
-      if (foot.length) lines.push(foot.join(" • "));
-      return lines.join("\n");
+      return p.url;
     }
 
     function getProductLastCost(p) {
@@ -1653,8 +1454,23 @@
       toastTimer = setTimeout(() => el.remove(), 5500);
     }
 
-    async function ghFetch(path, init = {}) {
-      const resp = await fetch(`https://api.github.com/repos/${cfg.repo}${path}`, {
+    async function fetchWithTimeout(url, init = {}, timeoutMs = 15000) {
+      const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ac ? setTimeout(() => ac.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, ac ? { ...init, signal: ac.signal } : init);
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error(`Timeout connessione a GitHub (${Math.round(timeoutMs / 1000)}s). Controlla la rete e premi Riprova.`);
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function ghFetch(path, init = {}, timeoutMs = 15000) {
+      const resp = await fetchWithTimeout(`https://api.github.com/repos/${cfg.repo}${path}`, {
         ...init,
         headers: {
           Accept: "application/vnd.github+json",
@@ -1662,7 +1478,7 @@
           "X-GitHub-Api-Version": "2022-11-28",
           ...(init.headers || {}),
         },
-      });
+      }, timeoutMs);
       if (resp.status === 204) return null;
       const body = await resp.json().catch(() => ({}));
       if (!resp.ok) throw new Error(body.message || `Errore GitHub HTTP ${resp.status}`);
@@ -1670,24 +1486,20 @@
     }
 
     async function loadState(silent = false) {
-      if (isPublicMode && PUBLIC_SHOWCASE) {
-        const rawUrl = `https://raw.githubusercontent.com/${PUBLIC_SHOWCASE.repo}/${encodeURIComponent(PUBLIC_SHOWCASE.branch)}/data/state.json?_=${Date.now()}`;
-        const resp = await fetch(rawUrl, { cache: "no-store" });
-        if (!resp.ok) {
-          throw new Error(`Impossibile leggere la vetrina pubblica (HTTP ${resp.status}). Verifica che il repository ${PUBLIC_SHOWCASE.repo} sia pubblico.`);
-        }
-        stateData = await resp.json();
-        stateData.products = (stateData.products || []).filter((p) => p.isActive !== false);
-        stateData.groups = stateData.groups || [];
-        stateData.alerts = [];
-        if (!silent) render();
-        return true;
-      }
       const branch = cfg.branch || "main";
-      const file = await ghFetch(`/contents/data/state.json?ref=${encodeURIComponent(branch)}&_=${Date.now()}`);
+      const file = await ghFetch(`/contents/data/state.json?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {}, 15000);
       const changed = file.sha !== stateSha;
       stateSha = file.sha;
-      stateData = JSON.parse(base64ToUtf8(file.content));
+      let rawJsonStr = "";
+      if (file.content && file.encoding === "base64") {
+        rawJsonStr = base64ToUtf8(file.content);
+      } else if (file.sha) {
+        const blob = await ghFetch(`/git/blobs/${encodeURIComponent(file.sha)}`, {}, 18000);
+        rawJsonStr = blob?.content ? base64ToUtf8(blob.content) : "";
+      }
+      if (!rawJsonStr) throw new Error("data/state.json vuoto o non leggibile da GitHub.");
+      bootError = null;
+      stateData = JSON.parse(rawJsonStr);
       stateData.products = stateData.products || [];
       stateData.groups = stateData.groups || [];
       stateData.alerts = stateData.alerts || [];
@@ -1975,7 +1787,7 @@
                 <span class="store-pill-name">${esc(p.storeName)}</span>
               </span>
               ${p.imageUrl ? `
-                <a href="${esc(buildStoreOutboundUrl(p))}" target="_blank" rel="noopener${getAmazonTagForUrl(buildStoreOutboundUrl(p)) ? " sponsored" : ""}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
+                <a href="${esc(p.url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
                   <img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer"
                     onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'deal-placeholder',innerHTML:'Immagine non disponibile'}))" />
                 </a>
@@ -1996,7 +1808,7 @@
                 <span style="font-size:0.7rem;color:var(--text-3);white-space:nowrap;">${fmtDate(p.lastCheckedAt)}</span>
               </div>
 
-              <h3 class="deal-title"><a href="${esc(buildStoreOutboundUrl(p))}" target="_blank" rel="noopener${getAmazonTagForUrl(buildStoreOutboundUrl(p)) ? " sponsored" : ""}">${esc(p.name)}</a></h3>
+              <h3 class="deal-title"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a></h3>
 
               ${p.isThirdPartyOnly && /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "") ? `
                 <div class="oos-inline-note">🚫 Non disponibile / Esaurito • Solo opzioni terze</div>
@@ -2052,7 +1864,7 @@
                       ${p.aliVariants.map((v) => {
                         const isSel = String(p.selectedSkuId || "") === String(v.skuId);
                         return `
-                          <button type="button" class="ali-var-row ${isSel ? "selected" : ""}" ${isPublicMode ? "disabled style=\"cursor:default;\"" : `data-select-ali-var="${esc(p.id)}" data-sku-id="${esc(v.skuId)}"`}>
+                          <button type="button" class="ali-var-row ${isSel ? "selected" : ""}" data-select-ali-var="${esc(p.id)}" data-sku-id="${esc(v.skuId)}">
                             ${v.image ? `<img class="ali-var-thumb" src="${esc(v.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : ""}
                             <span class="ali-var-meta">
                               <span class="ali-var-name">${esc(v.label)}</span>
@@ -2124,11 +1936,9 @@
                 ${(() => {
                   const iv = Number(p.checkIntervalMinutes || 60);
                   const isFast = iv < 5;
-                  if (isPublicMode) return "";
                   return `<button type="button" class="mpill freq-btn ${isFast ? "fast" : ""}" data-action="interval" data-id="${esc(p.id)}" title="Frequenza di monitoraggio: ${esc(fmtInterval(iv))}. Clicca per modificarla.">${isFast ? "⚡" : "⏱"} Ogni ${esc(fmtIntervalShort(iv))} <span class="freq-caret">▾</span></button>`;
                 })()}
                 ${(() => {
-                  if (isPublicMode) return "";
                   const c = getProductLastCost(p);
                   if (!c.known) return "";
                   if (c.credits > 0) {
@@ -2139,29 +1949,22 @@
                 })()}
               </div>
 
-              ${!isPublicMode && p.lastStatus && p.lastStatus !== "ok" && p.lastStatus !== "pending" && p.lastError ? `
+              ${p.lastStatus && p.lastStatus !== "ok" && p.lastStatus !== "pending" && p.lastError ? `
                 <div class="deal-err">${ICONS.warn}<div><strong>${esc(statusMeta(p.lastStatus).label)}:</strong> ${esc(p.lastError)}</div></div>
               ` : ""}
             </div>
 
             <div class="deal-footer">
-              ${(() => {
-                const outUrl = buildStoreOutboundUrl(p);
-                const isAffLink = Boolean(getAmazonTagForUrl(outUrl));
-                return `
-                  <a class="cta-open" href="${esc(outUrl)}" target="_blank" rel="noopener${isAffLink ? " sponsored" : ""}" title="${isAffLink ? "Link affiliato Amazon (#adv)" : "Apri scheda negozio"}">
-                    <span>VAI SU ${esc((p.storeName || "STORE").toUpperCase())}</span>
-                    ${renderStoreFlag(domain, p.url, p.storeName)}
-                    ${ICONS.ext}
-                  </a>
-                `;
-              })()}
+              <a class="cta-open" href="${esc(p.url)}" target="_blank" rel="noopener">
+                <span>VAI SU ${esc((p.storeName || "STORE").toUpperCase())}</span>
+                ${renderStoreFlag(domain, p.url, p.storeName)}
+                ${ICONS.ext}
+              </a>
               <div class="tools-row">
-                ${!isPublicMode ? `<button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="${(() => { const c = getProductLastCost(p); return c.known ? `Aggiorna questo prodotto (ultimo: ${c.credits} cr${c.credits > 0 && c.provider ? ` su ${formatProviderName(c.provider)}` : ""})` : "Aggiorna questo prodotto"; })()}">${ICONS.refresh}</button>` : ""}
+                <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="${(() => { const c = getProductLastCost(p); return c.known ? `Aggiorna questo prodotto (ultimo: ${c.credits} cr${c.credits > 0 && c.provider ? ` su ${formatProviderName(c.provider)}` : ""})` : "Aggiorna questo prodotto"; })()}">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
-                <button class="tool-btn" data-action="share" data-id="${esc(p.id)}" title="Condividi offerta & link affiliato (#adv)">${ICONS.share}</button>
-                ${!isPublicMode ? `<button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>` : ""}
-                ${!isPublicMode ? `<button class="tool-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>` : ""}
+                <button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
+                <button class="tool-btn del" data-action="delete" data-id="${esc(p.id)}" title="Elimina">${ICONS.trash}</button>
               </div>
             </div>
           </article>
@@ -2250,7 +2053,6 @@
           if (!prod) return;
           if (act === "edit") { modalProduct = prod; renderProductModal(); }
           else if (act === "interval") { intervalModalProductId = id; renderIntervalModal(); }
-          else if (act === "share") { shareModalProductId = id; renderShareModal(); }
           else if (act === "history") {
             const hist = Array.isArray(prod.history) ? prod.history : [];
             const nowMs = Date.now();
@@ -2489,12 +2291,49 @@
     }
 
     function render() {
-      if (!cfg && !isPublicMode) return renderLogin();
-      if (isPublicMode && currentTab !== "dashboard" && currentTab !== "groups") {
-        currentTab = "dashboard";
-      }
+      if (!cfg) return renderLogin();
       if (!stateData) {
-        document.getElementById("app").innerHTML = `<div class="login-wrap"><div class="muted">Sincronizzazione con GitHub...</div></div>`;
+        if (bootError) {
+          document.getElementById("app").innerHTML = `
+            <div class="login-wrap">
+              <div class="login-card" style="text-align:center;">
+                <div class="brand-row" style="justify-content:center;margin-bottom:12px;">
+                  <div class="brand-badge">${brandLogoSvg("psLogoErr")}</div>
+                  <div style="text-align:left;">
+                    <h1 style="margin:0;font-size:1.18rem;font-weight:900;">Price <span style="color:var(--accent);">Sentinel</span></h1>
+                    <p class="muted" style="font-size:.76rem;margin:2px 0 0;">Connessione GitHub</p>
+                  </div>
+                </div>
+                <div class="deal-err" style="text-align:left;margin-bottom:14px;">
+                  ${ICONS.warn}
+                  <div><strong>Caricamento non riuscito:</strong> ${esc(bootError)}</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+                  <button type="button" id="btn-boot-retry" class="btn btn-deal">${ICONS.refresh} Riprova</button>
+                  <button type="button" id="btn-boot-login" class="btn btn-outline">🔑 Cambia Token / Login</button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById("btn-boot-retry")?.addEventListener("click", () => startBootLoad());
+          document.getElementById("btn-boot-login")?.addEventListener("click", () => {
+            bootError = null;
+            cfg = null;
+            render();
+          });
+          return;
+        }
+        document.getElementById("app").innerHTML = `
+          <div class="login-wrap">
+            <div class="login-card" style="text-align:center;max-width:360px;">
+              <div style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:var(--accent-soft);color:var(--accent);margin-bottom:10px;">
+                <span class="spin" style="display:inline-flex;">${ICONS.refresh}</span>
+              </div>
+              <div style="font-weight:800;font-size:.95rem;">Sincronizzazione con GitHub...</div>
+              <div class="muted" style="font-size:.76rem;margin-top:4px;">${esc(cfg?.repo || "")}</div>
+            </div>
+          </div>
+        `;
         return;
       }
 
@@ -2547,7 +2386,6 @@
         `;
       } else if (currentTab === "groups") {
         mainHtml = `
-          ${!isPublicMode ? `
           <div class="panel">
             <h2>Confronto Multi-Negozio</h2>
             <p class="muted" style="margin-bottom:14px;">Associa più link dello stesso prodotto per evidenziare lo store più economico (spedizione inclusa).</p>
@@ -2564,7 +2402,7 @@
               `).join("") || `<span class="muted">Aggiungi prima almeno due prodotti nella scheda Offerte.</span>`}
             </div>
             <button id="btn-save-grp" class="btn btn-deal">${ICONS.plusSm} Crea Confronto</button>
-          </div>` : ""}
+          </div>
 
           ${!stateData.groups.length ? `
             <div class="empty-state">${ICONS.layers}<h3>Nessun confronto creato</h3><p class="muted">Confronta più negozi sullo stesso articolo.</p></div>
@@ -2581,7 +2419,7 @@
                     <h3>${esc(g.name)}</h3>
                     <p class="muted">Soglia comune: <strong>${fmtEur(g.sharedTargetPrice)}</strong> • Migliore: <strong style="color:var(--green);">${best ? `${renderStoreFlag(best.siteDomain, best.url, best.storeName)} ${esc(best.storeName)} (${fmtEur(best.total)})` : "N/D"}</strong></p>
                   </div>
-                  ${!isPublicMode ? `<button data-del-group="${esc(g.id)}" class="btn btn-sm btn-danger-soft">${ICONS.trash} Elimina</button>` : ""}
+                  <button data-del-group="${esc(g.id)}" class="btn btn-sm btn-danger-soft">${ICONS.trash} Elimina</button>
                 </div>
                 <div class="group-items">
                   ${prods.map((p) => {
@@ -2595,7 +2433,7 @@
                         </div>
                         <div style="font-size:1.2rem;font-weight:900;margin-top:4px;">${fmtEur(p.currentPrice)}</div>
                         <div style="font-size:.73rem;color:var(--text-2);margin-bottom:8px;">Totale: ${fmtEur(tot)}</div>
-                        <a class="btn btn-sm btn-deal" style="width:100%;" href="${esc(buildStoreOutboundUrl(p))}" target="_blank" rel="noopener${getAmazonTagForUrl(buildStoreOutboundUrl(p)) ? " sponsored" : ""}">Apri su ${esc(p.storeName)} ${renderStoreFlag(p.siteDomain, p.url, p.storeName)} ${ICONS.ext}</a>
+                        <a class="btn btn-sm btn-deal" style="width:100%;" href="${esc(p.url)}" target="_blank" rel="noopener">Apri su ${esc(p.storeName)} ${renderStoreFlag(p.siteDomain, p.url, p.storeName)} ${ICONS.ext}</a>
                       </div>
                     `;
                   }).join("")}
@@ -2605,85 +2443,90 @@
           }).join("")}
         `;
       } else if (currentTab === "notifications") {
-        const aff = getAffiliateCfg();
-        const rawAffTagsStr = typeof stateData.affiliate?.amazonTags === "string"
-          ? stateData.affiliate.amazonTags
-          : Object.entries(aff.amazonTags || {}).filter(([k]) => k !== "it").map(([k, v]) => `${k}:${v}`).join(", ");
-        const publicBaseUrl = `${location.origin}${location.pathname}?public=${encodeURIComponent(`${cfg.repo}@${cfg.branch || "main"}`)}`;
+        const aff = stateData.affiliate || {};
+        const activeTag = String(aff.amazonTag || w.defaultAmazonTag || "").trim();
+        const rawAffTags = typeof aff.amazonTags === "string" ? aff.amazonTags : "";
+        const uiChannelId = String(aff.publicChannelId || "").trim();
+        const autoPubAll = Boolean(aff.autoPublishAll);
+        const onlyAmzChan = Boolean(aff.onlyAmazonOnChannel);
+        const chanReady = Boolean(uiChannelId || w.publicChannelConfigured);
 
         mainHtml = `
           <div class="panel">
             <div class="panel-head">
-              <h2>💰 Affiliazione Amazon, Canale & Vetrina</h2>
-              <span class="badge ${aff.amazonTag ? "green" : "amber"}">${aff.amazonTag ? `Tag: ${esc(aff.amazonTag)}` : "Tag non impostato"}</span>
-            </div>
-            <p class="muted" style="margin-bottom:12px;font-size:.81rem;line-height:1.45;">
-              Tutti i link <strong>Amazon</strong> sulla dashboard, nella <strong>Vetrina Pubblica</strong> e su <strong>Telegram</strong> useranno automaticamente il tuo tag (anche quelli aggiunti da short-link <code>amzn.eu</code>). Gli auto-acquisti non generano commissioni: pubblica le offerte sul Canale Telegram e condividi la Vetrina Pubblica.
-            </p>
-            <form id="aff-form">
-              <div class="form-grid-2">
-                <div class="field">
-                  <label for="aff-tag-it">Tag Affiliato Amazon.it (es. tuotag-21)</label>
-                  <input id="aff-tag-it" class="input" value="${esc(stateData.affiliate?.amazonTag || aff.amazonTag || "")}" placeholder="es. pricesentinel-21" />
-                </div>
-                <div class="field">
-                  <label for="aff-channel">Handle Canale Telegram (firma post + tasto Vetrina)</label>
-                  <input id="aff-channel" class="input" value="${esc(aff.channelHandle || "")}" placeholder="es. @TuoCanaleOfferte" />
-                </div>
-              </div>
-              <div class="form-grid-2">
-                <div class="field">
-                  <label for="aff-showcase-title">Titolo Vetrina Pubblica (opzionale)</label>
-                  <input id="aff-showcase-title" class="input" value="${esc(aff.showcaseTitle || "")}" placeholder="Es. Offerte Tech & Minimi Storici" />
-                </div>
-                <div class="field">
-                  <label for="aff-tags-eu">Tag Amazon EU extra (opzionale: <code>de:tag-21, fr:tag-21</code>)</label>
-                  <input id="aff-tags-eu" class="input" value="${esc(rawAffTagsStr)}" placeholder="Vuoto se usi solo Amazon.it o OneLink" />
-                </div>
-              </div>
-              <div class="switches-stack" style="margin:10px 0 12px;">
-                <label class="switch-row">
-                  <span>Includi bottone "Aggiungi al carrello (90gg)" con AssociateTag nei post Telegram</span>
-                  <span class="switch"><input id="aff-cart-btn" type="checkbox" ${aff.includeCartButton ? "checked" : ""} /><span class="slider"></span></span>
-                </label>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <button type="submit" id="aff-save-btn" class="btn btn-deal">Salva Impostazioni Affiliazione</button>
-                <button type="button" id="btn-copy-public-url" class="btn btn-outline">🔗 Copia Link Vetrina</button>
-                <a class="btn btn-outline" href="${esc(publicBaseUrl)}" target="_blank" rel="noopener">Apri Vetrina ${ICONS.ext}</a>
-                <span class="badge ${aff.publicChannelConfigured ? "green" : "amber"}">${aff.publicChannelConfigured ? "Canale Pubblico Attivo" : "Canale Pubblico: aggiungi TELEGRAM_PUBLIC_CHANNEL_ID"}</span>
-              </div>
-              <p class="muted" style="font-size:.73rem;margin:10px 0 0;line-height:1.4;">
-                URL Vetrina Pubblica (sola lettura, zero token, con divulgazione legale Amazon): <code>${esc(publicBaseUrl)}</code> — richiede che <code>${esc(cfg.repo)}</code> sia <strong>pubblico</strong> su GitHub.
-              </p>
-            </form>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Notifiche Telegram</h2>
+              <h2>🔒 Canale Telegram Privato (Tuo)</h2>
               <span class="badge ${w.telegramConfigured ? "green" : "amber"}">${w.telegramConfigured ? "Bot Attivo" : "Da verificare"}</span>
             </div>
             <p class="muted" style="margin-bottom:14px;">
-              Avviso sempre attivo al ritorno in stock. Se imposti un prezzo obiettivo, ricevi notifiche di prezzo solo quando scende sotto la soglia (anche in caso di forti sconti); senza obiettivo valgono calo %, minimo storico e promo.
+              Ricevi qui tutti i tuoi avvisi personali con link diretti <strong>puliti e non affiliati</strong> (sicuri per i tuoi acquisti personali). Se imposti un prezzo obiettivo, ricevi notifiche di prezzo solo quando scende sotto la soglia; senza obiettivo valgono calo %, minimo storico e promo.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <button id="btn-test-tg" class="btn btn-green">${ICONS.send} Invia notifica di prova</button>
+              <button id="btn-test-tg" class="btn btn-green">${ICONS.send} Testa chat privata</button>
               <a class="btn btn-outline" href="https://github.com/${esc(cfg.repo)}/settings/secrets/actions" target="_blank" rel="noopener">GitHub Secrets ${ICONS.ext}</a>
             </div>
           </div>
 
           <div class="panel">
-            <h3>Soglie & Regole Avvisi</h3>
+            <div class="panel-head">
+              <h2>📢 Canale Telegram Esterni (Affiliazione Amazon)</h2>
+              <span class="badge ${chanReady ? "green" : "amber"}">${chanReady ? "Canale Configurato" : "Da configurare"}</span>
+            </div>
+            <p class="muted" style="margin-bottom:12px;font-size:.81rem;line-height:1.45;">
+              Pubblica automaticamente o su comando (0 cr) le offerte sul tuo canale pubblico per gli esterni con il tuo <strong>Tag Affiliato Amazon</strong>, data/ora del rilevamento e <code>#adv</code>. Questa dashboard resta privata e visibile solo a te.
+            </p>
+            <form id="aff-form">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="aff-chan-id">Handle o ID Canale Esterni (es. <code>@TuoCanaleOfferte</code>)</label>
+                  <input id="aff-chan-id" class="input" value="${esc(uiChannelId)}" placeholder="es. @TuoCanaleOfferte (o lascia vuoto se in Secrets)" />
+                </div>
+                <div class="field">
+                  <label for="aff-tag-it">Tag Affiliato Amazon.it (es. <code>tuotag-21</code>)</label>
+                  <input id="aff-tag-it" class="input" value="${esc(activeTag)}" placeholder="es. tuotag-21" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="aff-channel">Firma Canale in fondo ai post (opzionale)</label>
+                  <input id="aff-channel" class="input" value="${esc(aff.channelHandle || "")}" placeholder="es. @TuoCanaleOfferte" />
+                </div>
+                <div class="field">
+                  <label for="aff-tags-eu">Tag Amazon EU extra (opzionale: <code>de:tag-21, fr:tag-21</code>)</label>
+                  <input id="aff-tags-eu" class="input" value="${esc(rawAffTags)}" placeholder="Vuoto se usi solo Amazon.it o OneLink" />
+                </div>
+              </div>
+              <div class="switches-stack" style="margin:10px 0 12px;">
+                <label class="switch-row">
+                  <span>Pubblica automaticamente sul Canale Esterni <strong>TUTTI</strong> i prodotti monitorati quando scatta un'offerta</span>
+                  <span class="switch"><input id="aff-auto-all" type="checkbox" ${autoPubAll ? "checked" : ""} /><span class="slider"></span></span>
+                </label>
+                <label class="switch-row">
+                  <span>Sul Canale Esterni pubblica <strong>SOLO prodotti Amazon</strong> (lascia AliExpress/altri solo in chat privata)</span>
+                  <span class="switch"><input id="aff-only-amz" type="checkbox" ${onlyAmzChan ? "checked" : ""} /><span class="slider"></span></span>
+                </label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button type="submit" id="aff-save-btn" class="btn btn-deal">Salva Impostazioni Canale</button>
+                <button type="button" id="btn-test-pub-chan" class="btn btn-green">${ICONS.send} Testa Canale Esterni (0 cr)</button>
+                ${activeTag ? `<span class="badge green">Tag: ${esc(activeTag)}</span>` : `<span class="badge amber">Tag non impostato</span>`}
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Soglie, Regole Avvisi & Pubblicazione Esterni</h3>
             ${!stateData.products.length ? `<p class="muted">Nessun prodotto monitorato.</p>` : `
               <div class="rule-list">
                 ${stateData.products.map((p) => {
                   const tgt = effectiveTarget(p);
+                  const isAmzProd = /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(String(p.siteDomain || "")) || /(?:amazon\.[a-z.]{2,6}|amzn\.eu|amzn\.to)/i.test(String(p.url || ""));
+                  const willPub = (autoPubAll || Boolean(p.publishToChannel)) && (!onlyAmzChan || isAmzProd);
                   const flags = [];
                   if (tgt != null) flags.push(`Obiettivo ${fmtEur(tgt)}`);
                   if (p.minDiscountPercent) flags.push(`Calo -${p.minDiscountPercent}%`);
                   if (p.alertOnAllTimeLow) flags.push("Minimo storico");
                   if (p.alertOnBackInStock) flags.push("Ritorno stock");
+                  if (willPub) flags.push("📢 Canale Esterni");
                   flags.push(fmtInterval(p.checkIntervalMinutes || 60));
                   return `
                     <div class="rule-row">
@@ -2695,7 +2538,10 @@
                           ${flags.length ? esc(flags.join(" • ")) : "Nessuna soglia impostata"}
                         </div>
                       </div>
-                      <button class="tool-btn" style="padding:0 10px;" data-action="edit" data-id="${esc(p.id)}" title="Modifica soglia">${ICONS.edit}</button>
+                      <div style="display:inline-flex;gap:6px;flex-shrink:0;">
+                        <button class="tool-btn" style="padding:0 10px;" data-publish-channel="${esc(p.id)}" title="Pubblica ora sul Canale Esterni Telegram con link affiliato (0 crediti)">${ICONS.send}</button>
+                        <button class="tool-btn" style="padding:0 10px;" data-action="edit" data-id="${esc(p.id)}" title="Modifica soglia e pubblicazione">${ICONS.edit}</button>
+                      </div>
                     </div>
                   `;
                 }).join("")}
@@ -2859,72 +2705,45 @@
             </div>
 
             <nav class="desktop-nav">
-              ${(isPublicMode
-                ? [["dashboard", "Offerte", ICONS.tag], ["groups", "Confronto", ICONS.layers]]
-                : [
-                    ["dashboard", "Offerte", ICONS.tag],
-                    ["groups", "Confronto", ICONS.layers],
-                    ["notifications", "Telegram", ICONS.bell],
-                    ["status", "Stato", ICONS.activity],
-                  ]
-              ).map(([id, lbl, ico]) => `<button class="nav-btn ${currentTab === id ? "active" : ""}" data-tab="${id}">${ico} ${lbl}</button>`).join("")}
+              ${[
+                ["dashboard", "Offerte", ICONS.tag],
+                ["groups", "Confronto", ICONS.layers],
+                ["notifications", "Telegram", ICONS.bell],
+                ["status", "Stato", ICONS.activity],
+              ].map(([id, lbl, ico]) => `<button class="nav-btn ${currentTab === id ? "active" : ""}" data-tab="${id}">${ico} ${lbl}</button>`).join("")}
             </nav>
 
             <div class="top-actions">
-              ${!isPublicMode ? `<button id="btn-add-desktop" class="add-desktop-btn" title="Aggiungi prodotto">${ICONS.plusSm} Aggiungi</button>` : ""}
-              ${!isPublicMode ? `<button id="btn-sync" class="icon-btn ${pollingBanner ? "sync-active" : ""}" title="Riaggiorna tutti i prodotti monitorati"><span class="${pollingBanner ? "spin" : ""}">${ICONS.refresh}</span></button>` : ""}
-              ${isPublicMode && getChannelJoinUrl(getAffiliateCfg().channelHandle) ? `<a class="btn btn-sm btn-deal" href="${esc(getChannelJoinUrl(getAffiliateCfg().channelHandle))}" target="_blank" rel="noopener">${ICONS.send} Canale Telegram</a>` : ""}
+              <button id="btn-add-desktop" class="add-desktop-btn" title="Aggiungi prodotto">${ICONS.plusSm} Aggiungi</button>
+              <button id="btn-sync" class="icon-btn ${pollingBanner ? "sync-active" : ""}" title="Riaggiorna tutti i prodotti monitorati">
+                <span class="${pollingBanner ? "spin" : ""}">${ICONS.refresh}</span>
+              </button>
               <button id="btn-theme" class="icon-btn" title="${esc(thInfo.title)}">${thInfo.icon}</button>
-              ${!isPublicMode ? `<button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>` : ""}
+              <button id="btn-logout" class="icon-btn danger" title="Disconnetti">${ICONS.logout}</button>
             </div>
           </div>
           
         </header>
 
-        <main class="container">
-          ${isPublicMode ? (() => {
-            const affPub = getAffiliateCfg();
-            const chanUrl = getChannelJoinUrl(affPub.channelHandle);
-            return `
-              <div class="public-hero">
-                <div>
-                  <h2>🔥 ${esc(affPub.showcaseTitle || "Offerte & Minimi Storici in Tempo Reale")}</h2>
-                  <p>Prezzi verificati automaticamente • Apri lo storico prezzi o vai direttamente all'offerta.</p>
-                </div>
-                <div class="public-hero-actions">
-                  ${chanUrl ? `<a class="btn btn-sm btn-deal" href="${esc(chanUrl)}" target="_blank" rel="noopener">${ICONS.send} Unisciti al Canale Telegram</a>` : ""}
-                  <span class="aff-badge-inline">Aggiornato: ${esc(w.lastRunAt ? fmtDate(w.lastRunAt) : "in corso")}</span>
-                </div>
-              </div>
-            `;
-          })() : ""}
-          ${mainHtml}
-          ${(getAffiliateCfg().amazonTag || isPublicMode) ? `
-            <footer class="aff-disclosure">
-              <strong>Informativa Affiliazione Amazon:</strong> In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei. I prezzi e la disponibilità dei prodotti sono accurati alla data e all'ora indicate su ciascuna scheda e sono soggetti a modifica.
-            </footer>
-          ` : ""}
-        </main>
+        <main class="container">${mainHtml}</main>
 
-        <nav class="bottom-nav" style="${isPublicMode ? "grid-template-columns:repeat(2,1fr);" : ""}">
+        <nav class="bottom-nav">
           <button class="bnav-item ${currentTab === "dashboard" ? "active" : ""}" data-tab="dashboard">
             <span class="bnav-pill">${ICONS.tag}</span><span>Offerte</span>
           </button>
           <button class="bnav-item ${currentTab === "groups" ? "active" : ""}" data-tab="groups">
             <span class="bnav-pill">${ICONS.layers}</span><span>Confronto</span>
           </button>
-          ${!isPublicMode ? `
-            <button id="btn-add-mobile" class="bnav-add" aria-label="Aggiungi prodotto">
-              <span class="bnav-add-circle">${ICONS.plus}</span>
-              <span>Aggiungi</span>
-            </button>
-            <button class="bnav-item ${currentTab === "notifications" ? "active" : ""}" data-tab="notifications">
-              <span class="bnav-pill">${ICONS.bell}</span><span>Telegram</span>
-            </button>
-            <button class="bnav-item ${currentTab === "status" ? "active" : ""}" data-tab="status">
-              <span class="bnav-pill">${ICONS.activity}</span><span>Stato</span>
-            </button>
-          ` : ""}
+          <button id="btn-add-mobile" class="bnav-add" aria-label="Aggiungi prodotto">
+            <span class="bnav-add-circle">${ICONS.plus}</span>
+            <span>Aggiungi</span>
+          </button>
+          <button class="bnav-item ${currentTab === "notifications" ? "active" : ""}" data-tab="notifications">
+            <span class="bnav-pill">${ICONS.bell}</span><span>Telegram</span>
+          </button>
+          <button class="bnav-item ${currentTab === "status" ? "active" : ""}" data-tab="status">
+            <span class="bnav-pill">${ICONS.activity}</span><span>Stato</span>
+          </button>
         </nav>
 
         ${pollingBanner ? `
@@ -3078,37 +2897,60 @@
         e.preventDefault();
         const btn = document.getElementById("aff-save-btn");
         if (btn) { btn.disabled = true; btn.textContent = "Salvataggio..."; }
+        const chanId = (document.getElementById("aff-chan-id")?.value || "").trim();
         const tagIt = (document.getElementById("aff-tag-it")?.value || "").trim();
         const tagsEu = (document.getElementById("aff-tags-eu")?.value || "").trim();
-        const chan = (document.getElementById("aff-channel")?.value || "").trim();
-        const titleShowcase = (document.getElementById("aff-showcase-title")?.value || "").trim();
-        const cartBtn = Boolean(document.getElementById("aff-cart-btn")?.checked);
+        const chanHandle = (document.getElementById("aff-channel")?.value || "").trim();
+        const autoAll = Boolean(document.getElementById("aff-auto-all")?.checked);
+        const onlyAmz = Boolean(document.getElementById("aff-only-amz")?.checked);
         stateData.affiliate = {
+          publicChannelId: chanId,
           amazonTag: tagIt,
           amazonTags: tagsEu,
-          channelHandle: chan,
-          showcaseTitle: titleShowcase,
-          includeCartButton: cartBtn,
+          channelHandle: chanHandle,
+          autoPublishAll: autoAll,
+          onlyAmazonOnChannel: onlyAmz,
         };
         try {
-          await saveState("chore: aggiorna impostazioni affiliazione Amazon");
+          await saveState("chore: aggiorna impostazioni canale affiliato esterni");
           render();
-          showToast(tagIt ? `Affiliazione salvata (tag: ${tagIt})` : "Impostazioni affiliazione aggiornate.");
+          showToast(tagIt ? `Impostazioni salvate (tag: ${tagIt})` : "Impostazioni canale salvate.");
         } catch (err) {
-          if (btn) { btn.disabled = false; btn.textContent = "Salva Impostazioni Affiliazione"; }
-          showToast("Errore salvataggio affiliazione: " + err.message, true);
+          if (btn) { btn.disabled = false; btn.textContent = "Salva Impostazioni Canale"; }
+          showToast("Errore salvataggio: " + err.message, true);
         }
       });
 
-      document.getElementById("btn-copy-public-url")?.addEventListener("click", async () => {
-        const publicBaseUrl = `${location.origin}${location.pathname}?public=${encodeURIComponent(`${cfg.repo}@${cfg.branch || "main"}`)}`;
+      document.getElementById("btn-test-pub-chan")?.addEventListener("click", async () => {
+        const btn = document.getElementById("btn-test-pub-chan");
+        if (btn) { btn.disabled = true; }
         try {
-          await navigator.clipboard.writeText(publicBaseUrl);
-          showToast("Link Vetrina Pubblica copiato negli appunti!");
-        } catch {
-          prompt("Copia il link della Vetrina Pubblica:", publicBaseUrl);
+          await triggerWorkflow("monitor.yml", { force_all: "false", product_id: "", publish_product_id: "__TEST__" });
+          showToast("Test Canale Esterni avviato! Controlla il canale tra ~15-20s.");
+        } catch (e) {
+          showToast("Errore test canale: " + e.message, true);
+        } finally {
+          if (btn) btn.disabled = false;
         }
       });
+
+      document.querySelectorAll("[data-publish-channel]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.publishChannel;
+          const prod = stateData.products.find((x) => x.id === id);
+          if (!prod) return;
+          if (!confirm(`Pubblicare ora "${prod.name}" sul Canale Esterni Telegram con link affiliato? (0 crediti)`)) return;
+          btn.disabled = true;
+          try {
+            await triggerWorkflow("monitor.yml", { force_all: "false", product_id: "", publish_product_id: id });
+            showToast("Pubblicazione sul Canale Esterni avviata! Arriverà su Telegram tra ~15-20s.");
+          } catch (e) {
+            showToast("Errore pubblicazione: " + e.message, true);
+          } finally {
+            btn.disabled = false;
+          }
+        })
+      );
     }
 
     function renderProductModal() {
@@ -3176,7 +3018,7 @@
                 <span class="switch"><input id="pf-promo" type="checkbox" ${isNew || p.alertOnPromo ? "checked" : ""} /><span class="slider"></span></span>
               </label>
               <label class="switch-row">
-                <span>📢 Pubblica automaticamente sul Canale Offerte (quando scatta un avviso)</span>
+                <span>📢 Pubblica sul Canale Esterni Telegram (con link affiliato)</span>
                 <span class="switch"><input id="pf-publish" type="checkbox" ${p.publishToChannel ? "checked" : ""} /><span class="slider"></span></span>
               </label>
             </div>
@@ -3363,104 +3205,6 @@
           btn.disabled = false;
           btn.textContent = "Salva e Monitora";
           showToast(err.message, true);
-        }
-      });
-    }
-
-    function renderShareModal() {
-      const p = stateData.products.find((x) => x.id === shareModalProductId);
-      if (!p) return;
-      const aff = getAffiliateCfg();
-      const outUrl = buildStoreOutboundUrl(p);
-      const hasAffTag = Boolean(getAmazonTagForUrl(outUrl));
-      const isAmz = /(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(String(p.siteDomain || "")) || Boolean(p.resolvedAmazonUrl);
-      const postText = buildShareOfferText(p);
-
-      document.getElementById("modal-root").innerHTML = `
-        <div class="backdrop" id="sm-bg">
-          <div class="modal" style="max-width:540px;">
-            <div class="modal-head">
-              <div style="min-width:0;">
-                <h2 style="font-size:1rem;">📢 Condividi Offerta${hasAffTag ? " (#adv)" : ""}</h2>
-                <p class="muted" style="font-size:.76rem;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</p>
-              </div>
-              <button type="button" id="sm-close" class="icon-btn">${ICONS.close}</button>
-            </div>
-            ${isAmz && !hasAffTag && !isPublicMode ? `
-              <div class="deal-err" style="margin-bottom:10px;">
-                ⚠️ Tag Affiliato Amazon non ancora impostato per questo marketplace. Vai nella tab <strong>Telegram → Affiliazione Amazon</strong> per inserire il tuo <code>tuotag-21</code>.
-              </div>
-            ` : isAmz && hasAffTag ? `
-              <div style="margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="aff-badge-inline">✅ Link Affiliato Attivo (${esc(getAmazonTagForUrl(outUrl))})</span>
-                <span class="muted" style="font-size:.72rem;">Conforme Amazon (timestamp + #adv)</span>
-              </div>
-            ` : ""}
-            <label for="sm-text" style="display:block;font-size:.75rem;font-weight:750;margin-bottom:5px;color:var(--text-2);">Testo pronto da incollare (modificabile):</label>
-            <textarea id="sm-text" class="share-preview-box">${esc(postText)}</textarea>
-            <div class="share-actions-grid">
-              <button type="button" id="sm-copy-post" class="btn btn-deal">📋 Copia Post</button>
-              <button type="button" id="sm-copy-link" class="btn btn-outline">🔗 Copia solo Link</button>
-              <a id="sm-wa" class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(postText)}">💬 WhatsApp</a>
-              <a id="sm-tg-share" class="btn btn-outline" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(outUrl)}&text=${encodeURIComponent(postText)}">✈️ Telegram</a>
-            </div>
-            ${!isPublicMode && aff.publicChannelConfigured ? `
-              <div style="margin-top:10px;">
-                <button type="button" id="sm-publish-channel" class="btn btn-green" style="width:100%;">
-                  ${ICONS.send} Pubblica ora sul Canale Telegram Pubblico (0 cr)
-                </button>
-              </div>
-            ` : ""}
-            <div class="modal-foot" style="margin-top:12px;">
-              <button type="button" id="sm-cancel" class="btn btn-tonal">Chiudi</button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const close = () => { shareModalProductId = null; document.getElementById("modal-root").innerHTML = ""; };
-      document.getElementById("sm-close").addEventListener("click", close);
-      document.getElementById("sm-cancel").addEventListener("click", close);
-      document.getElementById("sm-bg").addEventListener("click", (e) => { if (e.target.id === "sm-bg") close(); });
-
-      const textArea = document.getElementById("sm-text");
-      textArea?.addEventListener("input", () => {
-        const cur = textArea.value;
-        document.getElementById("sm-wa")?.setAttribute("href", `https://wa.me/?text=${encodeURIComponent(cur)}`);
-        document.getElementById("sm-tg-share")?.setAttribute("href", `https://t.me/share/url?url=${encodeURIComponent(outUrl)}&text=${encodeURIComponent(cur)}`);
-      });
-
-      document.getElementById("sm-copy-post")?.addEventListener("click", async () => {
-        const txt = textArea ? textArea.value : postText;
-        try {
-          await navigator.clipboard.writeText(txt);
-          showToast("Post offerta copiato!");
-        } catch {
-          textArea?.select();
-          document.execCommand?.("copy");
-          showToast("Post offerta copiato!");
-        }
-      });
-
-      document.getElementById("sm-copy-link")?.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(outUrl);
-          showToast(hasAffTag ? "Link affiliato Amazon copiato!" : "Link copiato!");
-        } catch {
-          prompt("Copia il link:", outUrl);
-        }
-      });
-
-      document.getElementById("sm-publish-channel")?.addEventListener("click", async () => {
-        const btn = document.getElementById("sm-publish-channel");
-        if (btn) { btn.disabled = true; btn.textContent = "Invio al Canale..."; }
-        try {
-          await triggerWorkflow("monitor.yml", { force_all: "false", product_id: "", publish_product_id: p.id });
-          close();
-          showToast("Pubblicazione sul Canale Telegram avviata! Arriverà tra ~15-20s.");
-        } catch (err) {
-          if (btn) { btn.disabled = false; btn.textContent = "Pubblica ora sul Canale Telegram Pubblico (0 cr)"; }
-          showToast("Errore pubblicazione: " + err.message, true);
         }
       });
     }
@@ -4034,15 +3778,28 @@
       }
     }
 
-    if (cfg || isPublicMode) {
+    function startBootLoad() {
+      bootError = null;
+      stateData = null;
       render();
       loadState().catch((err) => {
-        showToast(err.message || "Impossibile caricare state.json da GitHub.", true);
-        if (!isPublicMode) {
+        const msg = err?.message || "Impossibile caricare state.json da GitHub.";
+        const isAuthErr = /\b(?:401|403|bad credentials|not found)\b/i.test(msg);
+        showToast(msg, true);
+        if (isAuthErr) {
           cfg = null;
+          bootError = null;
+          render();
+        } else {
+          bootError = msg;
+          stateData = null;
           render();
         }
       });
+    }
+
+    if (cfg) {
+      startBootLoad();
     } else {
       renderLogin();
     }
