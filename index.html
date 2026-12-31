@@ -1156,6 +1156,24 @@
       if (d < 30) return `${d} ${d === 1 ? "giorno" : "giorni"} fa`;
       return fmtDate(iso);
     }
+    function fmtNextCheckShort(iso) {
+      if (!iso) return "";
+      const ms = Date.parse(iso);
+      if (!Number.isFinite(ms)) return "";
+      const diffMin = Math.round((ms - Date.now()) / 60000);
+      if (diffMin <= 2) return "In scadenza";
+      const d = new Date(ms);
+      const nowD = new Date();
+      const sameDay =
+        d.getFullYear() === nowD.getFullYear() &&
+        d.getMonth() === nowD.getMonth() &&
+        d.getDate() === nowD.getDate();
+      if (sameDay) {
+        return new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" }).format(d);
+      }
+      return new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d);
+    }
+
     function fmtDuration(ms) {
       if (ms == null || Number.isNaN(Number(ms))) return "";
       const n = Number(ms);
@@ -1946,8 +1964,18 @@
                 ${p.lowestPrice != null ? `<span class="mpill">Min: ${fmtEur(p.lowestPrice)}</span>` : ""}
                 ${(() => {
                   const iv = Number(p.checkIntervalMinutes || 60);
+                  const effIv = Number(p.effectiveIntervalMinutes || 0);
+                  const isThrottled = effIv > iv + 0.01 && Boolean(p.throttleReason);
                   const isFast = iv < 5;
-                  return `<button type="button" class="mpill freq-btn ${isFast ? "fast" : ""}" data-action="interval" data-id="${esc(p.id)}" title="Frequenza di monitoraggio: ${esc(fmtInterval(iv))}. Clicca per modificarla.">${isFast ? "⚡" : "⏱"} Ogni ${esc(fmtIntervalShort(iv))} <span class="freq-caret">▾</span></button>`;
+                  const nextLbl = p.isActive && p.nextCheckAt ? fmtNextCheckShort(p.nextCheckAt) : "";
+                  const freqBtn = `<button type="button" class="mpill freq-btn ${isFast ? "fast" : ""}" data-action="interval" data-id="${esc(p.id)}" title="Frequenza impostata: ${esc(fmtInterval(iv))}${isThrottled ? ` • Effettiva: ${esc(fmtInterval(effIv))} (${esc(p.throttleReason)})` : ""}. Clicca per modificarla.">${isFast ? "⚡" : "⏱"} Ogni ${esc(fmtIntervalShort(iv))} <span class="freq-caret">▾</span></button>`;
+                  const throttlePill = isThrottled
+                    ? `<span class="mpill cost" title="Auto-Throttle attivo: ${esc(p.throttleReason)}">🛡️ Eff. ${esc(fmtIntervalShort(effIv))}</span>`
+                    : "";
+                  const nextPill = nextLbl
+                    ? `<span class="mpill" title="Prossimo controllo automatico previsto: ${esc(fmtDate(p.nextCheckAt))}">⏳ ${nextLbl === "In scadenza" ? "In scadenza" : `Pross: ${esc(nextLbl)}`}</span>`
+                    : "";
+                  return `${freqBtn}${throttlePill}${nextPill}`;
                 })()}
                 ${(() => {
                   const c = getProductLastCost(p);
@@ -3069,6 +3097,8 @@
         p.priceOnlyOutOfStock = false;
         p.isSoldAndShippedByAmazon = null;
             p.isSoldByStoreDirect = null;
+            p.effectiveIntervalMinutes = null;
+            p.throttleReason = null;
         p.soldBy = null;
         p.shippedBy = null;
         p.lastCreditsUsed = null;
@@ -3240,8 +3270,13 @@
               <button type="button" id="im-close" class="icon-btn">${ICONS.close}</button>
             </div>
             <p class="muted" style="font-size:.76rem;margin:0 0 8px;line-height:1.4;">
-              Attuale: <strong style="color:var(--text);">${esc(fmtInterval(curIv))}</strong>${p.nextCheckAt ? ` • Prossimo controllo: ${esc(fmtDate(p.nextCheckAt))}` : ""}
+              Impostata: <strong style="color:var(--text);">${esc(fmtInterval(curIv))}</strong>${p.nextCheckAt ? ` • Prossimo controllo: <strong style="color:var(--text);">${esc(fmtDate(p.nextCheckAt))}</strong>` : ""}
             </p>
+            ${Number(p.effectiveIntervalMinutes || 0) > curIv + 0.01 && p.throttleReason ? `
+              <div class="var-warn-note" style="margin:0 0 10px;">
+                🛡️ Auto-Throttle attivo: frequenza effettiva <strong>${esc(fmtInterval(p.effectiveIntervalMinutes))}</strong> (${esc(p.throttleReason)}).
+              </div>
+            ` : ""}
             <div class="freq-grid">
               ${INTERVALS.map((opt) => {
                 const isActive = curIv === opt.value;
@@ -3279,8 +3314,12 @@
           btn.textContent = "Salvataggio...";
           const prevIv = curIv;
           p.checkIntervalMinutes = nextIv;
+          p.effectiveIntervalMinutes = nextIv;
+          p.throttleReason = null;
           if (nextIv < prevIv) {
             p.nextCheckAt = new Date().toISOString();
+          } else if (p.lastCheckedAt) {
+            p.nextCheckAt = new Date(Date.parse(p.lastCheckedAt) + nextIv * 60_000).toISOString();
           }
           try {
             await saveState(`chore: frequenza ${fmtIntervalShort(nextIv)} per ${p.name}`);
