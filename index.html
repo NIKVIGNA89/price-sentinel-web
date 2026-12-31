@@ -410,6 +410,8 @@
     }
     .deal-card.hit { border: 2px solid var(--green); }
     .deal-card.oos { opacity: 0.9; }
+    .deal-card.paused { opacity: 0.72; border-style: dashed; }
+    .deal-card.paused .deal-media img { filter: grayscale(0.4); }
 
     .deal-media {
       position: relative; height: 186px; background: #ffffff;
@@ -434,6 +436,7 @@
     .ribbon-left.amber { background: #f59e0b; color: #111827; }
     .ribbon-left.red { background: #e11d48; color: #fff; }
     .ribbon-left.blue { background: #1e293b; color: #fff; }
+    .ribbon-left.muted { background: #64748b; color: #fff; }
 
     .store-pill {
       position: absolute; top: 10px; right: 10px;
@@ -658,7 +661,7 @@
       background: linear-gradient(135deg, #10b981, #059669);
       box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
     }
-    .tools-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tools-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .tool-btn {
       height: 35px; border-radius: 9px;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -666,6 +669,9 @@
       font-size: 0.72rem; font-weight: 700;
     }
     .tool-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .tool-btn.pause:hover { background: rgba(245, 158, 11, 0.14); color: #d97706; border-color: rgba(245, 158, 11, 0.35); }
+    .tool-btn.resume { background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.4); }
+    .tool-btn.resume:hover { background: #059669; color: #fff; border-color: #059669; }
     .tool-btn.del:hover { background: var(--red-soft); color: var(--red); }
 
     /* --- Panels, Rules & Logs --- */
@@ -1027,6 +1033,8 @@
       plusSm: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
       gift: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
       refresh: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>`,
+      pause: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+      play: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
       chart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
       edit: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
       trash: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
@@ -1637,11 +1645,16 @@
         showToast("Nessun prodotto da aggiornare.");
         return;
       }
-      pollingBanner = `Avvio aggiornamento di ${stateData.products.length} prodotti...`;
+      const activeCount = stateData.products.filter((p) => p.isActive !== false).length;
+      if (activeCount === 0) {
+        showToast("Tutti i prodotti sono in pausa: riattiva almeno una scheda per aggiornare.", true);
+        return;
+      }
+      pollingBanner = `Avvio aggiornamento di ${activeCount} prodotti attivi...`;
       render();
       try {
         await triggerWorkflow("monitor.yml", { force_all: "true" });
-        startAutoPoll(`Aggiornamento di tutti i ${stateData.products.length} prodotti avviato...`, { type: "all" });
+        startAutoPoll(`Aggiornamento di ${activeCount} prodotti attivi avviato...`, { type: "all" });
       } catch (e) {
         stopAutoPoll();
         render();
@@ -1656,6 +1669,7 @@
     }
 
     function dealBadge(p) {
+      if (p.isActive === false) return { cls: "muted", text: "⏸ IN PAUSA", isHit: false };
       const tgt = effectiveTarget(p);
       if (p.variantSelectionRequired && Array.isArray(p.aliVariants) && p.aliVariants.length > 1) {
         return { cls: "amber", text: `SCEGLI VARIANTE (${p.aliVariants.length})`, isHit: false };
@@ -1794,7 +1808,7 @@
           pctLabel = diff <= 0 ? `${diff}%` : `+${diff}%`;
           pctGood = diff <= 0;
         }
-        const cardCls = p.shipsToItaly === false ? "oos" : (p.isThirdPartyOnly || p.isSoldByStoreDirect === false) ? (rb.isHit ? "hit third-party" : "third-party") : rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
+        const cardCls = p.isActive === false ? "paused" : p.shipsToItaly === false ? "oos" : (p.isThirdPartyOnly || p.isSoldByStoreDirect === false) ? (rb.isHit ? "hit third-party" : "third-party") : rb.isHit ? "hit" : p.availability === "out_of_stock" ? "oos" : "";
 
         return `
           <article class="deal-card ${cardCls}">
@@ -1967,14 +1981,17 @@
                   const effIv = Number(p.effectiveIntervalMinutes || 0);
                   const isThrottled = effIv > iv + 0.01 && Boolean(p.throttleReason);
                   const isFast = iv < 5;
-                  const nextLbl = p.isActive && p.nextCheckAt ? fmtNextCheckShort(p.nextCheckAt) : "";
-                  const freqBtn = `<button type="button" class="mpill freq-btn ${isFast ? "fast" : ""}" data-action="interval" data-id="${esc(p.id)}" title="Frequenza impostata: ${esc(fmtInterval(iv))}${isThrottled ? ` • Effettiva: ${esc(fmtInterval(effIv))} (${esc(p.throttleReason)})` : ""}. Clicca per modificarla.">${isFast ? "⚡" : "⏱"} Ogni ${esc(fmtIntervalShort(iv))} <span class="freq-caret">▾</span></button>`;
-                  const throttlePill = isThrottled
+                  const isPaused = p.isActive === false;
+                  const nextLbl = !isPaused && p.nextCheckAt ? fmtNextCheckShort(p.nextCheckAt) : "";
+                  const freqBtn = `<button type="button" class="mpill freq-btn ${isFast ? "fast" : ""}" data-action="interval" data-id="${esc(p.id)}" title="Frequenza impostata: ${esc(fmtInterval(iv))}${isThrottled && !isPaused ? ` • Effettiva: ${esc(fmtInterval(effIv))} (${esc(p.throttleReason)})` : ""}. Clicca per modificarla.">${isFast ? "⚡" : "⏱"} Ogni ${esc(fmtIntervalShort(iv))} <span class="freq-caret">▾</span></button>`;
+                  const throttlePill = !isPaused && isThrottled
                     ? `<span class="mpill cost" title="Auto-Throttle attivo: ${esc(p.throttleReason)}">🛡️ Eff. ${esc(fmtIntervalShort(effIv))}</span>`
                     : "";
-                  const nextPill = nextLbl
-                    ? `<span class="mpill" title="Prossimo controllo automatico previsto: ${esc(fmtDate(p.nextCheckAt))}">⏳ ${nextLbl === "In scadenza" ? "In scadenza" : `Pross: ${esc(nextLbl)}`}</span>`
-                    : "";
+                  const nextPill = isPaused
+                    ? `<span class="mpill" title="Monitoraggio automatico sospeso. Premi ▶ sulla scheda per farlo ripartire secondo le regole impostate.">⏸ Monitoraggio fermo</span>`
+                    : nextLbl
+                      ? `<span class="mpill" title="Prossimo controllo automatico previsto: ${esc(fmtDate(p.nextCheckAt))}">⏳ ${nextLbl === "In scadenza" ? "In scadenza" : `Pross: ${esc(nextLbl)}`}</span>`
+                      : "";
                   return `${freqBtn}${throttlePill}${nextPill}`;
                 })()}
                 ${(() => {
@@ -2000,6 +2017,7 @@
                 ${ICONS.ext}
               </a>
               <div class="tools-row">
+                <button class="tool-btn ${p.isActive === false ? "resume" : "pause"}" data-action="toggle-active" data-id="${esc(p.id)}" title="${p.isActive === false ? "Riprendi monitoraggio secondo le regole impostate" : "Ferma monitoraggio (metti in pausa)"}">${p.isActive === false ? ICONS.play : ICONS.pause}</button>
                 <button class="tool-btn" data-action="check" data-id="${esc(p.id)}" title="${(() => { const c = getProductLastCost(p); return c.known ? `Aggiorna questo prodotto (ultimo: ${c.credits} cr${c.credits > 0 && c.provider ? ` su ${formatProviderName(c.provider)}` : ""})` : "Aggiorna questo prodotto"; })()}">${ICONS.refresh}</button>
                 <button class="tool-btn" data-action="history" data-id="${esc(p.id)}" title="Cronologia prezzi">${ICONS.chart}</button>
                 <button class="tool-btn" data-action="edit" data-id="${esc(p.id)}" title="Modifica">${ICONS.edit}</button>
@@ -2090,7 +2108,47 @@
           const act = btn.dataset.action;
           const prod = stateData.products.find((p) => p.id === id);
           if (!prod) return;
-          if (act === "edit") { modalProduct = prod; renderProductModal(); }
+          if (act === "toggle-active") {
+            const willActivate = prod.isActive === false;
+            const prevActive = prod.isActive;
+            const prevNext = prod.nextCheckAt;
+            const prevEff = prod.effectiveIntervalMinutes;
+            const prevThrottle = prod.throttleReason;
+            btn.disabled = true;
+
+            if (willActivate) {
+              prod.isActive = true;
+              prod.effectiveIntervalMinutes = null;
+              prod.throttleReason = null;
+              const ivMin = Number(prod.checkIntervalMinutes || 60);
+              const ivMs = (Number.isFinite(ivMin) && ivMin > 0 ? ivMin : 60) * 60_000;
+              const lastMs = prod.lastCheckedAt ? Date.parse(prod.lastCheckedAt) : NaN;
+              const nowMs = Date.now();
+              const nextMs = Number.isFinite(lastMs) ? Math.max(nowMs, lastMs + ivMs) : nowMs;
+              prod.nextCheckAt = new Date(nextMs).toISOString();
+            } else {
+              prod.isActive = false;
+            }
+
+            try {
+              await saveState(willActivate ? `chore: riprendi monitoraggio ${prod.name}` : `chore: pausa monitoraggio ${prod.name}`);
+              render();
+              if (willActivate) {
+                const nextInfo = fmtNextCheckShort(prod.nextCheckAt);
+                showToast(`▶ Monitoraggio riattivato (${nextInfo === "In scadenza" ? "in scadenza al prossimo giro" : `prossimo controllo: ${nextInfo}`}).`);
+              } else {
+                showToast(`⏸ Monitoraggio fermato per "${prod.name}".`);
+              }
+            } catch (e) {
+              prod.isActive = prevActive;
+              prod.nextCheckAt = prevNext;
+              prod.effectiveIntervalMinutes = prevEff;
+              prod.throttleReason = prevThrottle;
+              render();
+              showToast("Errore salvataggio stato: " + e.message, true);
+            }
+          }
+          else if (act === "edit") { modalProduct = prod; renderProductModal(); }
           else if (act === "interval") { intervalModalProductId = id; renderIntervalModal(); }
           else if (act === "history") {
             const hist = Array.isArray(prod.history) ? prod.history : [];
