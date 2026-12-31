@@ -1678,6 +1678,7 @@
         if (pct >= 5) return { cls: "fire", text: `SCONTO -${pct}%`, isHit: false };
       }
       if (p.currentPrice != null && tgt != null && p.currentPrice <= tgt * 1.1) return { cls: "amber", text: "VICINO ALLA SOGLIA", isHit: false };
+      if (p.isSoldByStoreDirect === false && p.availability === "in_stock") return { cls: "purple", text: "VENDUTO DA TERZI", isHit: false };
       if (p.lastStatus === "pending") {
         return pollingBanner ? { cls: "blue", text: "SCANSIONE...", isHit: false } : { cls: "amber", text: "IN ATTESA", isHit: false };
       }
@@ -1825,10 +1826,10 @@
                 ${pctLabel ? `<span class="discount-tag ${pctGood ? "good" : ""}">${pctLabel}</span>` : ""}
               </div>
 
-              ${p.isThirdPartyOnly && Array.isArray(p.thirdPartyOffers) && p.thirdPartyOffers.length ? `
+              ${Array.isArray(p.thirdPartyOffers) && p.thirdPartyOffers.length ? `
                 <details class="tp-offers-dropdown">
                   <summary class="tp-offers-summary">
-                    <span>🛒 Opzioni terze (${p.thirdPartyOptionsCount || p.thirdPartyOffers.length}) • da ${fmtEur(p.thirdPartyOffers[0]?.price ?? p.currentPrice)}</span>
+                    <span>🛒 ${p.isThirdPartyOnly ? "Opzioni terze" : "Altre opzioni"} (${p.thirdPartyOptionsCount || p.thirdPartyOffers.length}) • da ${fmtEur(p.thirdPartyOffers[0]?.price ?? p.currentPrice)}</span>
                     <span class="tp-offers-chevron">▾</span>
                   </summary>
                   <div class="tp-offers-body">
@@ -1921,6 +1922,13 @@
                     ? `<span class="mpill free">✅ Venduto e spedito da Amazon</span>`
                     : p.isSoldAndShippedByAmazon === false
                       ? `<span class="mpill third-party">⚠️ Venditore terzo${p.soldBy ? `: ${esc(p.soldBy.slice(0, 28))}` : ""}</span>`
+                      : ""
+                ) : ""}
+                ${!/(?:^|\.)amazon\.[a-z.]{2,6}$/i.test(domain || "") && p.availability === "in_stock" && !p.isThirdPartyOnly ? (
+                  p.isSoldByStoreDirect === true
+                    ? `<span class="mpill free">✅ Venduto e spedito da ${esc(p.storeName || "Negozio")}</span>`
+                    : p.isSoldByStoreDirect === false
+                      ? `<span class="mpill third-party">⚠️ Venduto da terzi${p.soldBy ? `: ${esc(p.soldBy.slice(0, 28))}` : ""}</span>`
                       : ""
                 ) : ""}
                 ${p.isThirdPartyOnly ? `<span class="mpill third-party">${Array.isArray(p.partnerOffers) && p.partnerOffers.length ? `Disponibile presso ${p.partnerOffers.length === 1 ? "1 store" : `${p.partnerOffers.length} store`}` : (() => { const cnt = p.thirdPartyOptionsCount ? `${p.thirdPartyOptionsCount} opzioni terze` : "Opzioni terze"; if (p.thirdPartyCondition === "used" || p.isUsedOffer) return `♻️ ${esc(translateConditionIt(p.usedConditionLabel || "Usato"))} • ${cnt}`; if (p.hasUsedOptions || p.thirdPartyCondition === "new_and_used") return `Non disp. diretto • ${cnt} (incl. Usato)`; return `Non disp. diretto • ${cnt}`; })()}</span>` : ""}
@@ -2205,6 +2213,8 @@
           if (Array.isArray(e.partnerStores) && e.partnerStores.length) meta.push(`Rivenditori: ${e.partnerStores.map((o) => `${o.name}${o.price != null ? ` (${fmtEur(o.price)})` : ""}`).join(", ")}`);
           if (e.isSoldAndShippedByAmazon === true) meta.push("Venditore: Amazon diretto");
           else if (e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock") meta.push(`Venditore: Terzi${e.soldBy ? ` (${e.soldBy})` : ""}`);
+          else if (e.isSoldByStoreDirect === true) meta.push(`Venditore: ${e.storeName || "Store"} diretto`);
+          else if (e.isSoldByStoreDirect === false && e.availabilityFound === "in_stock") meta.push(`Venditore: Terzi${e.soldBy ? ` (${e.soldBy})` : ""}`);
           if (e.isUsedOffer) meta.push("Condizione: Usato / Ricondizionato");
           else if (e.hasUsedOptions) meta.push("Opzioni: Nuovo + Usato");
           if (e.fallbackTrace) meta.push(`Fallback: ${e.fallbackTrace}`);
@@ -2660,7 +2670,7 @@
                           ${e.couponCode ? `<span class="badge green">🎟️ ${esc(e.couponCode)}</span>` : ""}
                           ${e.shipsToItaly === false ? `<span class="badge red">No sped. IT</span>` : e.shipsToItaly === true && /amazon\.(?:de|fr|es|nl|be|ie|co\.uk|pl|se)/i.test(e.storeName || "") ? `<span class="badge green">Sped. IT ✓</span>` : ""}
                           ${Array.isArray(e.partnerStores) && e.partnerStores.length ? `<span class="badge purple">🏪 ${esc(e.partnerStores.map((o) => o.name).slice(0, 3).join(", "))}${e.partnerStores.length > 3 ? ` +${e.partnerStores.length - 3}` : ""}</span>` : ""}
-                          ${e.isSoldAndShippedByAmazon === true ? `<span class="badge green">Amazon diretto ✓</span>` : e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock" ? `<span class="badge purple">Terzi${e.soldBy ? `: ${esc(e.soldBy.slice(0, 18))}` : ""}</span>` : ""}
+                          ${e.isSoldAndShippedByAmazon === true ? `<span class="badge green">Amazon diretto ✓</span>` : e.isSoldAndShippedByAmazon === false && e.availabilityFound === "in_stock" ? `<span class="badge purple">Terzi${e.soldBy ? `: ${esc(e.soldBy.slice(0, 18))}` : ""}</span>` : e.isSoldByStoreDirect === true ? `<span class="badge green">${esc(e.storeName || "Store")} diretto ✓</span>` : e.isSoldByStoreDirect === false && e.availabilityFound === "in_stock" ? `<span class="badge purple">Terzi${e.soldBy ? `: ${esc(e.soldBy.slice(0, 18))}` : ""}</span>` : ""}
                           ${e.isUsedOffer ? `<span class="badge purple">♻️ Usato</span>` : e.hasUsedOptions ? `<span class="badge purple">♻️ Incl. Usato</span>` : ""}
                           <strong style="font-size:.82rem;display:inline-flex;align-items:center;gap:5px;">${renderStoreFlag(e.siteDomain, e.url, e.storeName)} ${esc(e.storeName)}</strong>
                         </div>
@@ -3055,6 +3065,7 @@
         p.partnerOffers = [];
         p.priceOnlyOutOfStock = false;
         p.isSoldAndShippedByAmazon = null;
+            p.isSoldByStoreDirect = null;
         p.soldBy = null;
         p.shippedBy = null;
         p.lastCreditsUsed = null;
