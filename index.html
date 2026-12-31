@@ -6,12 +6,11 @@
   <meta id="meta-theme-color" name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Price Sentinel" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="shortcut icon" href="./favicon.ico" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="alternate icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20128%20128'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23ff7a18'%2F%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23e03e12'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'30'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M70%2020L31%2072H63L56%20108L97%2056H65Z'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'99'%20cy%3D'29'%20r%3D'11'%20fill%3D'%2310b981'%2F%3E%3C%2Fsvg%3E" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=10.35" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=10.35" />
+  <link rel="shortcut icon" href="./favicon.ico?v=10.35" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=10.35" />
+  <link rel="manifest" href="./manifest.json?v=10.35" />
   <title>Price Sentinel — Monitor Prezzi 24/7</title>
   <script>
     (function () {
@@ -134,15 +133,18 @@
     .ico-sm { width: 15px; height: 15px; }
     .ico-lg { width: 26px; height: 26px; }
 
-    /* --- Brand Logo (identico a favicon.svg / icon-192.png) --- */
-    .brand-logo-svg { display: block; width: 100%; height: 100%; }
+    /* --- Brand Logo (Price Sentinel Cyber-Eagle, identico a logo.png / icon-192.png) --- */
+    .brand-logo-svg,
+    .brand-logo-img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .brand-badge {
-      width: 46px; height: 46px; border-radius: 13px; overflow: hidden;
-      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.32); flex-shrink: 0;
+      width: 56px; height: 56px; border-radius: 15px; overflow: hidden;
+      background: #081018; border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.26); flex-shrink: 0;
     }
     .brand-mini-ico {
-      width: 34px; height: 34px; border-radius: 10px; overflow: hidden;
-      box-shadow: 0 3px 10px rgba(255, 90, 31, 0.25); flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 11px; overflow: hidden;
+      background: #081018; border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.24); flex-shrink: 0;
     }
 
     /* --- Login --- */
@@ -1009,18 +1011,8 @@
       "Otto.de": "#d6001c",
     };
 
-    function brandLogoSvg(gradId) {
-      return `<svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true">
-        <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#ff7a18"/>
-            <stop offset="100%" stop-color="#e03e12"/>
-          </linearGradient>
-        </defs>
-        <rect width="128" height="128" rx="30" fill="url(#${gradId})"/>
-        <path d="M70 20 L31 72 H63 L56 108 L97 56 H65 Z" fill="#ffffff"/>
-        <circle cx="99" cy="29" r="11" fill="#10b981"/>
-      </svg>`;
+    function brandLogoSvg(_id) {
+      return `<img class="brand-logo-img" src="./logo.png?v=10.35" alt="Price Sentinel" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./icon-192.png?v=10.35';" />`;
     }
 
     const ICONS = {
