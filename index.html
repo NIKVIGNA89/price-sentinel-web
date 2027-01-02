@@ -355,6 +355,25 @@
       font-size: 0.69rem; font-weight: 700; color: var(--text-2);
       margin-top: 4px; display: flex; justify-content: space-between; gap: 6px;
     }
+    .quota-renew-row {
+      margin-top: 6px; padding-top: 5px;
+      border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 0.67rem; font-weight: 700; color: var(--text-2);
+    }
+    .quota-renew-txt {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .quota-renew-txt.soon { color: var(--green-text); }
+    .quota-renew-txt.missing { color: var(--text-3); font-weight: 600; }
+    .quota-renew-edit {
+      padding: 2px 6px; border-radius: 6px;
+      font-size: 0.64rem; font-weight: 750;
+      color: var(--text-2); background: var(--surface);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0; transition: border-color 0.14s, color 0.14s;
+    }
+    .quota-renew-edit:hover { border-color: var(--accent); color: var(--accent-text); }
 
     /* --- Toolbar & Filters --- */
     .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
@@ -1085,6 +1104,7 @@
     let modalProduct = null;
     let historyModal = null;
     let intervalModalProductId = null;
+    let renewalModalProvider = null;
     let pollingBanner = null;
     let pollInterval = null;
     let toastTimer = null;
@@ -1715,6 +1735,79 @@
       }
     }
 
+    function computeNextMonthlyDate(dayOfMonth) {
+      const dNum = Math.max(1, Math.min(31, Math.round(Number(dayOfMonth) || 1)));
+      const now = new Date();
+      const makeClamped = (year, month) => {
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        return new Date(year, month, Math.min(dNum, lastDay), 0, 0, 0, 0);
+      };
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let cand = makeClamped(now.getFullYear(), now.getMonth());
+      if (cand.getTime() < todayStart.getTime()) {
+        cand = makeClamped(now.getFullYear(), now.getMonth() + 1);
+      }
+      return cand;
+    }
+
+    function resolveProviderRenewalInfo(q) {
+      const prov = q?.provider;
+      const manual = prov ? stateData?.settings?.apiRenewals?.[prov] : null;
+      let targetDate = null;
+      let sourceLabel = "";
+
+      if (manual && typeof manual === "object") {
+        if (manual.mode === "monthly_day" && Number.isFinite(Number(manual.day))) {
+          targetDate = computeNextMonthlyDate(manual.day);
+          sourceLabel = `Impostato manualmente (ogni mese il giorno ${Math.round(Number(manual.day))})`;
+        } else if (manual.date && Number.isFinite(Date.parse(manual.date))) {
+          const parsed = new Date(manual.date + (manual.date.length === 10 ? "T00:00:00" : ""));
+          targetDate = parsed;
+          sourceLabel = "Data impostata manualmente";
+        }
+      }
+
+      if (!targetDate && q?.renewsAt) {
+        const ms = Date.parse(q.renewsAt);
+        if (Number.isFinite(ms)) {
+          targetDate = new Date(ms);
+          sourceLabel = "Rilevato automaticamente dall'API";
+        }
+      }
+
+      if (!targetDate) {
+        return {
+          hasDate: false,
+          shortLabel: "Rinnovo: N/D",
+          tooltip: "Data di rinnovo non ancora esposta dall'API. Clicca per impostare il giorno mensile del tuo piano.",
+          isManual: Boolean(manual),
+          isSoon: false,
+        };
+      }
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const tgtStart = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+      const diffDays = Math.round((tgtStart.getTime() - todayStart.getTime()) / 86400_000);
+      const shortDate = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short" }).format(targetDate);
+      const fullDate = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium" }).format(targetDate);
+
+      let relTxt = "";
+      if (diffDays < 0) relTxt = "in rinnovo";
+      else if (diffDays === 0) relTxt = "oggi";
+      else if (diffDays === 1) relTxt = "domani";
+      else relTxt = `tra ${diffDays} gg`;
+
+      return {
+        hasDate: true,
+        shortLabel: `Rinnovo: ${shortDate} (${relTxt})`,
+        fullDate,
+        tooltip: `Rinnovo piano previsto il ${fullDate} (${relTxt}) • ${sourceLabel}. Clicca per modificare.`,
+        isManual: Boolean(manual),
+        isSoon: diffDays >= 0 && diffDays <= 3,
+      };
+    }
+
     function effectiveTarget(p) {
       if (p.targetPrice != null) return Number(p.targetPrice);
       const grp = (stateData?.groups || []).find((g) => g.id === p.groupId);
@@ -2328,7 +2421,9 @@
         for (const q of quotas) {
           const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
           const pName = formatProviderName(q.provider);
-          lines.push(`${pName}: ${q.used} / ${q.limit} (${pct}% usati, ${q.remaining} rimasti)`);
+          const ren = resolveProviderRenewalInfo(q);
+          const renSuffix = ren.hasDate ? ` • ${ren.shortLabel}` : "";
+          lines.push(`${pName}: ${q.used} / ${q.limit} (${pct}% usati, ${q.remaining} rimasti${renSuffix})`);
         }
       }
 
@@ -2736,18 +2831,19 @@
               })()}
             </div>
             <div class="kpi-card" style="grid-column: 1 / -1;">
-              <div class="kpi-lbl">Smart Routing</div>
+              <div class="kpi-lbl">API Credit Counter</div>
               ${(() => {
                 const list = Array.isArray(w.scraperQuotas) && w.scraperQuotas.length
                   ? w.scraperQuotas
                   : (w.scraperQuota ? [w.scraperQuota] : []);
                 const fmtN = (n) => new Intl.NumberFormat("it-IT").format(Number(n));
                 if (list.length) {
-                  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px;">` +
+                  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:6px;">` +
                     list.map((q) => {
                       const pct = q.limit > 0 ? Math.min(100, Math.round((q.used / q.limit) * 100)) : 0;
                       const barCls = pct >= 85 ? "crit" : pct >= 60 ? "warn" : "";
                       const pLbl = formatProviderName(q.provider);
+                      const ren = resolveProviderRenewalInfo(q);
                       return `
                         <div style="background:var(--surface-2);border-radius:10px;padding:8px 10px;">
                           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2763,6 +2859,10 @@
                           <div class="quota-sub">
                             <span>${fmtN(q.remaining)} rimasti</span>
                             <span>${pct}%</span>
+                          </div>
+                          <div class="quota-renew-row" title="${esc(ren.tooltip)}">
+                            <span class="quota-renew-txt ${ren.hasDate ? (ren.isSoon ? "soon" : "") : "missing"}">🔄 ${esc(ren.shortLabel)}</span>
+                            <button type="button" class="quota-renew-edit" data-edit-renewal="${esc(q.provider)}" title="Imposta o modifica data rinnovo piano">${ren.hasDate ? "✎" : "Imposta"}</button>
                           </div>
                         </div>
                       `;
@@ -2980,6 +3080,12 @@
       document.getElementById("sel-quiet-end")?.addEventListener("change", (e) => {
         saveQuietHoursSetting({ endHour: Number(e.target.value) });
       });
+      document.querySelectorAll("[data-edit-renewal]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          renewalModalProvider = btn.dataset.editRenewal;
+          renderRenewalModal();
+        })
+      );
       document.getElementById("btn-refresh-logs")?.addEventListener("click", async () => {
         const btn = document.getElementById("btn-refresh-logs");
         if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin">${ICONS.refresh}</span> Caricamento...`; }
@@ -3415,6 +3521,121 @@
           btn.disabled = false;
           btn.textContent = "Salva e Monitora";
           showToast(err.message, true);
+        }
+      });
+    }
+
+    function renderRenewalModal() {
+      const prov = renewalModalProvider;
+      if (!prov || !stateData) return;
+      const quotas = Array.isArray(stateData.worker?.scraperQuotas) ? stateData.worker.scraperQuotas : [];
+      const q = quotas.find((x) => x.provider === prov) || { provider: prov };
+      const pName = formatProviderName(prov);
+      const curManual = stateData.settings?.apiRenewals?.[prov] || null;
+      const curMode = curManual?.mode === "exact_date" ? "exact_date" : "monthly_day";
+      const defaultDay = curManual?.day ?? (q.renewsAt && Number.isFinite(Date.parse(q.renewsAt)) ? new Date(q.renewsAt).getDate() : 1);
+      const defaultDate = curManual?.date || (q.renewsAt && Number.isFinite(Date.parse(q.renewsAt)) ? new Date(q.renewsAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10));
+      const apiAutoStr = q.renewsAt && Number.isFinite(Date.parse(q.renewsAt))
+        ? new Intl.DateTimeFormat("it-IT", { dateStyle: "medium" }).format(new Date(q.renewsAt))
+        : null;
+
+      document.getElementById("modal-root").innerHTML = `
+        <div class="backdrop" id="rm-bg">
+          <form id="rm-form" class="modal" style="max-width:430px;">
+            <div class="modal-head">
+              <div>
+                <h2 style="font-size:1rem;">🔄 Rinnovo piano — ${esc(pName)}</h2>
+                <p class="muted" style="font-size:.75rem;margin:3px 0 0;">
+                  ${apiAutoStr ? `Rilevato automaticamente dall'API: <strong>${esc(apiAutoStr)}</strong>` : "L'API non ha ancora restituito una data di rinnovo automatica."}
+                </p>
+              </div>
+              <button type="button" id="rm-close" class="icon-btn">${ICONS.close}</button>
+            </div>
+
+            <div class="field">
+              <label for="rm-mode">Modalità rinnovo</label>
+              <select id="rm-mode" class="select">
+                <option value="monthly_day" ${curMode === "monthly_day" ? "selected" : ""}>Ogni mese lo stesso giorno (es. il 15)</option>
+                <option value="exact_date" ${curMode === "exact_date" ? "selected" : ""}>Data specifica</option>
+              </select>
+            </div>
+
+            <div class="field" id="rm-day-wrap" style="${curMode === "monthly_day" ? "" : "display:none;"}">
+              <label for="rm-day">Giorno del mese (1 – 31)</label>
+              <input id="rm-day" class="input" type="number" min="1" max="31" value="${esc(defaultDay)}" />
+            </div>
+
+            <div class="field" id="rm-date-wrap" style="${curMode === "exact_date" ? "" : "display:none;"}">
+              <label for="rm-date">Data prossimo rinnovo</label>
+              <input id="rm-date" class="input" type="date" value="${esc(defaultDate)}" />
+            </div>
+
+            <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;">
+              ${curManual ? `<button type="button" id="rm-auto" class="btn btn-sm btn-outline">Ripristina auto</button>` : `<span></span>`}
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="rm-cancel" class="btn btn-tonal">Annulla</button>
+                <button type="submit" id="rm-save" class="btn btn-deal">Salva</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const close = () => { renewalModalProvider = null; document.getElementById("modal-root").innerHTML = ""; };
+      document.getElementById("rm-close").addEventListener("click", close);
+      document.getElementById("rm-cancel").addEventListener("click", close);
+      document.getElementById("rm-bg").addEventListener("click", (e) => { if (e.target.id === "rm-bg") close(); });
+
+      const modeSel = document.getElementById("rm-mode");
+      modeSel?.addEventListener("change", () => {
+        const isDay = modeSel.value === "monthly_day";
+        document.getElementById("rm-day-wrap").style.display = isDay ? "" : "none";
+        document.getElementById("rm-date-wrap").style.display = isDay ? "none" : "";
+      });
+
+      document.getElementById("rm-auto")?.addEventListener("click", async () => {
+        const prevRenewals = JSON.parse(JSON.stringify(stateData.settings?.apiRenewals || {}));
+        if (stateData.settings?.apiRenewals) delete stateData.settings.apiRenewals[prov];
+        try {
+          await saveState(`chore: rinnovo automatico API per ${pName}`);
+          close();
+          render();
+          showToast(`Rinnovo ${pName} reimpostato su automatico.`);
+        } catch (err) {
+          stateData.settings.apiRenewals = prevRenewals;
+          showToast("Errore salvataggio: " + err.message, true);
+        }
+      });
+
+      document.getElementById("rm-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("rm-save");
+        btn.disabled = true;
+        btn.textContent = "Salvataggio...";
+        const mode = modeSel.value;
+        const entry = mode === "monthly_day"
+          ? { mode: "monthly_day", day: Math.max(1, Math.min(31, Math.round(Number(document.getElementById("rm-day").value) || 1))) }
+          : { mode: "exact_date", date: document.getElementById("rm-date").value };
+
+        if (mode === "exact_date" && !entry.date) {
+          btn.disabled = false;
+          btn.textContent = "Salva";
+          return showToast("Seleziona una data valida.", true);
+        }
+
+        const prevRenewals = JSON.parse(JSON.stringify(stateData.settings?.apiRenewals || {}));
+        stateData.settings = stateData.settings || {};
+        stateData.settings.apiRenewals = { ...(stateData.settings.apiRenewals || {}), [prov]: entry };
+        try {
+          await saveState(`chore: imposta rinnovo ${pName}`);
+          close();
+          render();
+          showToast(`Data di rinnovo salvata per ${pName}.`);
+        } catch (err) {
+          stateData.settings.apiRenewals = prevRenewals;
+          btn.disabled = false;
+          btn.textContent = "Salva";
+          showToast("Errore salvataggio: " + err.message, true);
         }
       });
     }
