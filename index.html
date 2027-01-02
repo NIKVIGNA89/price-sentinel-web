@@ -395,6 +395,11 @@
       white-space: nowrap; flex-shrink: 0;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip.quiet-on { background: var(--blue-soft); border-color: var(--blue); color: var(--blue-text); }
+    .chip.quiet-off { background: var(--surface); border-color: var(--border-strong); color: var(--text-2); }
+    .quiet-time-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .quiet-time-row label { font-size: 0.78rem; font-weight: 700; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+    .quiet-time-row select { width: auto; padding: 6px 10px; font-size: 0.8rem; font-weight: 750; border-radius: 10px; }
     .chip-select {
       padding: 6px 11px; border-radius: var(--r-pill);
       font-size: 0.78rem; font-weight: 700;
@@ -1521,6 +1526,7 @@
       stateData.products = stateData.products || [];
       stateData.groups = stateData.groups || [];
       stateData.alerts = stateData.alerts || [];
+      stateData.settings = stateData.settings || {};
       if (!silent) render();
       return changed;
     }
@@ -1651,6 +1657,61 @@
         stopAutoPoll();
         render();
         showToast("Errore avvio aggiornamento: " + e.message, true);
+      }
+    }
+
+    function getQuietHoursCfg() {
+      const s = stateData?.settings?.quietHours;
+      const wq = stateData?.worker?.quietHours;
+      const enabled = typeof s?.enabled === "boolean"
+        ? s.enabled
+        : (typeof wq?.enabled === "boolean" ? wq.enabled : true);
+      const rawStart = Number(s?.startHour ?? wq?.startHour ?? 1);
+      const rawEnd = Number(s?.endHour ?? wq?.endHour ?? 7);
+      const startHour = Number.isFinite(rawStart) ? Math.max(0, Math.min(23, Math.round(rawStart))) : 1;
+      const endHour = Number.isFinite(rawEnd) ? Math.max(0, Math.min(23, Math.round(rawEnd))) : 7;
+      return { enabled, startHour, endHour };
+    }
+
+    function fmtHour2(h) {
+      return `${String(Math.max(0, Math.min(23, Number(h) || 0))).padStart(2, "0")}:00`;
+    }
+
+    let savingQuietHours = false;
+    async function saveQuietHoursSetting(patch) {
+      if (savingQuietHours || !stateData) return;
+      savingQuietHours = true;
+      const prevSettings = JSON.parse(JSON.stringify(stateData.settings || {}));
+      const cur = getQuietHoursCfg();
+      const next = {
+        enabled: typeof patch.enabled === "boolean" ? patch.enabled : cur.enabled,
+        startHour: patch.startHour != null ? Math.max(0, Math.min(23, Number(patch.startHour))) : cur.startHour,
+        endHour: patch.endHour != null ? Math.max(0, Math.min(23, Number(patch.endHour))) : cur.endHour,
+      };
+      if (next.enabled && next.startHour === next.endHour) {
+        savingQuietHours = false;
+        showToast("L'ora di inizio e fine pausa notturna devono essere diverse.", true);
+        render();
+        return;
+      }
+      stateData.settings = { ...(stateData.settings || {}), quietHours: next };
+      render();
+      try {
+        const msg = next.enabled
+          ? `chore: pausa notturna ON (${fmtHour2(next.startHour)}-${fmtHour2(next.endHour)})`
+          : "chore: pausa notturna OFF (controlli 24/7)";
+        await saveState(msg);
+        showToast(
+          next.enabled
+            ? `🌙 Pausa notturna attiva (${fmtHour2(next.startHour)} – ${fmtHour2(next.endHour)})`
+            : "☀️ Pausa notturna disattivata (monitoraggio 24/7)"
+        );
+      } catch (err) {
+        stateData.settings = prevSettings;
+        showToast("Errore salvataggio pausa notturna: " + err.message, true);
+      } finally {
+        savingQuietHours = false;
+        render();
       }
     }
 
@@ -2470,6 +2531,15 @@
                 ${stores.map((s) => { const sample = stateData.products.find((pr) => pr.storeName === s); return `<option value="${esc(s)}" ${filters.store === s ? "selected" : ""}>${getStoreFlag(sample?.siteDomain, sample?.url, s)} ${esc(s)}</option>`; }).join("")}
               </select>
               <input id="f-max" type="number" class="chip-select" style="width:94px;" value="${esc(filters.maxPrice)}" placeholder="Max €" />
+              ${(() => {
+                const qh = getQuietHoursCfg();
+                const sH = String(qh.startHour).padStart(2, "0");
+                const eH = String(qh.endHour).padStart(2, "0");
+                const tip = qh.enabled
+                  ? `Pausa notturna ATTIVA (${sH}:00–${eH}:00): salta i controlli API automatici di notte per risparmiare crediti. Clicca per passare a 24/7.`
+                  : "Pausa notturna DISATTIVATA (controlli automatici 24/7). Clicca per attivarla.";
+                return `<button type="button" id="btn-quiet-quick" class="chip ${qh.enabled ? "quiet-on" : "quiet-off"}" ${savingQuietHours ? "disabled" : ""} title="${esc(tip)}">${qh.enabled ? `🌙 Notte ${sH}–${eH}` : "☀️ 24/7"}</button>`;
+              })()}
             </div>
           </section>
 
@@ -2709,6 +2779,39 @@
             </div>
           </section>
 
+          ${(() => {
+            const qh = getQuietHoursCfg();
+            const hourOpts = Array.from({ length: 24 }, (_, h) => h);
+            return `
+              <div class="panel">
+                <div class="panel-head" style="margin-bottom:8px;">
+                  <h3>🌙 Pausa Notturna (Risparmio Crediti)</h3>
+                  <span class="badge ${qh.enabled ? "blue" : "amber"}">${qh.enabled ? `Attiva ${fmtHour2(qh.startHour)}–${fmtHour2(qh.endHour)}` : "Spenta (24/7)"}</span>
+                </div>
+                <p class="muted" style="font-size:.8rem;margin-bottom:10px;">
+                  Quando è attiva, i controlli automatici su store a crediti API (Amazon, MediaWorld, AliExpress) si fermano di notte e riprendono all'ora di apertura. I controlli a 0 cr e il tasto <strong>↻</strong> manuale restano sempre attivi.
+                </p>
+                <label class="switch-row">
+                  <span>Salta i controlli API automatici in fascia notturna</span>
+                  <span class="switch"><input id="sw-quiet-hours" type="checkbox" ${qh.enabled ? "checked" : ""} ${savingQuietHours ? "disabled" : ""} /><span class="slider"></span></span>
+                </label>
+                <div class="quiet-time-row" style="${qh.enabled ? "" : "opacity:.55;"}">
+                  <label>Dalle
+                    <select id="sel-quiet-start" class="select" ${!qh.enabled || savingQuietHours ? "disabled" : ""}>
+                      ${hourOpts.map((h) => `<option value="${h}" ${qh.startHour === h ? "selected" : ""}>${fmtHour2(h)}</option>`).join("")}
+                    </select>
+                  </label>
+                  <label>Alle
+                    <select id="sel-quiet-end" class="select" ${!qh.enabled || savingQuietHours ? "disabled" : ""}>
+                      ${hourOpts.map((h) => `<option value="${h}" ${qh.endHour === h ? "selected" : ""}>${fmtHour2(h)}</option>`).join("")}
+                    </select>
+                  </label>
+                  <span class="muted" style="font-size:.73rem;">Ora italiana (Europe/Rome)</span>
+                </div>
+              </div>
+            `;
+          })()}
+
           <div class="panel">
             <div class="panel-head">
               <h3>Log Controlli</h3>
@@ -2864,6 +2967,19 @@
       document.getElementById("btn-add-mobile")?.addEventListener("click", openAdd);
 
       document.getElementById("btn-sync")?.addEventListener("click", refreshAllMonitoredProducts);
+      document.getElementById("btn-quiet-quick")?.addEventListener("click", () => {
+        const cur = getQuietHoursCfg();
+        saveQuietHoursSetting({ enabled: !cur.enabled });
+      });
+      document.getElementById("sw-quiet-hours")?.addEventListener("change", (e) => {
+        saveQuietHoursSetting({ enabled: Boolean(e.target.checked) });
+      });
+      document.getElementById("sel-quiet-start")?.addEventListener("change", (e) => {
+        saveQuietHoursSetting({ startHour: Number(e.target.value) });
+      });
+      document.getElementById("sel-quiet-end")?.addEventListener("change", (e) => {
+        saveQuietHoursSetting({ endHour: Number(e.target.value) });
+      });
       document.getElementById("btn-refresh-logs")?.addEventListener("click", async () => {
         const btn = document.getElementById("btn-refresh-logs");
         if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin">${ICONS.refresh}</span> Caricamento...`; }
